@@ -87,6 +87,12 @@
       color: var(--deep-ink);
     }
 
+    @keyframes stampDrop {
+      0% { transform: scale(1.35) rotate(8deg); opacity: 0; }
+      70% { transform: scale(0.95) rotate(2deg); opacity: 1; }
+      100% { transform: scale(1) rotate(3deg); opacity: 1; }
+    }
+
     .container {
       max-width: 1200px;
       margin: 0 auto;
@@ -212,17 +218,62 @@
       color: var(--stamp-carmine);
     }
 
-    /* Control Bar */
+    /* Control Bar — 2-tier crisp grid */
     .control-bar {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      background-color: var(--warm-panel);
+      border: 1px solid var(--deep-ink);
+      margin-bottom: 18px;
+    }
+
+    .control-tier-top {
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--border-hair);
+      background: var(--paper-white);
+    }
+
+    .control-tier-bottom {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+    }
+
+    .reading-progress-wrap {
+      display: flex;
+      align-items: center;
       gap: 10px;
-      padding: 10px 12px;
-      background-color: var(--warm-panel);
-      border: 1px solid var(--border-hair);
-      margin-bottom: 14px;
+      flex: 1;
+      min-width: 180px;
+      max-width: 320px;
+    }
+
+    .reading-progress-track {
+      flex: 1;
+      height: 6px;
+      background: #DDD8CE;
+      border: 0.5px solid var(--border-hair);
+      overflow: hidden;
+    }
+
+    .reading-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--navy-accent);
+      transition: width 0.25s ease;
+    }
+
+    .reading-progress-fill.done {
+      background: var(--stamp-carmine);
     }
 
     .nav-tabs, .control-actions {
@@ -298,12 +349,60 @@
       accent-color: var(--navy-accent);
     }
 
-    /* Editorial Grid */
+    /* Editorial Grid — Sticky left column + balanced right column */
     .newspaper-grid {
       display: grid;
-      grid-template-columns: 1.06fr 1fr;
-      gap: 20px;
+      grid-template-columns: 1.04fr 1fr;
+      gap: 24px;
       align-items: start;
+    }
+
+    .headline-column {
+      position: sticky;
+      top: 14px;
+    }
+
+    @media (max-width: 900px) {
+      .headline-column {
+        position: static;
+      }
+    }
+
+    .editorial-summary-box {
+      border: 1px solid var(--border-hair);
+      background: var(--warm-panel);
+      padding: 12px 14px;
+      margin-top: 14px;
+      font-size: 12px;
+    }
+
+    .editorial-summary-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .stat-cell {
+      background: var(--paper-white);
+      border: 1px solid var(--border-hair);
+      padding: 8px 10px;
+      text-align: center;
+    }
+
+    .stat-num {
+      font-family: var(--mono);
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--navy-accent);
+      line-height: 1.2;
+    }
+
+    .stat-lbl {
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--muted-ink);
+      margin-top: 2px;
     }
 
     @media (max-width: 900px) {
@@ -357,16 +456,45 @@
     .ink-stamp {
       position: absolute;
       top: 12px;
-      right: 12px;
-      border: 1.5px solid var(--deep-ink);
-      color: var(--deep-ink);
+      right: 14px;
+      border: 1.5px solid var(--stamp-carmine);
+      color: var(--stamp-carmine);
+      background: rgba(158, 42, 43, 0.05);
       font-family: var(--mono);
       font-size: 10px;
       font-weight: 700;
-      padding: 2px 6px;
-      letter-spacing: 0.06em;
+      padding: 2px 7px;
+      letter-spacing: 0.08em;
       transform: rotate(3deg);
       pointer-events: none;
+      animation: stampDrop 0.22s ease-out;
+    }
+
+    .dispatch-num {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--deep-ink);
+      border: 1px solid var(--deep-ink);
+      padding: 0px 5px;
+      background: var(--warm-panel);
+    }
+
+    .source-link-badge {
+      margin-left: auto;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--navy-accent);
+      text-decoration: none;
+      border-bottom: 1px solid var(--navy-accent);
+      padding-bottom: 1px;
+      font-weight: 600;
+    }
+
+    .source-link-badge:hover {
+      background: var(--navy-accent);
+      color: var(--paper-white);
+      padding: 1px 4px;
     }
 
     .card-meta {
@@ -414,9 +542,24 @@
     .card-actions {
       display: flex;
       flex-wrap: wrap;
-      gap: 6px;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
       padding-top: 10px;
       border-top: 1px solid var(--border-hair);
+    }
+
+    .card-actions-primary, .card-actions-secondary {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .card-actions-secondary button {
+      padding: 4px 8px;
+      min-height: 28px;
+      font-size: 11px;
     }
 
     /* Four Questions */
@@ -773,18 +916,29 @@
 
     <!-- Control Bar -->
     <nav class="control-bar">
-      <div class="nav-tabs">
-        <button class="tab-btn active" data-tab="brief">今日简报 (10)</button>
-        <button class="tab-btn" data-tab="intel">选题情报台</button>
-        <button class="tab-btn" data-tab="bets">趋势押注 (<span id="bet-count">0</span>)</button>
-        <button class="tab-btn" data-tab="library">个人研究库 (<span id="lib-count">0</span>)</button>
+      <div class="control-tier-top">
+        <div class="nav-tabs">
+          <button class="tab-btn active" data-tab="brief">今日简报 (10)</button>
+          <button class="tab-btn" data-tab="intel">选题情报台</button>
+          <button class="tab-btn" data-tab="bets">趋势押注 (<span id="bet-count">0</span>)</button>
+          <button class="tab-btn" data-tab="library">个人研究库 (<span id="lib-count">0</span>)</button>
+        </div>
+        <div class="reading-progress-wrap">
+          <span id="progress-pill" class="progress-pill">已阅 0/10 · 打卡 0</span>
+          <div class="reading-progress-track">
+            <div id="progress-bar-fill" class="reading-progress-fill"></div>
+          </div>
+        </div>
       </div>
-      <div class="control-actions">
-        <span id="progress-pill" class="progress-pill">已阅 0 / 10 · 打卡 0</span>
-        <button id="btn-toggle-pref" class="btn-navy">偏好设置</button>
-        <button id="btn-view-mode" class="btn-ghost">只看推送</button>
-        <button id="btn-restore-skipped" class="btn-ghost">恢复已跳过 (<span id="skipped-count">0</span>)</button>
-        <button id="btn-export-md" class="btn-navy">导出笔记 .md</button>
+      <div class="control-tier-bottom">
+        <div class="control-actions">
+          <button id="btn-toggle-pref" class="btn-navy">偏好设置</button>
+          <button id="btn-view-mode" class="btn-ghost">当前: 只看推送</button>
+          <button id="btn-restore-skipped" class="btn-ghost">恢复已跳过 (<span id="skipped-count">0</span>)</button>
+        </div>
+        <div class="control-actions">
+          <button id="btn-export-md" class="btn-navy">导出学习笔记 .md</button>
+        </div>
       </div>
     </nav>
 
@@ -803,17 +957,37 @@
     <!-- Tab 1: Daily Brief -->
     <main id="view-brief" class="view-section active">
       <div class="newspaper-grid">
-        <div>
+        <div class="headline-column">
           <div class="section-label">
             <span>HEADLINE · 头版深度主稿 (1)</span>
             <span id="headline-pool-label"></span>
           </div>
           <div id="headline-container"></div>
+          <div class="editorial-summary-box">
+            <div style="font-family:var(--mono); font-size:11px; font-weight:700; color:var(--navy-accent); display:flex; justify-content:space-between;">
+              <span>TODAY'S EDITION · 本期阅读仪表</span>
+              <span id="summary-pool-count">20 条备选池</span>
+            </div>
+            <div class="editorial-summary-grid">
+              <div class="stat-cell">
+                <div id="stat-stamped" class="stat-num">0/10</div>
+                <div class="stat-lbl">已阅盖章</div>
+              </div>
+              <div class="stat-cell">
+                <div id="stat-checked" class="stat-num">0</div>
+                <div class="stat-lbl">行动打卡</div>
+              </div>
+              <div class="stat-cell">
+                <div id="stat-notes" class="stat-num">0</div>
+                <div class="stat-lbl">闪念收获</div>
+              </div>
+            </div>
+          </div>
         </div>
         <div>
           <div class="section-label">
             <span>DISPATCHES · 要闻与观察 (9)</span>
-            <span>点击「展开学习四问」进入行动转化</span>
+            <span>点击「展开四问」进入行动闭环</span>
           </div>
           <div id="briefs-container"></div>
         </div>
@@ -1749,6 +1923,22 @@
         const briefTabBtn = document.querySelector('.tab-btn[data-tab="brief"]');
         if (briefTabBtn) briefTabBtn.textContent = `今日简报 (${items.length})`;
 
+        const notesCount = Object.values(state.reflections).filter(r => r && r.text && r.text.trim()).length;
+        const pct = items.length > 0 ? Math.round((stampedCount / items.length) * 100) : 0;
+        const fillEl = document.getElementById("progress-bar-fill");
+        if (fillEl) {
+          fillEl.style.width = pct + "%";
+          fillEl.classList.toggle("done", pct === 100);
+        }
+        const statStamped = document.getElementById("stat-stamped");
+        if (statStamped) statStamped.textContent = `${stampedCount}/${items.length}`;
+        const statChecked = document.getElementById("stat-checked");
+        if (statChecked) statChecked.textContent = String(checkedCount);
+        const statNotes = document.getElementById("stat-notes");
+        if (statNotes) statNotes.textContent = String(notesCount);
+        const poolCountEl = document.getElementById("summary-pool-count");
+        if (poolCountEl) poolCountEl.textContent = `${MASTER_POOL.length} 条备选池`;
+
         const isCleared = items.length > 0 && stampedCount === items.length;
         document.getElementById("masthead-stamp").classList.toggle("visible", isCleared);
         document.getElementById("cleared-banner").classList.toggle("visible", isCleared);
@@ -1822,7 +2012,7 @@
         `;
       }
 
-      function renderCard(item, isHeadline) {
+      function renderCard(item, isHeadline, dispatchIndex) {
         const isStamped = state.stampedIds.includes(item.id);
         const isCounter = !!state.counterOpen[item.id];
         const isFourQ = isHeadline ? state.fourQOpen[item.id] !== false : !!state.fourQOpen[item.id];
@@ -1843,23 +2033,26 @@
           <article class="news-card ${isHeadline ? "headline-card" : ""} ${isStamped ? "stamped" : ""} ${isCounter ? "counter-mode" : ""}" data-card-id="${item.id}">
             ${isStamped ? `<div class="ink-stamp">已阅 · VERIFIED</div>` : ""}
             <div class="card-meta">
+              ${!isHeadline && dispatchIndex ? `<span class="dispatch-num">${String(dispatchIndex).padStart(2, "0")}</span>` : ""}
               <span class="pool-tag">${getPoolLabel(item.pool)}</span>
-              ${item.bet ? `<span class="pool-tag bet-badge">含押注议题</span>` : ""}
-              <span>信源: ${item.source}</span>
-              ${item.url ? `<a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" style="color:var(--navy-accent); text-decoration:underline; font-weight:700;">查看原文 ↗</a>` : ""}
-              <span>置信度: ${item.confidence}</span>
-              <span>${item.readMinutes || 1} MIN</span>
+              ${item.bet ? `<span class="pool-tag bet-badge">押注议题</span>` : ""}
+              <span>${item.source} · ${item.confidence || "A级"} · ${item.readMinutes || 1} MIN</span>
+              ${item.url ? `<a class="source-link-badge" href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer">查看原文 ↗</a>` : ""}
             </div>
             <h2 class="card-title">${item.title}</h2>
             <p class="card-summary">${item.summary}</p>
 
             <div class="card-actions">
-              <button class="btn-navy ${isFourQ ? "active" : ""}" data-toggle-4q="${item.id}">${isFourQ ? "收起学习四问" : "展开学习四问"}</button>
-              <button class="btn-carmine ${isCounter ? "active" : ""}" data-toggle-counter="${item.id}">${isCounter ? "收起反方视角" : "切反方视角"}</button>
-              <button class="${isStamped ? "btn-ghost" : "btn-navy"}" data-stamp="${item.id}">${isStamped ? "取消盖章" : "已阅盖章"}</button>
-              <button class="btn-ghost" data-archive="${item.id}">${isArchived ? "已入研究库" : "归档研究库"}</button>
-              <button class="btn-ghost" data-to-intel="${item.id}">转入情报台 →</button>
-              <button class="btn-ghost" data-skip="${item.id}">跳过 / 不感兴趣</button>
+              <div class="card-actions-primary">
+                <button class="btn-navy ${isFourQ ? "active" : ""}" data-toggle-4q="${item.id}">${isFourQ ? "收起四问" : "展开四问"}</button>
+                <button class="btn-carmine ${isCounter ? "active" : ""}" data-toggle-counter="${item.id}">${isCounter ? "收起反方" : "反方视角"}</button>
+                <button class="${isStamped ? "btn-ghost" : "btn-navy"}" data-stamp="${item.id}">${isStamped ? "已盖章" : "已阅盖章"}</button>
+              </div>
+              <div class="card-actions-secondary">
+                <button class="btn-ghost" data-archive="${item.id}">${isArchived ? "已归档" : "归档"}</button>
+                <button class="btn-ghost" data-to-intel="${item.id}">情报台 →</button>
+                <button class="btn-ghost" data-skip="${item.id}">跳过</button>
+              </div>
             </div>
 
             <div class="four-q-panel ${isFourQ ? "open" : ""}">
@@ -1915,7 +2108,7 @@
         }
 
         bContainer.innerHTML = dispatches.length > 0
-          ? dispatches.map(item => renderCard(item, false)).join("")
+          ? dispatches.map((item, idx) => renderCard(item, false, idx + 1)).join("")
           : `<div class="empty-state">当前筛选条件下其余要闻已清空，可调整偏好或切换为「全部 10 条」。</div>`;
 
         bindCardEvents(hContainer);
