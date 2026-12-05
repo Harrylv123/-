@@ -2800,13 +2800,31 @@
           if (!res.ok) return;
           const data = await res.json();
           if (Array.isArray(data.items) && data.items.length >= 5) {
-            MASTER_POOL = data.items;
+            // Merge cloud items with fallback per category so every section stays rich (4 items/pool, 20 total)
+            const merged = [];
+            const seenIds = new Set();
+            POOLS.forEach(p => {
+              const cloudInPool = data.items.filter(x => x && x.pool === p.key);
+              cloudInPool.forEach(item => {
+                if (!seenIds.has(item.id)) {
+                  merged.push(item);
+                  seenIds.add(item.id);
+                }
+              });
+              const need = Math.max(0, 4 - cloudInPool.length);
+              if (need > 0) {
+                const fallbackInPool = FALLBACK_POOL.filter(x => x.pool === p.key && !seenIds.has(x.id)).slice(0, need);
+                fallbackInPool.forEach(item => {
+                  merged.push(item);
+                  seenIds.add(item.id);
+                });
+              }
+            });
+
+            MASTER_POOL = merged;
             CURRENT_ISSUE_DATE = data.issue_date || CURRENT_ISSUE_DATE;
-            DATA_SOURCE_LABEL = `云端实时热点 (${data.items.length} 条备选池) · 已同步`;
-            const validCount = state.dailyIds.filter(id => MASTER_POOL.some(x => x.id === id)).length;
-            if (validCount < 5) {
-              buildDailySelection();
-            }
+            DATA_SOURCE_LABEL = `云端实时热点 (${data.items.length} 条云端 + 补全至 ${merged.length} 条) · 已同步`;
+            buildDailySelection();
             renderAll();
           }
         } catch (e) {}

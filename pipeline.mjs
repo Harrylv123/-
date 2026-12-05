@@ -148,7 +148,8 @@ async function generatePoolItems(apiKey, poolCfg, allRawItems, issueDate) {
       model: "deepseek-chat",
       response_format: { type: "json_object" },
       temperature: 0.25,
-      max_tokens: 2300,
+      max_tokens: 1950,
+      signal: AbortSignal.timeout(22000),
       messages: [
         { role: "system", content: prompt },
         { role: "user", content: `【今日真实新闻素材】\n${numberedMaterial}` }
