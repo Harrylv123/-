@@ -102,7 +102,7 @@ async function generatePoolItems(apiKey, poolCfg, allRawItems, issueDate) {
     ? `第1条必须填写 bet 对象 { "question": "针对该真实新闻未来1-3个月走势的二选一判断题", "optionA": "阵营A", "optionB": "阵营B" }，其余条目的 bet 为 null。`
     : `所有条目的 bet 字段必须为 null。`;
 
-  const prompt = `你是《经纬参考 · THE BRIEF》主编。请严格从下方提供的【今日真实新闻素材】中挑选 4 条最具信息量与时效性的报道，归入「${poolCfg.key}（${poolCfg.desc}）」。
+  const prompt = `你是《经纬参考 · THE BRIEF》主编。请严格从下方提供的【今日真实新闻素材】中挑选 3 条最具信息量与时效性的报道，归入「${poolCfg.key}（${poolCfg.desc}）」。
 硬性规则：
 1. 严禁编造或脱离素材自由发挥，每条必须对应下方某一条真实素材，并准确填写其编号 source_index（1-${candidates.length}）与原始 URL。
 2. 剔除娱乐八卦、软文与情绪化标题党；如原素材为英文，请翻译并提炼为克制严谨的中文报纸风表达。
@@ -120,7 +120,7 @@ async function generatePoolItems(apiKey, poolCfg, allRawItems, issueDate) {
       "url": "原素材的完整 https 链接",
       "confidence": "A级",
       "readMinutes": 1,
-      "summary": "60-90字客观事实摘要（保留关键数字、公司/机构名与最新进展）",
+      "summary": "45-65字客观事实摘要（保留关键数字与机构名）",
       "fourQ": {
         "significance": "意味着什么（揭示该真实事件背后的产业/社会信号）",
         "takeaway": "能得到什么（1-2条可复用认知或信息差）",
@@ -150,7 +150,7 @@ async function generatePoolItems(apiKey, poolCfg, allRawItems, issueDate) {
       model: "deepseek-chat",
       response_format: { type: "json_object" },
       temperature: 0.25,
-      max_tokens: 1950,
+      max_tokens: 4096,
       signal: AbortSignal.timeout(22000),
       messages: [
         { role: "system", content: prompt },
@@ -226,7 +226,7 @@ async function generateGlobalAtlasItems(apiKey, allRawItems, issueDate) {
       model: "deepseek-chat",
       response_format: { type: "json_object" },
       temperature: 0.25,
-      max_tokens: 2000,
+      max_tokens: 4096,
       messages: [
         { role: "system", content: prompt },
         { role: "user", content: `【今日新闻素材】\n${numbered}` }
@@ -315,7 +315,7 @@ export async function runWeeklyPipeline() {
   const material = collected.slice(0, 45).join("\n");
 
   const prompt = `你是《经纬参考 · 每周周报》总编。请基于过去一周沉淀的简报素材，提炼一份高密度周报：
-1. "highlights": 严格输出 **15 条一周精简**（跨 AI、学习、商业、社会、跨学科 5 大领域），每条保留真实标题、信源、原文链接（如有）、35字以内精炼摘要与一条核心判断。
+1. "highlights": 严格输出 **15 条一周精简**（跨 AI、学习、商业、社会、跨学科 5 大领域），每条保留真实标题、信源、原文链接（如有）、25字以内精炼摘要与15字以内核心判断。
 2. "video_topics": 严格输出 **5 条最适合拍成短视频的一周爆款选题**，包含标题、热度增量、切入角度与3秒开场钩子。
 
 严格输出合法 JSON：
@@ -352,7 +352,7 @@ export async function runWeeklyPipeline() {
       model: "deepseek-chat",
       response_format: { type: "json_object" },
       temperature: 0.3,
-      max_tokens: 2400,
+      max_tokens: 4096,
       messages: [
         { role: "system", content: prompt },
         { role: "user", content: `本周素材池（共 ${collected.length} 条）：\n${material}` }
