@@ -1,0 +1,1983 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>《经纬参考 · THE BRIEF》数字每日情报简报</title>
+  <style>
+    :root {
+      --paper-white: #F7F7F5;
+      --warm-panel: #EFECE6;
+      --deep-ink: #111111;
+      --muted-ink: #555550;
+      --navy-accent: #1B365D;
+      --stamp-carmine: #9E2A2B;
+      --border-hair: #C8C4BA;
+      --border-strong: #111111;
+      --serif: "Noto Serif SC", "Songti SC", "STSong", Georgia, "Times New Roman", serif;
+      --sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+      --mono: "JetBrains Mono", "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      border-radius: 0px !important;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--paper-white);
+      color: var(--deep-ink);
+      font-family: var(--sans);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, textarea, select {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      background: transparent;
+      border: 1px solid var(--border-strong);
+      padding: 5px 11px;
+      font-size: 12px;
+      transition: background-color 0.15s ease, color 0.15s ease, opacity 0.15s ease;
+    }
+
+    button:hover {
+      background-color: var(--deep-ink);
+      color: var(--paper-white);
+    }
+
+    button.btn-navy {
+      border-color: var(--navy-accent);
+      color: var(--navy-accent);
+    }
+
+    button.btn-navy:hover, button.btn-navy.active {
+      background-color: var(--navy-accent);
+      color: var(--paper-white);
+    }
+
+    button.btn-carmine {
+      border-color: var(--stamp-carmine);
+      color: var(--stamp-carmine);
+    }
+
+    button.btn-carmine:hover, button.btn-carmine.active {
+      background-color: var(--stamp-carmine);
+      color: var(--paper-white);
+    }
+
+    button.btn-ghost {
+      border-color: var(--border-hair);
+      color: var(--muted-ink);
+    }
+
+    button.btn-ghost:hover {
+      border-color: var(--deep-ink);
+      background-color: var(--warm-panel);
+      color: var(--deep-ink);
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 18px 20px 60px;
+    }
+
+    /* Masthead */
+    .masthead {
+      position: relative;
+      border-top: 3px solid var(--deep-ink);
+      border-bottom: 1px solid var(--deep-ink);
+      padding: 14px 0 12px;
+      margin-bottom: 12px;
+    }
+
+    .masthead::after {
+      content: "";
+      display: block;
+      border-bottom: 1px solid var(--deep-ink);
+      margin-top: 10px;
+    }
+
+    .masthead-meta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--navy-accent);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      border-bottom: 1px solid var(--border-hair);
+      padding-bottom: 6px;
+      margin-bottom: 10px;
+    }
+
+    .masthead-title-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 12px;
+    }
+
+    .masthead-title {
+      font-family: var(--serif);
+      font-size: clamp(24px, 3.6vw, 38px);
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      margin: 0;
+      line-height: 1.15;
+    }
+
+    .masthead-sub {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--muted-ink);
+      margin-top: 4px;
+    }
+
+    .cleared-stamp {
+      display: none;
+      border: 2px solid var(--stamp-carmine);
+      color: var(--stamp-carmine);
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 12px;
+      letter-spacing: 0.06em;
+      transform: rotate(-2deg);
+      background: rgba(158, 42, 43, 0.04);
+    }
+
+    .cleared-stamp.visible {
+      display: inline-block;
+    }
+
+    .cleared-banner {
+      display: none;
+      background-color: var(--warm-panel);
+      border: 1px solid var(--stamp-carmine);
+      padding: 12px 16px;
+      margin-bottom: 14px;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .cleared-banner.visible {
+      display: flex;
+    }
+
+    .cleared-banner-text {
+      font-family: var(--serif);
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--stamp-carmine);
+    }
+
+    /* Navigation & Control Bar */
+    .control-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      background-color: var(--warm-panel);
+      border: 1px solid var(--border-hair);
+      margin-bottom: 16px;
+    }
+
+    .nav-tabs, .control-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .tab-btn {
+      border: 1px solid transparent;
+      font-weight: 600;
+      padding: 6px 12px;
+      font-size: 13px;
+    }
+
+    .tab-btn.active {
+      border-color: var(--deep-ink);
+      background-color: var(--deep-ink);
+      color: var(--paper-white);
+    }
+
+    .progress-pill {
+      font-family: var(--mono);
+      font-size: 11px;
+      padding: 4px 8px;
+      border: 1px solid var(--navy-accent);
+      color: var(--navy-accent);
+      background: var(--paper-white);
+    }
+
+    /* Preference Drawer */
+    .pref-drawer {
+      display: none;
+      background-color: var(--warm-panel);
+      border: 1px solid var(--deep-ink);
+      padding: 16px;
+      margin-bottom: 18px;
+    }
+
+    .pref-drawer.open {
+      display: block;
+    }
+
+    .pref-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+      margin: 12px 0;
+    }
+
+    .pref-item {
+      background: var(--paper-white);
+      border: 1px solid var(--border-hair);
+      padding: 10px;
+    }
+
+    .pref-item-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .pref-range {
+      width: 100%;
+      accent-color: var(--navy-accent);
+    }
+
+    /* Editorial Newspaper Grid */
+    .newspaper-grid {
+      display: grid;
+      grid-template-columns: 1.08fr 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 900px) {
+      .newspaper-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .section-label {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--navy-accent);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      border-bottom: 2px solid var(--navy-accent);
+      padding-bottom: 4px;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* News Card */
+    .news-card {
+      position: relative;
+      background: var(--paper-white);
+      border: 1px solid var(--deep-ink);
+      padding: 16px;
+      margin-bottom: 14px;
+      transition: opacity 0.2s ease, border-color 0.2s ease;
+    }
+
+    .news-card.headline-card {
+      border-width: 1.5px;
+      padding: 20px;
+    }
+
+    .news-card.stamped {
+      opacity: 0.92;
+      background-color: #F2F1EC;
+    }
+
+    .news-card.counter-mode {
+      border-color: var(--stamp-carmine);
+      background-color: #F4EFEF;
+    }
+
+    .ink-stamp {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      border: 1.5px solid var(--deep-ink);
+      color: var(--deep-ink);
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 6px;
+      letter-spacing: 0.08em;
+      transform: rotate(3deg);
+      pointer-events: none;
+    }
+
+    .card-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--muted-ink);
+      margin-bottom: 8px;
+    }
+
+    .pool-tag {
+      background-color: var(--navy-accent);
+      color: var(--paper-white);
+      padding: 1px 6px;
+      font-size: 10px;
+      letter-spacing: 0.04em;
+    }
+
+    .card-title {
+      font-family: var(--serif);
+      font-size: 18px;
+      font-weight: 700;
+      line-height: 1.38;
+      margin: 0 0 8px;
+      padding-right: 48px;
+    }
+
+    .headline-card .card-title {
+      font-size: 22px;
+    }
+
+    .card-summary {
+      font-size: 14px;
+      color: #222220;
+      margin: 0 0 12px;
+    }
+
+    .card-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border-hair);
+    }
+
+    /* Four Questions Panel */
+    .four-q-panel {
+      display: none;
+      margin-top: 12px;
+      padding: 12px;
+      background-color: var(--warm-panel);
+      border: 1px solid var(--border-hair);
+      font-size: 13px;
+    }
+
+    .four-q-panel.open {
+      display: block;
+    }
+
+    .four-q-block {
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px dashed var(--border-hair);
+    }
+
+    .four-q-block:last-child {
+      margin-bottom: 0;
+      padding-bottom: 0;
+      border-bottom: none;
+    }
+
+    .four-q-title {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--navy-accent);
+      margin-bottom: 4px;
+    }
+
+    .action-step-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      margin: 4px 0;
+      cursor: pointer;
+    }
+
+    .action-step-item.done span {
+      text-decoration: line-through;
+      color: var(--muted-ink);
+    }
+
+    /* Reflection Input */
+    .reflection-box {
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .reflection-row {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--muted-ink);
+    }
+
+    .reflection-input {
+      width: 100%;
+      border: 1px solid var(--border-hair);
+      background: var(--paper-white);
+      padding: 6px 8px;
+      font-size: 12px;
+    }
+
+    .reflection-input:focus {
+      outline: none;
+      border-color: var(--navy-accent);
+    }
+
+    /* Counter Perspective Panel */
+    .counter-panel {
+      display: none;
+      margin-top: 12px;
+      padding: 12px;
+      border: 1px solid var(--stamp-carmine);
+      background: #FBF8F8;
+      font-size: 13px;
+    }
+
+    .counter-panel.open {
+      display: block;
+    }
+
+    /* Trend Bet Box */
+    .bet-panel {
+      margin-top: 14px;
+      padding: 14px;
+      background-color: var(--warm-panel);
+      border: 1px solid var(--navy-accent);
+    }
+
+    .bet-question {
+      font-family: var(--serif);
+      font-size: 14px;
+      font-weight: 700;
+      margin: 4px 0 10px;
+    }
+
+    .bet-options {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    @media (max-width: 600px) {
+      .bet-options {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .bet-option-btn {
+      text-align: left;
+      padding: 8px 10px;
+      background: var(--paper-white);
+      border: 1px solid var(--border-hair);
+      font-size: 12px;
+    }
+
+    .bet-option-btn.selected {
+      border-color: var(--stamp-carmine);
+      background: #FDF5F5;
+      color: var(--stamp-carmine);
+      font-weight: 600;
+    }
+
+    /* Tab Panels */
+    .view-section {
+      display: none;
+    }
+
+    .view-section.active {
+      display: block;
+    }
+
+    /* Intelligence Desk */
+    .intel-layout {
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      gap: 18px;
+    }
+
+    @media (max-width: 850px) {
+      .intel-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .intel-list-item {
+      border: 1px solid var(--border-hair);
+      background: var(--paper-white);
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      cursor: pointer;
+    }
+
+    .intel-list-item.active {
+      border-color: var(--deep-ink);
+      background: var(--warm-panel);
+      border-left: 3px solid var(--navy-accent);
+    }
+
+    .json-box {
+      background: #181818;
+      color: #EAEAE6;
+      font-family: var(--mono);
+      font-size: 12px;
+      padding: 14px;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+      border: 1px solid var(--deep-ink);
+    }
+
+    /* Research Library & Bets */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .empty-state {
+      border: 1px dashed var(--border-hair);
+      padding: 28px;
+      text-align: center;
+      color: var(--muted-ink);
+      font-size: 13px;
+      background: var(--warm-panel);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--deep-ink);
+      color: var(--paper-white);
+      font-family: var(--mono);
+      font-size: 12px;
+      padding: 9px 16px;
+      border: 1px solid var(--paper-white);
+      z-index: 999;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+
+    /* Footer */
+    .footer-note {
+      margin-top: 28px;
+      padding-top: 12px;
+      border-top: 1px solid var(--deep-ink);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--muted-ink);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Masthead -->
+    <header class="masthead">
+      <div class="masthead-meta">
+        <span>ISSN 2026-088X · NO. 2026-1204</span>
+        <span>云端分类备选池 · 免密钥零门槛版</span>
+        <span id="meta-read-time">预计阅读 8 分钟深度速览</span>
+      </div>
+      <div class="masthead-title-row">
+        <div>
+          <h1 class="masthead-title">经纬参考 · THE BRIEF</h1>
+          <div class="masthead-sub">PERSONALIZED ACTION-ORIENTED DAILY BRIEFING · 五大领域加权交付 10 条</div>
+        </div>
+        <div id="masthead-stamp" class="cleared-stamp">VERIFIED · 今日 10 条已清空 · 阅后即走</div>
+      </div>
+    </header>
+
+    <!-- Cleared Banner -->
+    <div id="cleared-banner" class="cleared-banner">
+      <div class="cleared-banner-text">您已掌握今日关键经纬，请将时间投入现实创造。</div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button id="btn-banner-export" class="btn-carmine">导出今日学习笔记 (.md)</button>
+        <button id="btn-banner-reset-stamps" class="btn-ghost">复盘今日简报</button>
+      </div>
+    </div>
+
+    <!-- Navigation & Control Bar -->
+    <nav class="control-bar">
+      <div class="nav-tabs">
+        <button class="tab-btn active" data-tab="brief">今日简报 (10)</button>
+        <button class="tab-btn" data-tab="intel">选题情报台</button>
+        <button class="tab-btn" data-tab="bets">趋势押注 (<span id="bet-count">0</span>)</button>
+        <button class="tab-btn" data-tab="library">个人研究库 (<span id="lib-count">0</span>)</button>
+      </div>
+      <div class="control-actions">
+        <span id="progress-pill" class="progress-pill">已阅 0 / 10 · 打卡 0</span>
+        <button id="btn-toggle-pref" class="btn-navy">偏好设置</button>
+        <button id="btn-view-mode" class="btn-ghost">模式: 个性化推送</button>
+        <button id="btn-restore-skipped" class="btn-ghost">恢复已跳过 (<span id="skipped-count">0</span>)</button>
+        <button id="btn-export-md" class="btn-navy">导出笔记 .md</button>
+      </div>
+    </nav>
+
+    <!-- Preference Drawer -->
+    <section id="pref-drawer" class="pref-drawer">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <strong style="font-size:14px;">五大领域偏好加权矩阵（实时重算推荐序列，跨学科冷知识默认保底 1 条）</strong>
+        <button id="btn-close-pref" class="btn-ghost">收起面板</button>
+      </div>
+      <div id="pref-grid" class="pref-grid"></div>
+      <div style="font-family:var(--mono); font-size:11px; color:var(--muted-ink);">
+        说明：权重 0 表示暂不优先推送；1–5 决定剩余 9 条要闻的抽样比例。每次调整立即在本地持久化并重排今日序列。
+      </div>
+    </section>
+
+    <!-- Tab 1: Daily Brief -->
+    <main id="view-brief" class="view-section active">
+      <div class="newspaper-grid">
+        <div>
+          <div class="section-label">
+            <span>HEADLINE · 头版深度主稿</span>
+            <span id="headline-pool-label"></span>
+          </div>
+          <div id="headline-container"></div>
+        </div>
+        <div>
+          <div class="section-label">
+            <span>DISPATCHES · 分类精选要闻 (9)</span>
+            <span>点击「展开四问」触发行动闭环</span>
+          </div>
+          <div id="briefs-container"></div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Tab 2: Intelligence Desk -->
+    <section id="view-intel" class="view-section">
+      <div class="section-label">
+        <span>INTELLIGENCE DESK · 创作者选题情报台</span>
+        <span>结构化 JSON 指令一键导出</span>
+      </div>
+      <div class="intel-layout">
+        <div>
+          <div style="font-size:12px; color:var(--muted-ink); margin-bottom:8px;">选择今日简报条目进行创作者拆解：</div>
+          <div id="intel-list"></div>
+        </div>
+        <div id="intel-detail" style="border:1px solid var(--deep-ink); padding:16px; background:var(--paper-white);"></div>
+      </div>
+    </section>
+
+    <!-- Tab 3: Trend Bets -->
+    <section id="view-bets" class="view-section">
+      <div class="section-label">
+        <span>TREND BETTING ARCHIVE · 趋势预测押注档案</span>
+        <span>月度复盘校准商业判断</span>
+      </div>
+      <div id="bets-container"></div>
+    </section>
+
+    <!-- Tab 4: Research Library -->
+    <section id="view-library" class="view-section">
+      <div class="section-label">
+        <span>RESEARCH LIBRARY · 个人研究库</span>
+        <span>兼容 Notion / Obsidian / Logseq</span>
+      </div>
+      <div class="filter-bar">
+        <button class="btn-navy active" data-lib-filter="全部">全部</button>
+        <button class="btn-ghost" data-lib-filter="可做选题">可做选题</button>
+        <button class="btn-ghost" data-lib-filter="可写素材">可写素材</button>
+        <button class="btn-ghost" data-lib-filter="可改习惯">可改习惯</button>
+      </div>
+      <div id="library-container"></div>
+    </section>
+
+    <footer class="footer-note">
+      <span>《经纬参考 · THE BRIEF》 · 数字报纸编辑部规范 · 零圆角克制排版</span>
+      <span>今日限额 10 条 · 本地 IndexedDB/LocalStorage 自动持久化</span>
+    </footer>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    (function () {
+      const POOLS = [
+        { key: "AI & Tech", label: "AI 工具" },
+        { key: "Productivity", label: "学习提效" },
+        { key: "Business", label: "商业观察" },
+        { key: "Society", label: "社会生活" },
+        { key: "Omni-Curiosity", label: "跨学科冷知识" }
+      ];
+
+      // 18-item curated pool across 5 categories so skip/replace works seamlessly
+      const MASTER_POOL = [
+        {
+          id: "ai-1",
+          pool: "AI & Tech",
+          title: "国产开源视频模型商业化提速：消费级显卡本地推理门槛大幅下探",
+          source: "36氪 / GitHub Trending / Reuters",
+          confidence: "A级（多方交叉证实）",
+          readMinutes: 2,
+          summary: "多家大模型团队开源新一代 14B 视频生成权重并推出 4-bit 量化方案，8G 显存笔记本首次可跑通商业级短片推理，商用授权同步放开。",
+          fourQ: {
+            significance: "高算力云端订阅壁垒被打破，个人创作者与高校实验室具备了零版权费本地出片能力。",
+            takeaway: "纯模板化 AI 视频将在两周内泛滥，真正稀缺的是“实测耗时与参数避坑”的一手经验。",
+            actions: [
+              { id: "ai1-a1", text: "下载社区 4-bit 量化权重，记录本机单条出片耗时与显存峰值" },
+              { id: "ai1-a2", text: "整理一套“脚本分镜 → 局部重绘 → 配音”本地工作流样本" }
+            ],
+            leverage: "切入校园社团或本地小微商家的定制短片试单，避开纯炫技内容。"
+          },
+          counter: {
+            args: "量化版本在复杂物理交互与多镜头人物一致性上仍存在明显闪烁伪影。",
+            risks: "低门槛会迅速拉低平台对纯 AI 生成视频的推荐权重，同质化账号将被限流。"
+          },
+          bet: {
+            question: "60 天内主力开源视频模型能否在 8G 显存下实现 1080P 稳定出片？",
+            optionA: "能突破，蒸馏与量化加速超预期",
+            optionB: "难实现，显存带宽仍是硬瓶颈"
+          },
+          intel: {
+            crowdedness: "早期蓝海",
+            growth: "+340%",
+            questions: ["8G 显存笔记本实际出片要几分钟？", "商用授权有哪些隐性限制？", "如何与剪映/PR 工作流衔接？"],
+            infoGap: "多数内容停留在官方 Demo 转发，缺乏低配设备的真实耗时与报错排查记录。",
+            hooks: [
+              "花几千买云端会员前，先看这台 8G 笔记本是怎么免费跑出商业短片的。",
+              "开源视频模型真能商用？实测 3 组最容易翻车的显存参数。"
+            ]
+          }
+        },
+        {
+          id: "ai-2",
+          pool: "AI & Tech",
+          title: "本地知识库检索迈入“零配置”阶段：轻量向量引擎内置浏览器端",
+          source: "InfoQ / Hacker News",
+          confidence: "A级",
+          readMinutes: 1,
+          summary: "新一代 WebGPU 加速嵌入模型可在浏览器本地完成万级文档向量化索引，无需上传云端即可实现毫秒级语义检索。",
+          fourQ: {
+            significance: "个人敏感笔记与学术 PDF 终于能在完全离线的前提下享受语义检索。",
+            takeaway: "端侧算力正在接管传统 SaaS 知识库的核心检索层，数据主权回归本地。",
+            actions: [
+              { id: "ai2-a1", text: "梳理近三个月积压的 PDF 文献，按主题归入单一本地文件夹" }
+            ],
+            leverage: "为后续搭建离线个人研究库做准备，避免把未公开研究数据传给第三方云端。"
+          },
+          counter: {
+            args: "浏览器内存上限仍制约超大型图谱构建，跨设备同步体验不如云端原生应用。",
+            risks: "清理浏览器缓存可能导致本地索引重建耗时。"
+          },
+          intel: {
+            crowdedness: "中等",
+            growth: "+165%",
+            questions: ["浏览器端离线检索卡不卡？", "换电脑后索引怎么迁移？", "支持中文长文本吗？"],
+            infoGap: "缺乏中文学术 PDF 在端侧分块（Chunking）效果的横向实测。",
+            hooks: ["断网也能搜遍一万篇 PDF？浏览器本地 AI 检索实测。"]
+          }
+        },
+        {
+          id: "ai-3",
+          pool: "AI & Tech",
+          title: "多模态 Agent 评测基准更新：长链路容错率成为核心分水岭",
+          source: "TechCrunch / arXiv",
+          confidence: "B+级",
+          readMinutes: 1,
+          summary: "最新发布的真实网页操作基准显示，顶尖模型单步点击准确率超 90%，但连续 15 步任务完成率仍不足 45%。",
+          fourQ: {
+            significance: "自动化工具现阶段更适合“人机协同半自动”，而非完全无人值守。",
+            takeaway: "把复杂工作流拆成 3–5 步短链并设置人工确认点，成功率可翻倍。",
+            actions: [
+              { id: "ai3-a1", text: "检查自己常用的 AI 自动化流程，把超过 6 步的任务拆分为两段" }
+            ],
+            leverage: "在团队或课程项目中设计 AI 工具时，优先保留“预览确认”交互节点。"
+          },
+          counter: {
+            args: "基准测试环境过于苛刻，特定垂直场景通过结构化 API 早已实现稳定无人化。",
+            risks: "盲目全自动运行可能导致账单扣费或数据误删。"
+          },
+          intel: {
+            crowdedness: "早期蓝海",
+            growth: "+120%",
+            questions: ["为什么 AI 连续操作容易出错？", "哪些重复工作现在真能交给 Agent？", "如何设计防呆机制？"],
+            infoGap: "大众被演示视频误导，缺乏长链路失败案例的拆解。",
+            hooks: ["单步 90% 准确率，为什么连走 15 步就崩了？"]
+          }
+        },
+        {
+          id: "ai-4",
+          pool: "AI & Tech",
+          title: "端侧语音转写准确率突破 98%：方言与专业术语热词表开放定制",
+          source: "少数派 / GitHub",
+          confidence: "A级",
+          readMinutes: 1,
+          summary: "开源语音识别框架发布超轻量中文微调版，支持用户导入 200 个专业名词热词，课堂录音转文字几乎零错别字。",
+          fourQ: {
+            significance: "声音记录正式成为低摩擦的文本输入源。",
+            takeaway: "提前维护一份个人专业词汇表，能把语音笔记可用率从 70% 拉到 95%。",
+            actions: [
+              { id: "ai4-a1", text: "导出本专业常用 30 个英文缩写与术语，建立热词文本" }
+            ],
+            leverage: "散步或通勤时用语音口述灵感，回桌面直接转成结构化草稿。"
+          },
+          counter: {
+            args: "多人同时抢话或强混响教室环境下，声纹分离仍是短板。",
+            risks: "长期依赖录音会降低听讲时的主动提炼能力。"
+          },
+          intel: {
+            crowdedness: "较高",
+            growth: "+95%",
+            questions: ["专业术语怎么导入？", "耗电量大吗？", "能直接生成会议纪要吗？"],
+            infoGap: "缺乏不同学科黑话热词表的实测对比。",
+            hooks: ["再也不用边听课边狂敲键盘：我的专业术语语音库配置法。"]
+          }
+        },
+        {
+          id: "prod-1",
+          pool: "Productivity",
+          title: "多地高校试点“AI 辅助科研检索规范”，明确引用与声明边界",
+          source: "澎湃新闻 / 教务公告",
+          confidence: "A级",
+          readMinutes: 2,
+          summary: "五所高校联合发布本科生论文使用生成式 AI 指南：允许用于文献初筛、代码调试与润色，严禁直接生成核心综述并要求保留检索链路。",
+          fourQ: {
+            significance: "学术合规从“一刀切禁用”转向“过程可追溯”。",
+            takeaway: "保留原始检索记录与个人阅读批注，将成为未来答辩的自证护城河。",
+            actions: [
+              { id: "p1-a1", text: "在当前课程论文文件夹中新建 `trace_log.md` 记录检索关键词与筛选过程" },
+              { id: "p1-a2", text: "核对最近一篇草稿中所有由 AI 提示的文献真实 DOI" }
+            ],
+            leverage: "制作一套符合高校新规的“合规 AI 科研记录模板”，兼具自用与分享价值。"
+          },
+          counter: {
+            args: "现有 AIGC 检测算法误杀率依然偏高，过度依赖文本特征检测可能伤害规范写作的学生。",
+            risks: "部分同学为降 AI 率刻意改写导致学术表达失真。"
+          },
+          bet: {
+            question: "半年内“保留 AI 提示词与检索日志”会成为国内高校毕业论文的普遍附件要求吗？",
+            optionA: "会普及，过程留痕是唯一可核查方案",
+            optionB: "不会，执行与批阅成本过高"
+          },
+          intel: {
+            crowdedness: "需求刚性",
+            growth: "+215%",
+            questions: ["哪些环节用 AI 算合规？", "被误判高 AI 率怎么申诉？", "检索日志怎么写最省事？"],
+            infoGap: "学生普遍焦虑“降重”，却不知道如何规范留存自证过程。",
+            hooks: ["别再花冤枉钱降 AI 率了，五所高校刚明确了真正的合规红线。"]
+          }
+        },
+        {
+          id: "prod-2",
+          pool: "Productivity",
+          title: "“双通道阅读法”在深度工作社群流行：把刷资讯从 1 小时压到 8 分钟",
+          source: "少数派 / 认知效率周刊",
+          confidence: "B+级",
+          readMinutes: 1,
+          summary: "越来越多知识工作者放弃无限下拉的信息流，改用“固定晨间 10 条定量简报 + 强制行动转化”替代碎片化浏览。",
+          fourQ: {
+            significance: "信息焦虑的根源不是信息太少，而是缺少明确的阅读终点。",
+            takeaway: "设定每天的“阅读停机线”，比学习更多速读技巧更有效。",
+            actions: [
+              { id: "p2-a1", text: "关闭手机上 2 个高频资讯 App 的小红点与弹窗推送" }
+            ],
+            leverage: "将《经纬参考》作为每日唯一晨间资讯入口，清空 10 条即退出。"
+          },
+          counter: {
+            args: "高度定量化可能导致突发重大新闻的响应滞后半天。",
+            risks: "若选池算法单一，容易形成另一种形态的信息茧房。"
+          },
+          intel: {
+            crowdedness: "中等",
+            growth: "+140%",
+            questions: ["怎么戒掉无意识刷手机？", "错过热点怎么办？", "读完记不住怎么破？"],
+            infoGap: "多数方法论只谈“断舍离”，没有给出“读完后怎么转化”的替代工具。",
+            hooks: ["为什么你每天看 100 条新闻，年底依然想不起学到了什么？"]
+          }
+        },
+        {
+          id: "prod-3",
+          pool: "Productivity",
+          title: "纯文本 Markdown 笔记回潮：对抗软件订阅膨胀与格式锁定",
+          source: "GitHub / Obsidian 社区",
+          confidence: "A级",
+          readMinutes: 1,
+          summary: "调查显示超过 62% 的技术与科研用户正将核心归档迁移回本地 `.md` 文件夹，以规避云端笔记涨价与导出失真。",
+          fourQ: {
+            significance: "文件寿命应当长于软件公司的生命周期。",
+            takeaway: "用标准 YAML 头 + Markdown 正文保存思考，十年后依然可读。",
+            actions: [
+              { id: "p3-a1", text: "尝试点击本页右上角「导出笔记 .md」，检查格式是否可直接拖入常用笔记软件" }
+            ],
+            leverage: "把每日闪念和行动打卡沉淀为按月归档的纯文本资产。"
+          },
+          counter: {
+            args: "纯文本在多人实时协同、复杂白板排版与移动端随手拍方面体验仍弱于云端富文本。",
+            risks: "过度折腾插件和双链图谱本身也是一种隐形拖延。"
+          },
+          intel: {
+            crowdedness: "较高",
+            growth: "+88%",
+            questions: ["Markdown 怎么管理图片？", "跨设备同步怎么不花钱？", "需要学复杂语法吗？"],
+            infoGap: "新手常被各种复杂插件劝退，缺一套“只用 3 个语法”的极简方案。",
+            hooks: ["记了三年笔记却因为软件涨价全锁死了？纯文本归档的极简解法。"]
+          }
+        },
+        {
+          id: "biz-1",
+          pool: "Business",
+          title: "独立开发者微 SaaS 盈利模式转向：“一次性买断 + 本地运行”重获青睐",
+          source: "IndieHackers / 36氪",
+          confidence: "A级",
+          readMinutes: 2,
+          summary: "面对用户对“月月扣费”的订阅疲劳，海外独立产品榜单前十中已有 4 款工具重回买断制，靠本地算力大幅削减服务器成本。",
+          fourQ: {
+            significance: "当边缘端与大模型推理成本下降，软件定价权正出现结构性回调。",
+            takeaway: "做小工具时，把计算放在用户本地或集中池化缓存，才能支撑低门槛商业化。",
+            actions: [
+              { id: "b1-a1", text: "盘点自己过去 3 个月付费的软件订阅，取消 1 个使用率最低的项目" }
+            ],
+            leverage: "如果你在构思个人作品或小产品，优先验证“零云端运维成本”的纯静态架构。"
+          },
+          counter: {
+            args: "买断制缺乏持续现金流，长期维护迭代动力不足，最终往往转向卖大版本升级。",
+            risks: "盗版与逆向破解在纯本地软件上更难防范。"
+          },
+          intel: {
+            crowdedness: "早期蓝海",
+            growth: "+190%",
+            questions: ["订阅制真的过时了吗？", "独立开发者怎么覆盖 AI 接口费？", "什么工具适合买断？"],
+            infoGap: "国内讨论多聚焦大模型套壳订阅，很少拆解“池化缓存+低算力”的降本账。",
+            hooks: ["用户受够了月月扣费：为什么买断制小软件今年突然卖爆了？"]
+          }
+        },
+        {
+          id: "biz-2",
+          pool: "Business",
+          title: "校园与社区微创业观察：“精准代办与信息差整理”跑通高复购",
+          source: "商业观察周刊 / 青年创业志",
+          confidence: "B级",
+          readMinutes: 1,
+          summary: "无需重资产囤货，聚焦“考研/求职资料结构化清洗、本地生活避坑清单”的轻量信息服务在高校周边展现出高毛利。",
+          fourQ: {
+            significance: "AI 时代并不缺原始资料，缺的是经过人工校验与场景裁剪的“确定性交付”。",
+            takeaway: "把公开零散信息洗成“直接能抄作业的 10 分钟清单”，本身就是产品。",
+            actions: [
+              { id: "b2-a1", text: "列出你所在专业或圈层里，新人最常重复问的 3 个高频问题" }
+            ],
+            leverage: "用《经纬参考》的“四问结构”去整理专业入门指南，可快速形成口碑作品。"
+          },
+          counter: {
+            args: "纯信息整理壁垒较低，一旦做大极易被同行低价复制。",
+            risks: "需要持续投入人力核验时效性，否则口碑崩塌极快。"
+          },
+          intel: {
+            crowdedness: "中等",
+            growth: "+110%",
+            questions: ["大学生低成本副业有哪些坑？", "信息整理怎么避免被白嫖？", "如何做第一批冷启动？"],
+            infoGap: "缺乏真实复盘“从 0 到前 50 个付费用户”的细节拆解。",
+            hooks: ["不囤货不压钱：AI 时代普通人还能靠整理信息差赚钱吗？"]
+          }
+        },
+        {
+          id: "biz-3",
+          pool: "Business",
+          title: "出海硬件新趋势：无屏幕穿戴与“极简单功能”设备融资额逆势增长",
+          source: "Reuters / 硬件前沿",
+          confidence: "A级",
+          readMinutes: 1,
+          summary: "针对屏幕疲劳人群的墨水屏桌面卡片、无屏语音别针等极简硬件在众筹平台超募，核心卖点是“只做一件事且不打扰”。",
+          fourQ: {
+            significance: "“减法设计”正在从美学偏好升级为真实的消费溢价来源。",
+            takeaway: "数字产品同样适用：砍掉无意义的弹窗与红点，本身就是差异化竞争力。",
+            actions: [
+              { id: "b3-a1", text: "检查自己正在做的项目界面，删掉 1 个非必要装饰或弹窗" }
+            ],
+            leverage: "在设计作品集或网页时，用克制排版与明确终点建立高级感。"
+          },
+          counter: {
+            args: "单功能硬件极易沦为新鲜感过后的吃灰玩具，复购与生态扩展空间有限。",
+            risks: "手机自带功能升级可能随时吞噬单一硬件价值。"
+          },
+          intel: {
+            crowdedness: "早期蓝海",
+            growth: "+150%",
+            questions: ["无屏设备真有人买单吗？", "墨水屏产品为什么贵？", "减法设计怎么变现？"],
+            infoGap: "大家只看到大厂全能旗舰，忽略了反屏幕疲劳的细分人群。",
+            hooks: ["砍掉屏幕和通知栏，这批反智能手机的硬件反而卖疯了。"]
+          }
+        },
+        {
+          id: "soc-1",
+          pool: "Society",
+          title: "城市“第三空间”消费降级与重构：自习室与公共图书馆夜间上座率创新高",
+          source: "BBC中文 / 城市文化观察",
+          confidence: "A级",
+          readMinutes: 1,
+          summary: "多座一二线城市公共图书馆延长夜间开放，年轻人从高客单价网红咖啡馆转向低成本、强专注氛围的公共阅读空间。",
+          fourQ: {
+            significance: "实体空间正在重新承担“帮个体对抗手机分心”的物理锚点作用。",
+            takeaway: "环境切换对进入深度专注的杠杆效应，远大于单纯依赖意志力。",
+            actions: [
+              { id: "s1-a1", text: "本周选定一个无娱乐干扰的固定座位（图书馆或安静自习区）完成 1 次 90 分钟深度工作" }
+            ],
+            leverage: "将“物理换场 + 10 条晨间简报”组合成固定学习仪式。"
+          },
+          counter: {
+            args: "部分公共空间预约难度大、插座与通风条件参差不齐，高峰期体验下降。",
+            risks: "过度依赖特定环境可能导致换地方就无法进入状态。"
+          },
+          intel: {
+            crowdedness: "中等",
+            growth: "+130%",
+            questions: ["为什么大家不去咖啡馆办公了？", "公共图书馆夜场怎么预约？", "如何打造低成本专注环境？"],
+            infoGap: "较少从“注意力经济与物理环境设计”交叉角度去剖析。",
+            hooks: ["当 35 元一杯的咖啡也买不到专注力，年轻人挤爆了夜间图书馆。"]
+          }
+        },
+        {
+          id: "soc-2",
+          pool: "Society",
+          title: "“微退休”与间隔年观念在 Z 世代职场扩散：用阶段性停顿对抗倦怠",
+          source: "社会结构观察 / 人物周刊",
+          confidence: "B+级",
+          readMinutes: 1,
+          summary: "越来越多年轻人在工作 2–3 年后主动选择 3 个月左右的技能重建或低消费旅居期，不再把连续工龄视为唯一安全感来源。",
+          fourQ: {
+            significance: "线性职业路径正在瓦解，抗风险能力取决于可迁移技能与现金流缓冲。",
+            takeaway: "平时积累可复用的方法论与个人研究库，是随时敢按下暂停键的底气。",
+            actions: [
+              { id: "s2-a1", text: "估算自己当前固定月支出，明确“3 个月自由缓冲金”的具体数字" }
+            ],
+            leverage: "在日常学习中刻意沉淀可跨行业迁移的通用能力（检索、写作、拆解）。"
+          },
+          counter: {
+            args: "国内招聘市场对简历空窗期的审视依然严苛，无准备的裸辞可能大幅拉低议价能力。",
+            risks: "若空窗期缺乏明确产出，反而会加剧二次求职焦虑。"
+          },
+          intel: {
+            crowdedness: "较高",
+            growth: "+175%",
+            questions: ["简历空窗期 HR 怎么看？", "微退休前要存多少钱？", "停下来能做什么不浪费？"],
+            infoGap: "情绪共鸣内容泛滥，缺少“有规划、有产出的间隔期”操作手册。",
+            hooks: ["不躺平也不内卷：年轻人流行的“微退休”到底怎么才不毁简历？"]
+          }
+        },
+        {
+          id: "soc-3",
+          pool: "Society",
+          title: "数字极简主义调查：关闭无限下拉后，受试者日均睡眠与阅读时长双升",
+          source: "社会心理学快报",
+          confidence: "A级",
+          readMinutes: 1,
+          summary: "一项为期 4 周的对照实验发现，仅将信息流工具改为“定时定量交付”，受试者睡前手机使用时长下降 41%，深度阅读时间增加 28 分钟。",
+          fourQ: {
+            significance: "设计机制对行为的影响，远比自我道德谴责来得直接有效。",
+            takeaway: "改变工具的交互边界（如定量与清空印章），就能自然回收注意力。",
+            actions: [
+              { id: "s3-a1", text: "今晚睡前 1 小时把手机放到手臂够不到的桌面充电" }
+            ],
+            leverage: "把“已阅清空”的正向反馈迁移到自己的日常待办管理中。"
+          },
+          counter: {
+            args: "4 周实验存在“新奇效应”，长期跨度下部分受试者可能寻找替代性短视频入口。",
+            risks: "社交圈层同步压力仍会迫使部分人重装主流资讯流。"
+          },
+          intel: {
+            crowdedness: "早期蓝海",
+            growth: "+105%",
+            questions: ["睡前刷手机怎么戒？", "定量阅读真的能坚持吗？", "为什么人停不下刷新？"],
+            infoGap: "结合具体数字产品交互机制讲心理实验的案例很少。",
+            hooks: ["只改了一个交互逻辑，实验组睡前刷手机时间暴跌 41%。"]
+          }
+        },
+        {
+          id: "omni-1",
+          pool: "Omni-Curiosity",
+          title: "深海冷泉生态系统发现新型化能合成菌群，无需阳光即可高效固碳",
+          source: "Nature",
+          confidence: "A级（顶级期刊）",
+          readMinutes: 2,
+          summary: "最新研究指出，深海冷泉极端高压低温环境中存在一类新型化能合成微生物，无需光合作用即可将甲烷与二氧化碳高效转化为有机碳。",
+          fourQ: {
+            significance: "打破了“生命能量几乎全部源自太阳光合作用”的传统直觉，为极端环境生命与工业生物固碳提供全新酶系模板。",
+            takeaway: "自然界在资源极度匮乏的边缘地带，往往演化出最高效的底层转化机制。",
+            actions: [
+              { id: "o1-a1", text: "记下“化能合成（Chemosynthesis）”这一思维隐喻，思考它与自身领域的类比" }
+            ],
+            leverage: "适合作为跨学科演讲、论文引言或视频开篇的“反常识能量转换”案例。"
+          },
+          counter: {
+            args: "深海菌群酶系在常压常温工业反应器中的活性与稳定性仍有待漫长验证。",
+            risks: "短期内距离大规模商业固碳落地仍有较远工程距离。"
+          },
+          intel: {
+            crowdedness: "极低",
+            growth: "+70%",
+            questions: ["没有阳光生物怎么活？", "这和工业碳中和有什么关系？", "深海冷泉是什么？"],
+            infoGap: "科普号很少把它与“极端约束催生高效率”的跨学科隐喻结合。",
+            hooks: ["地球上最深最黑的海底，藏着完全不靠太阳运转的超级固碳工厂。"]
+          }
+        },
+        {
+          id: "omni-2",
+          pool: "Omni-Curiosity",
+          title: "为什么纸质报纸的“固定版面”比无限瀑布流更有利于记忆编码？",
+          source: "认知神经科学评论",
+          confidence: "A级",
+          readMinutes: 1,
+          summary: "空间记忆研究显示，大脑会借助“左上角头版、右下角短讯”的固定物理空间坐标来锚定信息，而无限滚动会破坏这种空间索引。",
+          fourQ: {
+            significance: "解释了为何《经纬参考》坚持双栏非对称报纸排版而非单列无限流。",
+            takeaway: "给重要知识赋予固定的视觉位置和版块边界，能显著提升日后回忆率。",
+            actions: [
+              { id: "o2-a1", text: "整理学习资料时固定使用统一的 3–4 个版块位置，不随意打乱目录结构" }
+            ],
+            leverage: "理解“空间锚点记忆”原理，优化自己的 PPT、笔记模板与工作台布局。"
+          },
+          counter: {
+            args: "在小尺寸手机竖屏上，多栏排版会因字号过小反而增加阅读眼动负担。",
+            risks: "过于死板的版面可能限制超长深度文本的呈现。"
+          },
+          intel: {
+            crowdedness: "早期蓝海",
+            growth: "+115%",
+            questions: ["为什么看纸质书记得更牢？", "无限滚动怎么伤害记忆？", "网页排版怎么学报纸？"],
+            infoGap: "大众只知道“纸书好”，不知道背后的空间坐标记忆机制。",
+            hooks: ["同样看一篇长文，为什么手机刷完就忘，报纸却能记住在左上角？"]
+          }
+        },
+        {
+          id: "omni-3",
+          pool: "Omni-Curiosity",
+          title: "18 世纪“蔡格尼克效应”的新解：为什么“打个印章结束”能大幅降低焦虑？",
+          source: "心理学史与行为实验",
+          confidence: "A级",
+          readMinutes: 1,
+          summary: "大脑对“未完成任务”会持续占用后台工作记忆；哪怕只是物理上合上本子或盖一个完结章，也能向神经系统发送“闭环释放”信号。",
+          fourQ: {
+            significance: "仪式感不是矫情，而是主动释放工作记忆带宽的心理工程开关。",
+            takeaway: "为每天的阅读、工作设计一个明确的“收尾动作”，能有效切断余留焦虑。",
+            actions: [
+              { id: "o3-a1", text: "今天完成第 10 条「已阅盖章」后，立即合上页面去做一件现实中的小事" }
+            ],
+            leverage: "在任何学习或写作冲刺结束时，用 1 分钟写下句号总结再离开座位。"
+          },
+          counter: {
+            args: "若任务本身确实未解决且后果严重，单纯的仪式感无法消除现实压力。",
+            risks: "形式主义打卡可能让人误以为“盖了章就等于学会了”。"
+          },
+          intel: {
+            crowdedness: "中等",
+            growth: "+135%",
+            questions: ["为什么总觉得事没做完？", "仪式感真的有用吗？", "如何下班后快速大脑关机？"],
+            infoGap: "能把经典心理学实验和日常软件“完结印章”结合讲解的内容极少。",
+            hooks: ["为什么你下班了大脑还在嗡嗡转？缺的可能只是一个“盖章动作”。"]
+          }
+        }
+      ];
+
+      const STORAGE_KEY = "the_brief_v7_state";
+      const TODAY_STR = "2026-12-04";
+
+      const defaultState = {
+        weights: {
+          "AI & Tech": 4,
+          "Productivity": 4,
+          "Business": 3,
+          "Society": 3,
+          "Omni-Curiosity": 2
+        },
+        viewMode: "personalized", // "personalized" | "all10"
+        dailyIds: [],
+        skippedIds: [],
+        stampedIds: [],
+        checkedActions: {}, // { actionId: true }
+        reflections: {}, // { itemId: { text, time } }
+        counterOpen: {}, // { itemId: true }
+        fourQOpen: {}, // { itemId: true }
+        bets: {}, // { itemId: { choice: "A"|"B", reason: "", time: "" } }
+        library: {}, // { itemId: { tag: "可做选题"|"可写素材"|"可改习惯", savedAt: "" } }
+        creatorPerspective: "住校大学生视角 · 预算有限 · 注重低成本实操验证",
+        selectedIntelId: "ai-1",
+        activeTab: "brief",
+        libFilter: "全部"
+      };
+
+      let state = loadState();
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            return Object.assign({}, defaultState, parsed, {
+              weights: Object.assign({}, defaultState.weights, parsed.weights || {})
+            });
+          }
+        } catch (e) {}
+        return JSON.parse(JSON.stringify(defaultState));
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {}
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById("toast");
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => el.classList.remove("show"), 2400);
+      }
+
+      function getItemById(id) {
+        return MASTER_POOL.find(x => x.id === id);
+      }
+
+      function getPoolLabel(key) {
+        const found = POOLS.find(p => p.key === key);
+        return found ? found.label : key;
+      }
+
+      // Weighted 10-item selection (1 Headline + 9 Dispatches, guaranteed 1 Omni-Curiosity)
+      function buildDailySelection() {
+        const available = MASTER_POOL.filter(item => !state.skippedIds.includes(item.id));
+        const selected = [];
+        const usedIds = new Set();
+
+        // 1. Pick highest-weighted pool for Headline (or AI & Tech fallback)
+        let topPool = "AI & Tech";
+        let maxW = -1;
+        POOLS.forEach(p => {
+          const w = state.weights[p.key] || 0;
+          if (w > maxW) {
+            maxW = w;
+            topPool = p.key;
+          }
+        });
+
+        const headlineCandidates = available.filter(i => i.pool === topPool);
+        const headline = headlineCandidates[0] || available[0];
+        if (headline) {
+          selected.push(headline);
+          usedIds.add(headline.id);
+        }
+
+        // 2. Guarantee at least 1 Omni-Curiosity item
+        const omni = available.find(i => i.pool === "Omni-Curiosity" && !usedIds.has(i.id));
+        if (omni) {
+          selected.push(omni);
+          usedIds.add(omni.id);
+        }
+
+        // 3. Fill remaining up to 10 proportional to weights
+        const poolBuckets = {};
+        POOLS.forEach(p => {
+          poolBuckets[p.key] = available.filter(i => i.pool === p.key && !usedIds.has(i.id));
+        });
+
+        let safety = 0;
+        while (selected.length < 10 && safety < 100) {
+          safety++;
+          let addedInRound = false;
+          // Sort pools by weight descending
+          const orderedPools = [...POOLS].sort((a, b) => (state.weights[b.key] || 0) - (state.weights[a.key] || 0));
+          for (const p of orderedPools) {
+            if (selected.length >= 10) break;
+            const w = state.viewMode === "all10" ? 1 : (state.weights[p.key] || 0);
+            if (w <= 0 && safety < 20) continue;
+            const bucket = poolBuckets[p.key];
+            if (bucket && bucket.length > 0) {
+              const nextItem = bucket.shift();
+              selected.push(nextItem);
+              usedIds.add(nextItem.id);
+              addedInRound = true;
+            }
+          }
+          if (!addedInRound) {
+            // Fallback: pull any remaining available
+            const rest = available.find(i => !usedIds.has(i.id));
+            if (!rest) break;
+            selected.push(rest);
+            usedIds.add(rest.id);
+          }
+        }
+
+        state.dailyIds = selected.map(i => i.id);
+        saveState();
+      }
+
+      if (!state.dailyIds || state.dailyIds.length === 0) {
+        buildDailySelection();
+      }
+
+      function getDailyItems() {
+        return state.dailyIds.map(getItemById).filter(Boolean);
+      }
+
+      function updateHeaderStats() {
+        const items = getDailyItems();
+        const stampedCount = items.filter(i => state.stampedIds.includes(i.id)).length;
+        const checkedCount = Object.values(state.checkedActions).filter(Boolean).length;
+        const totalMins = items.reduce((acc, i) => acc + (i.readMinutes || 1), 0);
+
+        document.getElementById("meta-read-time").textContent = `预计阅读 ${totalMins} 分钟深度速览`;
+        document.getElementById("progress-pill").textContent = `已阅 ${stampedCount} / ${items.length} · 打卡 ${checkedCount}`;
+        document.getElementById("skipped-count").textContent = state.skippedIds.length;
+        document.getElementById("bet-count").textContent = Object.keys(state.bets).length;
+        document.getElementById("lib-count").textContent = Object.keys(state.library).length;
+
+        const isCleared = items.length > 0 && stampedCount === items.length;
+        document.getElementById("masthead-stamp").classList.toggle("visible", isCleared);
+        document.getElementById("cleared-banner").classList.toggle("visible", isCleared);
+      }
+
+      function renderPrefDrawer() {
+        const grid = document.getElementById("pref-grid");
+        grid.innerHTML = POOLS.map(p => {
+          const val = state.weights[p.key] ?? 3;
+          return `
+            <div class="pref-item">
+              <div class="pref-item-header">
+                <span>${p.label}</span>
+                <span style="font-family:var(--mono); color:var(--navy-accent);">权重 ${val}</span>
+              </div>
+              <input class="pref-range" type="range" min="0" max="5" step="1" value="${val}" data-pool-weight="${p.key}" />
+            </div>
+          `;
+        }).join("");
+
+        grid.querySelectorAll("input[data-pool-weight]").forEach(inp => {
+          inp.addEventListener("input", e => {
+            const key = e.target.getAttribute("data-pool-weight");
+            state.weights[key] = Number(e.target.value);
+            buildDailySelection();
+            renderAll();
+          });
+        });
+      }
+
+      function renderCard(item, isHeadline) {
+        const isStamped = state.stampedIds.includes(item.id);
+        const isCounter = !!state.counterOpen[item.id];
+        const isFourQ = isHeadline ? state.fourQOpen[item.id] !== false : !!state.fourQOpen[item.id];
+        const reflection = state.reflections[item.id] || { text: "", time: "" };
+        const isArchived = !!state.library[item.id];
+
+        const stepsHtml = item.fourQ.actions.map(act => {
+          const done = !!state.checkedActions[act.id];
+          return `
+            <label class="action-step-item ${done ? "done" : ""}">
+              <input type="checkbox" data-action-id="${act.id}" ${done ? "checked" : ""} />
+              <span>${act.text}</span>
+            </label>
+          `;
+        }).join("");
+
+        const betHtml = item.bet ? renderBetBox(item) : "";
+
+        return `
+          <article class="news-card ${isHeadline ? "headline-card" : ""} ${isStamped ? "stamped" : ""} ${isCounter ? "counter-mode" : ""}" data-card-id="${item.id}">
+            ${isStamped ? `<div class="ink-stamp">已阅 · VERIFIED</div>` : ""}
+            <div class="card-meta">
+              <span class="pool-tag">${getPoolLabel(item.pool)}</span>
+              <span>信源: ${item.source}</span>
+              <span>置信度: ${item.confidence}</span>
+              <span>${item.readMinutes} MIN</span>
+            </div>
+            <h2 class="card-title">${item.title}</h2>
+            <p class="card-summary">${item.summary}</p>
+
+            <div class="card-actions">
+              <button class="btn-navy ${isFourQ ? "active" : ""}" data-toggle-4q="${item.id}">${isFourQ ? "收起学习四问" : "展开学习四问"}</button>
+              <button class="btn-carmine ${isCounter ? "active" : ""}" data-toggle-counter="${item.id}">${isCounter ? "收起反方视角" : "切反方视角"}</button>
+              <button class="${isStamped ? "btn-ghost" : "btn-navy"}" data-stamp="${item.id}">${isStamped ? "取消盖章" : "已阅盖章"}</button>
+              <button class="btn-ghost" data-archive="${item.id}">${isArchived ? "已入研究库" : "归档研究库"}</button>
+              <button class="btn-ghost" data-to-intel="${item.id}">转入情报台 →</button>
+              ${!isHeadline ? `<button class="btn-ghost" data-skip="${item.id}">跳过</button>` : ""}
+            </div>
+
+            <div class="four-q-panel ${isFourQ ? "open" : ""}">
+              <div class="four-q-block">
+                <div class="four-q-title">1. 意味着什么 (SIGNIFICANCE)</div>
+                <div>${item.fourQ.significance}</div>
+              </div>
+              <div class="four-q-block">
+                <div class="four-q-title">2. 能得到什么 (TAKEAWAY)</div>
+                <div>${item.fourQ.takeaway}</div>
+              </div>
+              <div class="four-q-block">
+                <div class="four-q-title">3. 怎么去做 (ACTION STEPS · 勾选即打卡)</div>
+                ${stepsHtml}
+              </div>
+              <div class="four-q-block">
+                <div class="four-q-title">4. 怎么利用这个信息 (HOW TO LEVERAGE)</div>
+                <div>${item.fourQ.leverage}</div>
+              </div>
+              <div class="reflection-box">
+                <div class="reflection-row">
+                  <span>写一句收获（限 80 字，自动保存）</span>
+                  <span>${reflection.text.length}/80 ${reflection.time ? "· 已存 " + reflection.time : ""}</span>
+                </div>
+                <input class="reflection-input" type="text" maxlength="80" placeholder="这对我最大的启发或可复用观点..." value="${escapeHtml(reflection.text)}" data-reflect-id="${item.id}" />
+              </div>
+            </div>
+
+            <div class="counter-panel ${isCounter ? "open" : ""}">
+              <div class="four-q-title" style="color:var(--stamp-carmine);">反方视角 · THE COUNTER-PERSPECTIVE</div>
+              <div style="margin-bottom:6px;"><strong>反对派核心论据：</strong>${item.counter.args}</div>
+              <div><strong>潜在隐患与代价：</strong>${item.counter.risks}</div>
+            </div>
+
+            ${betHtml}
+          </article>
+        `;
+      }
+
+      function renderBetBox(item) {
+        const savedBet = state.bets[item.id] || { choice: "", reason: "", locked: false };
+        return `
+          <div class="bet-panel">
+            <div style="font-family:var(--mono); font-size:11px; color:var(--navy-accent); font-weight:700;">TREND PREDICTION · 趋势预测押注</div>
+            <div class="bet-question">${item.bet.question}</div>
+            <div class="bet-options">
+              <button class="bet-option-btn ${savedBet.choice === "A" ? "selected" : ""}" data-bet-choice="${item.id}:A">A. ${item.bet.optionA}</button>
+              <button class="bet-option-btn ${savedBet.choice === "B" ? "selected" : ""}" data-bet-choice="${item.id}:B">B. ${item.bet.optionB}</button>
+            </div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <input class="reflection-input" style="flex:1; min-width:180px;" type="text" maxlength="60" placeholder="输入一句判断依据（限 60 字）..." value="${escapeHtml(savedBet.reason || "")}" data-bet-reason="${item.id}" />
+              <button class="btn-carmine" data-bet-save="${item.id}">${savedBet.locked ? "更新押注" : "锁定押注"}</button>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderBriefView() {
+        const items = getDailyItems();
+        const headline = items[0];
+        const dispatches = items.slice(1);
+
+        const hContainer = document.getElementById("headline-container");
+        const bContainer = document.getElementById("briefs-container");
+
+        if (headline) {
+          document.getElementById("headline-pool-label").textContent = getPoolLabel(headline.pool);
+          hContainer.innerHTML = renderCard(headline, true);
+        } else {
+          hContainer.innerHTML = `<div class="empty-state">暂无可选条目，请点击上方「恢复已跳过」。</div>`;
+        }
+
+        bContainer.innerHTML = dispatches.map(item => renderCard(item, false)).join("");
+        bindCardEvents(hContainer);
+        bindCardEvents(bContainer);
+      }
+
+      function bindCardEvents(root) {
+        root.querySelectorAll("[data-toggle-4q]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const id = btn.getAttribute("data-toggle-4q");
+            const isHeadline = state.dailyIds[0] === id;
+            const current = isHeadline ? state.fourQOpen[id] !== false : !!state.fourQOpen[id];
+            state.fourQOpen[id] = !current;
+            saveState();
+            renderBriefView();
+          });
+        });
+
+        root.querySelectorAll("[data-toggle-counter]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const id = btn.getAttribute("data-toggle-counter");
+            state.counterOpen[id] = !state.counterOpen[id];
+            saveState();
+            renderBriefView();
+          });
+        });
+
+        root.querySelectorAll("[data-stamp]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const id = btn.getAttribute("data-stamp");
+            const idx = state.stampedIds.indexOf(id);
+            if (idx >= 0) {
+              state.stampedIds.splice(idx, 1);
+            } else {
+              state.stampedIds.push(id);
+            }
+            saveState();
+            renderBriefView();
+            updateHeaderStats();
+            const items = getDailyItems();
+            if (items.length > 0 && items.every(i => state.stampedIds.includes(i.id))) {
+              showToast("今日 10 条已全部盖章清空 · 阅后即走");
+            }
+          });
+        });
+
+        root.querySelectorAll("[data-action-id]").forEach(chk => {
+          chk.addEventListener("change", () => {
+            const aid = chk.getAttribute("data-action-id");
+            state.checkedActions[aid] = chk.checked;
+            saveState();
+            renderBriefView();
+            updateHeaderStats();
+          });
+        });
+
+        root.querySelectorAll("[data-reflect-id]").forEach(inp => {
+          inp.addEventListener("blur", () => {
+            const id = inp.getAttribute("data-reflect-id");
+            const now = new Date();
+            const t = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+            state.reflections[id] = { text: inp.value.trim(), time: t };
+            saveState();
+            renderBriefView();
+            showToast("闪念收获已自动保存");
+          });
+        });
+
+        root.querySelectorAll("[data-archive]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const id = btn.getAttribute("data-archive");
+            const item = getItemById(id);
+            if (state.library[id]) {
+              delete state.library[id];
+              showToast("已从研究库移除");
+            } else {
+              // Auto-infer default tag
+              const hasChecked = item && item.fourQ.actions.some(a => state.checkedActions[a.id]);
+              const tag = hasChecked ? "可改习惯" : (state.counterOpen[id] ? "可写素材" : "可做选题");
+              state.library[id] = { tag, savedAt: TODAY_STR };
+              showToast(`已归档至研究库（标签：${tag}）`);
+            }
+            saveState();
+            renderAll();
+          });
+        });
+
+        root.querySelectorAll("[data-to-intel]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            state.selectedIntelId = btn.getAttribute("data-to-intel");
+            state.activeTab = "intel";
+            saveState();
+            renderAll();
+          });
+        });
+
+        root.querySelectorAll("[data-skip]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const id = btn.getAttribute("data-skip");
+            const skippedItem = getItemById(id);
+            if (!state.skippedIds.includes(id)) state.skippedIds.push(id);
+            // Replace in-place from same pool if available
+            const replacement = MASTER_POOL.find(
+              x => x.pool === skippedItem.pool && !state.skippedIds.includes(x.id) && !state.dailyIds.includes(x.id)
+            ) || MASTER_POOL.find(
+              x => !state.skippedIds.includes(x.id) && !state.dailyIds.includes(x.id)
+            );
+            const pos = state.dailyIds.indexOf(id);
+            if (pos >= 0) {
+              if (replacement) {
+                state.dailyIds[pos] = replacement.id;
+                showToast(`已跳过并从「${getPoolLabel(replacement.pool)}」递补 1 条`);
+              } else {
+                state.dailyIds.splice(pos, 1);
+                showToast("已跳过该条目");
+              }
+            }
+            saveState();
+            renderAll();
+          });
+        });
+
+        root.querySelectorAll("[data-bet-choice]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const [id, choice] = btn.getAttribute("data-bet-choice").split(":");
+            const prev = state.bets[id] || { reason: "", locked: false };
+            state.bets[id] = Object.assign({}, prev, { choice });
+            saveState();
+            renderBriefView();
+          });
+        });
+
+        root.querySelectorAll("[data-bet-save]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const id = btn.getAttribute("data-bet-save");
+            const reasonInp = root.querySelector(`[data-bet-reason="${id}"]`);
+            const reason = reasonInp ? reasonInp.value.trim() : "";
+            const prev = state.bets[id] || {};
+            if (!prev.choice) {
+              showToast("请先选择押注阵营 A 或 B");
+              return;
+            }
+            if (!reason) {
+              showToast("请输入一句判断依据（限 60 字）");
+              return;
+            }
+            state.bets[id] = {
+              choice: prev.choice,
+              reason,
+              locked: true,
+              time: TODAY_STR
+            };
+            saveState();
+            renderAll();
+            showToast("趋势押注已锁定并存入档案");
+          });
+        });
+      }
+
+      function renderIntelView() {
+        const items = getDailyItems();
+        if (!items.some(i => i.id === state.selectedIntelId) && items[0]) {
+          state.selectedIntelId = items[0].id;
+        }
+        const current = getItemById(state.selectedIntelId) || items[0];
+
+        const listEl = document.getElementById("intel-list");
+        listEl.innerHTML = items.map(item => `
+          <div class="intel-list-item ${current && item.id === current.id ? "active" : ""}" data-select-intel="${item.id}">
+            <div style="font-family:var(--mono); font-size:10px; color:var(--navy-accent);">${getPoolLabel(item.pool)} · 拥挤度: ${item.intel.crowdedness}</div>
+            <div style="font-size:13px; font-weight:600; margin-top:2px;">${item.title}</div>
+          </div>
+        `).join("");
+
+        listEl.querySelectorAll("[data-select-intel]").forEach(el => {
+          el.addEventListener("click", () => {
+            state.selectedIntelId = el.getAttribute("data-select-intel");
+            saveState();
+            renderIntelView();
+          });
+        });
+
+        const detailEl = document.getElementById("intel-detail");
+        if (!current) {
+          detailEl.innerHTML = `<div class="empty-state">暂无可拆解条目</div>`;
+          return;
+        }
+
+        const promptPayload = {
+          role: "资深科技与社会议题短视频/长文编导",
+          topic: current.title,
+          creator_perspective: state.creatorPerspective,
+          crowdedness: current.intel.crowdedness,
+          search_growth: current.intel.search_growth,
+          information_gap: current.intel.infoGap,
+          counter_arguments: current.counter.args,
+          deliverables: {
+            opening_hooks_3s: current.intel.hooks,
+            core_questions: current.intel.questions,
+            actionable_takeaway: current.fourQ.takeaway
+          }
+        };
+
+        detailEl.innerHTML = `
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+            <span class="pool-tag">${getPoolLabel(current.pool)} · 搜索增量 ${current.intel.growth}</span>
+            <span style="font-family:var(--mono); font-size:11px; color:var(--stamp-carmine);">竞争拥挤度：${current.intel.crowdedness}</span>
+          </div>
+          <h3 style="font-family:var(--serif); margin:0 0 12px; font-size:20px;">${current.title}</h3>
+          <div style="background:var(--warm-panel); border:1px solid var(--border-hair); padding:10px; margin-bottom:12px; font-size:13px;">
+            <div><strong>差异化信息差定位：</strong>${current.intel.infoGap}</div>
+            <div style="margin-top:6px;"><strong>公众高频衍生疑问：</strong>${current.intel.questions.join(" / ")}</div>
+            <div style="margin-top:6px;"><strong>黄金 3 秒开场白钩子：</strong></div>
+            <ul style="margin:4px 0 0 18px; padding:0;">
+              ${current.intel.hooks.map(h => `<li>${h}</li>`).join("")}
+            </ul>
+          </div>
+          <div style="margin-bottom:10px;">
+            <label style="display:block; font-family:var(--mono); font-size:11px; color:var(--navy-accent); margin-bottom:4px;">注入个人视角（防同质化）：</label>
+            <input id="intel-perspective-input" class="reflection-input" type="text" value="${escapeHtml(state.creatorPerspective)}" />
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+            <span style="font-family:var(--mono); font-size:11px; font-weight:700;">STRUCTURED PROMPT SPECIFICATION · JSON 指令包</span>
+            <button id="btn-copy-json" class="btn-navy">一键复制 JSON 指令</button>
+          </div>
+          <pre id="intel-json-pre" class="json-box">${escapeHtml(JSON.stringify(promptPayload, null, 2))}</pre>
+        `;
+
+        document.getElementById("intel-perspective-input").addEventListener("input", e => {
+          state.creatorPerspective = e.target.value;
+          saveState();
+          promptPayload.creator_perspective = state.creatorPerspective;
+          document.getElementById("intel-json-pre").textContent = JSON.stringify(promptPayload, null, 2);
+        });
+
+        document.getElementById("btn-copy-json").addEventListener("click", () => {
+          const text = JSON.stringify(promptPayload, null, 2);
+          copyText(text);
+          showToast("结构化 JSON 指令包已复制到剪贴板");
+        });
+      }
+
+      function renderBetsView() {
+        const container = document.getElementById("bets-container");
+        const entries = Object.entries(state.bets).filter(([, b]) => b.locked);
+        if (entries.length === 0) {
+          container.innerHTML = `<div class="empty-state">暂无已锁定的趋势押注记录。可在「今日简报」头版或焦点要闻下选择 A/B 阵营并填写依据。</div>`;
+          return;
+        }
+        container.innerHTML = entries.map(([id, b]) => {
+          const item = getItemById(id);
+          if (!item || !item.bet) return "";
+          const chosenText = b.choice === "A" ? item.bet.optionA : item.bet.optionB;
+          return `
+            <div class="news-card">
+              <div class="card-meta">
+                <span class="pool-tag">押注阵营 ${b.choice}</span>
+                <span>锁定日期: ${b.time || TODAY_STR}</span>
+              </div>
+              <div style="font-family:var(--serif); font-weight:700; font-size:16px; margin-bottom:6px;">${item.bet.question}</div>
+              <div style="font-size:13px; color:var(--navy-accent); margin-bottom:4px;"><strong>你的选择：</strong>${chosenText}</div>
+              <div style="font-size:13px;"><strong>判断依据：</strong>${escapeHtml(b.reason)}</div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      function renderLibraryView() {
+        const container = document.getElementById("library-container");
+        document.querySelectorAll("[data-lib-filter]").forEach(btn => {
+          const f = btn.getAttribute("data-lib-filter");
+          btn.className = f === state.libFilter ? "btn-navy active" : "btn-ghost";
+        });
+
+        const entries = Object.entries(state.library).filter(([, meta]) => {
+          return state.libFilter === "全部" || meta.tag === state.libFilter;
+        });
+
+        if (entries.length === 0) {
+          container.innerHTML = `<div class="empty-state">当前筛选分类下暂无归档记录。可在简报卡片中点击「归档研究库」。</div>`;
+          return;
+        }
+
+        container.innerHTML = entries.map(([id, meta]) => {
+          const item = getItemById(id);
+          if (!item) return "";
+          const refl = state.reflections[id]?.text || "未填写闪念";
+          return `
+            <div class="news-card">
+              <div class="card-meta">
+                <span class="pool-tag">${getPoolLabel(item.pool)}</span>
+                <span>用途标签: <strong>${meta.tag}</strong></span>
+                <span>归档日期: ${meta.savedAt}</span>
+              </div>
+              <h3 style="font-family:var(--serif); margin:0 0 6px; font-size:17px;">${item.title}</h3>
+              <div style="font-size:13px; color:var(--muted-ink); margin-bottom:8px;">一句话收获：${escapeHtml(refl)}</div>
+              <div class="card-actions">
+                <select data-lib-tag="${id}" style="border:1px solid var(--border-hair); background:var(--paper-white); padding:4px 8px; font-size:12px;">
+                  <option value="可做选题" ${meta.tag === "可做选题" ? "selected" : ""}>可做选题</option>
+                  <option value="可写素材" ${meta.tag === "可写素材" ? "selected" : ""}>可写素材</option>
+                  <option value="可改习惯" ${meta.tag === "可改习惯" ? "selected" : ""}>可改习惯</option>
+                </select>
+                <button class="btn-ghost" data-lib-remove="${id}">移出研究库</button>
+              </div>
+            </div>
+          `;
+        }).join("");
+
+        container.querySelectorAll("[data-lib-tag]").forEach(sel => {
+          sel.addEventListener("change", () => {
+            const id = sel.getAttribute("data-lib-tag");
+            if (state.library[id]) {
+              state.library[id].tag = sel.value;
+              saveState();
+              renderLibraryView();
+              showToast("归档用途标签已更新");
+            }
+          });
+        });
+
+        container.querySelectorAll("[data-lib-remove]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const id = btn.getAttribute("data-lib-remove");
+            delete state.library[id];
+            saveState();
+            renderAll();
+          });
+        });
+      }
+
+      function exportMarkdown() {
+        const items = getDailyItems();
+        let md = `# 《经纬参考 · THE BRIEF》学习简报归档\n\n`;
+        md += `- **期号**：NO. ${TODAY_STR} (ISSN 2026-088X)\n`;
+        md += `- **已阅进度**：${state.stampedIds.length} / ${items.length}\n\n---\n\n`;
+
+        items.forEach((item, idx) => {
+          const stamped = state.stampedIds.includes(item.id) ? "已阅" : "未阅";
+          const refl = state.reflections[item.id]?.text || "";
+          md += `## ${idx + 1}. ${item.title}\n`;
+          md += `- **分类**：${getPoolLabel(item.pool)} | **信源**：${item.source} | **状态**：${stamped}\n`;
+          md += `- **意味着什么**：${item.fourQ.significance}\n`;
+          md += `- **能得到什么**：${item.fourQ.takeaway}\n`;
+          md += `- **行动打卡**：\n`;
+          item.fourQ.actions.forEach(a => {
+            const mark = state.checkedActions[a.id] ? "x" : " ";
+            md += `  - [${mark}] ${a.text}\n`;
+          });
+          if (refl) md += `- **一句收获**：${refl}\n`;
+          if (state.bets[item.id]?.locked) {
+            const b = state.bets[item.id];
+            md += `- **趋势押注**：阵营 ${b.choice} — ${b.reason}\n`;
+          }
+          md += `\n`;
+        });
+
+        const blob = new Blob([md], { type: "text/markdown;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `the-brief-${TODAY_STR}.md`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast(`已导出 ${TODAY_STR} Markdown 学习笔记`);
+      }
+
+      function copyText(text) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).catch(() => fallbackCopy(text));
+        } else {
+          fallbackCopy(text);
+        }
+      }
+
+      function fallbackCopy(text) {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand("copy"); } catch (e) {}
+        document.body.removeChild(ta);
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function renderAll() {
+        document.querySelectorAll(".tab-btn").forEach(btn => {
+          btn.classList.toggle("active", btn.getAttribute("data-tab") === state.activeTab);
+        });
+        document.querySelectorAll(".view-section").forEach(sec => {
+          sec.classList.toggle("active", sec.id === "view-" + state.activeTab);
+        });
+        document.getElementById("btn-view-mode").textContent =
+          state.viewMode === "personalized" ? "模式: 个性化推送" : "模式: 全部 10 条";
+
+        updateHeaderStats();
+        renderPrefDrawer();
+        renderBriefView();
+        renderIntelView();
+        renderBetsView();
+        renderLibraryView();
+      }
+
+      // Global Controls
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.activeTab = btn.getAttribute("data-tab");
+          saveState();
+          renderAll();
+        });
+      });
+
+      document.getElementById("btn-toggle-pref").addEventListener("click", () => {
+        document.getElementById("pref-drawer").classList.toggle("open");
+      });
+
+      document.getElementById("btn-close-pref").addEventListener("click", () => {
+        document.getElementById("pref-drawer").classList.remove("open");
+      });
+
+      document.getElementById("btn-view-mode").addEventListener("click", () => {
+        state.viewMode = state.viewMode === "personalized" ? "all10" : "personalized";
+        buildDailySelection();
+        renderAll();
+        showToast(state.viewMode === "personalized" ? "已切换为个性化加权推送" : "已切换为全部 10 条均衡视图");
+      });
+
+      document.getElementById("btn-restore-skipped").addEventListener("click", () => {
+        if (state.skippedIds.length === 0) {
+          showToast("当前没有已跳过的条目");
+          return;
+        }
+        state.skippedIds = [];
+        buildDailySelection();
+        renderAll();
+        showToast("已恢复所有跳过条目并重置今日序列");
+      });
+
+      document.getElementById("btn-export-md").addEventListener("click", exportMarkdown);
+      document.getElementById("btn-banner-export").addEventListener("click", exportMarkdown);
+
+      document.getElementById("btn-banner-reset-stamps").addEventListener("click", () => {
+        state.stampedIds = [];
+        saveState();
+        renderAll();
+        showToast("已重置今日盖章状态以便复盘");
+      });
+
+      document.querySelectorAll("[data-lib-filter]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.libFilter = btn.getAttribute("data-lib-filter");
+          saveState();
+          renderLibraryView();
+        });
+      });
+
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
