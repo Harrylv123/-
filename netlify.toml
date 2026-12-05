@@ -14,3 +14,13 @@
   from = "/api/brief/refresh"
   to = "/.netlify/functions/manual-refresh"
   status = 200
+
+[[redirects]]
+  from = "/api/weekly/latest"
+  to = "/.netlify/functions/get-weekly"
+  status = 200
+
+[[redirects]]
+  from = "/api/weekly/refresh"
+  to = "/.netlify/functions/manual-weekly"
+  status = 200

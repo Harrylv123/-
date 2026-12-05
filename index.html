@@ -1191,6 +1191,7 @@
         <div class="nav-tabs">
           <button class="tab-btn active" data-tab="brief">今日首页 (20)</button>
           <button class="tab-btn" data-tab="atlas">全球地图 (6区)</button>
+          <button class="tab-btn" data-tab="weekly">每周周报 (15+5)</button>
           <button class="tab-btn" data-tab="intel">选题情报台</button>
           <button class="tab-btn" data-tab="bets">趋势押注 (<span id="bet-count">0</span>)</button>
           <button class="tab-btn" data-tab="library">个人研究库 (<span id="lib-count">0</span>)</button>
@@ -1280,7 +1281,7 @@
     <section id="view-atlas" class="view-section">
       <div class="section-label">
         <span>GLOBAL DISPATCH ATLAS · 全球热点情报地图</span>
-        <span>点击地图坐标或地区标签 · 即刻切换区域热点与选题</span>
+        <span>每区 15 条热点新闻 + 5 个短视频生成选题</span>
       </div>
       <div class="atlas-shell">
         <div class="atlas-toolbar">
@@ -1296,17 +1297,48 @@
       <div class="atlas-content-grid">
         <div>
           <div class="section-label">
-            <span>REGIONAL TOPICS · 该区热门选题</span>
+            <span>VIDEO TOPICS · 本区 5 大短视频选题</span>
             <span id="atlas-topic-region-tag"></span>
           </div>
           <div id="atlas-topics-container"></div>
         </div>
         <div>
           <div class="section-label">
-            <span>REGIONAL DISPATCHES · 该区热点新闻</span>
+            <span>REGIONAL DISPATCHES · 本区 15 条热点</span>
             <span>支持四问拆解与转入情报台</span>
           </div>
           <div id="atlas-news-container"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Weekly Report View -->
+    <section id="view-weekly" class="view-section">
+      <div class="section-hero">
+        <div>
+          <div style="font-family:var(--mono); font-size:11px; color:var(--navy-accent); font-weight:700;">WEEKLY EDITION · 每周六 12:00 自动汇总生成</div>
+          <h2 id="weekly-title" class="section-hero-title">本周经纬周报 · 15 条精简 + 5 条视频生成</h2>
+          <div id="weekly-meta" style="font-size:13px; color:var(--muted-ink);">自动从过去 7 天沉淀热点中提炼高信息密度周报 · 支持一键导出 Markdown</div>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button id="btn-export-weekly-md" class="btn-navy">导出本周周报 (.md)</button>
+        </div>
+      </div>
+
+      <div class="atlas-content-grid">
+        <div>
+          <div class="section-label">
+            <span>WEEKLY VIDEO · 5 条周度视频生成</span>
+            <span>本周爆款潜质</span>
+          </div>
+          <div id="weekly-videos-container"></div>
+        </div>
+        <div>
+          <div class="section-label">
+            <span>WEEKLY 15 · 一周 15 条精简复盘</span>
+            <span>浓缩本周关键信号</span>
+          </div>
+          <div id="weekly-highlights-container"></div>
         </div>
       </div>
     </section>
@@ -2016,274 +2048,3938 @@
       ];
 
       const GLOBAL_REGIONS = [
-        {
-          key: "US",
-          label: "美国",
-          hub: "华盛顿 / 硅谷",
-          coords: [-98.58, 39.83],
-          tz: "UTC-5 / -8",
-          focus: "前沿大模型资本开支、芯片法案与科技监管风向",
-          heat: "极高 · ★★★★★",
-          topics: [
-            { title: "硅谷 AI 实验室安全评估与商业机密博弈", growth: "+260%", angle: "拆解第三方独立审计为什么在商业竞争中步履维艰" },
-            { title: "美国本土芯片制造回流与终端电子产品定价", growth: "+185%", angle: "从晶圆厂资本开支反推未来两年消费电子溢价" }
-          ]
-        },
-        {
-          key: "CN",
-          label: "中国大陆",
-          hub: "北京 / 沪深杭",
-          coords: [116.41, 39.90],
-          tz: "UTC+8",
-          focus: "国产开源大模型商业化、AI 情感交互新规与高校科研规范",
-          heat: "极高 · ★★★★★",
-          topics: [
-            { title: "开源视频模型降维打击：8G 显存本地创作实测", growth: "+340%", angle: "普通学生和个体户如何零订阅费跑通短片工作流" },
-            { title: "拟人化 AI 情感陪伴监管新规下的产品边界", growth: "+220%", angle: "合规红线划定后，AI 伴侣赛道还能怎么做差异化" }
-          ]
-        },
-        {
-          key: "HKTW",
-          label: "港澳台地区",
-          hub: "香港 / 台北",
-          coords: [118.2, 23.6],
-          tz: "UTC+8",
-          focus: "亚太金融科技枢纽、半导体先进封装链与跨境数字资产规则",
-          heat: "高 · ★★★★☆",
-          topics: [
-            { title: "香港 Web3 与跨境稳定币合规沙盒最新进展", growth: "+175%", angle: "对比传统跨境结算，普通人能看懂的金融基础设施变化" },
-            { title: "先进封装产能外溢与台系供应链全球分散化", growth: "+195%", angle: "算力卡交期背后真正卡脖子的不是光刻，而是封装" }
-          ]
-        },
-        {
-          key: "JP",
-          label: "日本",
-          hub: "东京 / 大阪",
-          coords: [139.65, 35.68],
-          tz: "UTC+9",
-          focus: "老龄化驱动的服务机器人、精密材料供应链与日元汇率下的消费结构",
-          heat: "中高 · ★★★★☆",
-          topics: [
-            { title: "日本便利店与护理场景“无感自动化”实操样本", growth: "+155%", angle: "老龄化倒逼出来的低成本自动化，对国内银发经济的启示" },
-            { title: "半导体光刻胶与精密材料隐形冠军护城河", growth: "+130%", angle: "为什么小而美的材料厂能握住全球科技巨头的命门" }
-          ]
-        },
-        {
-          key: "EU",
-          label: "欧洲",
-          hub: "布鲁塞尔 / 法兰克福",
-          coords: [10.45, 50.11],
-          tz: "UTC+1",
-          focus: "欧盟 AI 法案合规落地、绿色能源转型成本与隐私计算标准",
-          heat: "高 · ★★★★☆",
-          topics: [
-            { title: "欧盟《AI 法案》分级监管进入执行期：出海工具避坑", growth: "+160%", angle: "独立开发者做海外 SaaS 必须绕开的 3 条欧洲合规雷区" },
-            { title: "欧洲工业能源高企下的本土制造外迁与绿色氢能", growth: "+115%", angle: "碳关税与电价双压下，传统欧洲制造如何重塑成本线" }
-          ]
-        },
-        {
-          key: "ME",
-          label: "中东",
-          hub: "迪拜 / 利雅得",
-          coords: [51.53, 25.29],
-          tz: "UTC+3 / +4",
-          focus: "主权基金重仓主权 AI 算力、能源地缘博弈与数字自贸区招商",
-          heat: "高 · ★★★★☆",
-          topics: [
-            { title: "海湾主权基金疯狂扫货算力中心：石油美元转向“算力美元”", growth: "+240%", angle: "中东为什么愿意花天价把全球顶尖 AI 实验室请进沙漠" },
-            { title: "中企与独立开发团队出海迪拜自贸区的真实成本账", growth: "+170%", angle: "零个税光环背后，当地合规、获客与生活成本实测" }
-          ]
-        }
-      ];
+  {
+    "key": "US",
+    "label": "美国",
+    "hub": "华盛顿 / 硅谷",
+    "coords": [
+      -98.58,
+      39.83
+    ],
+    "tz": "UTC-5 / -8",
+    "focus": "前沿大模型安全审计、本土芯片制造回流与算力资本开支",
+    "heat": "极高 · ★★★★★",
+    "topics": [
+      {
+        "title": "硅谷 AI 实验室安全评估与商业机密博弈",
+        "growth": "+260%",
+        "angle": "拆解黑盒 API 评测与白盒权重审计的技术差距"
+      },
+      {
+        "title": "美国本土晶圆厂千亿投资下的终端涨价账",
+        "growth": "+185%",
+        "angle": "从人力与建厂折旧反推未来两年电子产品溢价"
+      },
+      {
+        "title": "AI 搜索颠覆传统 SEO：硅谷内容分发新规则",
+        "growth": "+210%",
+        "angle": "当答案直接给在顶部，独立博客和创作者靠什么活"
+      },
+      {
+        "title": "北美高校计算机专业课程重构：从手写代码到系统审查",
+        "growth": "+165%",
+        "angle": "对比海外名校新大纲，学生现在最该补哪 3 项硬技能"
+      },
+      {
+        "title": "美国电网被 AI 数据中心挤爆：核电重启与算力抢电",
+        "growth": "+230%",
+        "angle": "为什么微软和谷歌开始抢着签核电站供电协议"
+      }
+    ]
+  },
+  {
+    "key": "CN",
+    "label": "中国大陆",
+    "hub": "北京 / 沪深杭",
+    "coords": [
+      116.41,
+      39.9
+    ],
+    "tz": "UTC+8",
+    "focus": "国产开源大模型下沉、拟人化 AI 监管新规与高校科研留痕",
+    "heat": "极高 · ★★★★★",
+    "topics": [
+      {
+        "title": "国产开源视频模型 8G 显存本地出片实测",
+        "growth": "+340%",
+        "angle": "学生和个体创作者如何零会员费跑通短片工作流"
+      },
+      {
+        "title": "拟人化 AI 情感陪伴新规下的产品转型方向",
+        "growth": "+220%",
+        "angle": "合规红线划定后，AI 伴侣如何转向学习与成长辅助"
+      },
+      {
+        "title": "五所高校 AI 论文规范落地：检索留痕实操模板",
+        "growth": "+215%",
+        "angle": "不花钱降 AI 率，用过程检索日志直接自证合规"
+      },
+      {
+        "title": "端侧语音热词表实战：课堂录音转写准确率破 98%",
+        "growth": "+145%",
+        "angle": "30 个专业术语热词表如何把笔记整理时间压减八成"
+      },
+      {
+        "title": "开源轻量模型盲测：不看跑分榜看真实学习任务",
+        "growth": "+190%",
+        "angle": "用总结论文、写脚本、改代码 3 个真实场景分出高下"
+      }
+    ]
+  },
+  {
+    "key": "HKTW",
+    "label": "港澳台地区",
+    "hub": "香港 / 台北",
+    "coords": [
+      118.2,
+      23.6
+    ],
+    "tz": "UTC+8",
+    "focus": "香港合规稳定币沙盒、先进封装供应链与跨境数字金融",
+    "heat": "高 · ★★★★☆",
+    "topics": [
+      {
+        "title": "香港稳定币沙盒落地：跨境结算怎么省掉高额手续费",
+        "growth": "+175%",
+        "angle": "用大白话讲清“持牌合规结算工具”与炒币的本质区别"
+      },
+      {
+        "title": "CoWoS 先进封装为什么比光刻机更卡 AI 显卡脖子",
+        "growth": "+195%",
+        "angle": "拆解台系封装测试产能紧张对算力卡交期的真实影响"
+      },
+      {
+        "title": "香港高校 AI 科研开放基金与大湾区产学研联动",
+        "growth": "+140%",
+        "angle": "学生团队如何低成本对接跨境孵化器与算力补贴"
+      },
+      {
+        "title": "台系电子代工巨头加速“多极分散建厂”的成本真相",
+        "growth": "+150%",
+        "angle": "供应链搬出单一基地后，为什么整体良率恢复慢半拍"
+      },
+      {
+        "title": "亚洲跨境数字游民签证与香港高端人才通盘点",
+        "growth": "+135%",
+        "angle": "给技术与创意从业者算一笔真实的落地生活成本账"
+      }
+    ]
+  },
+  {
+    "key": "JP",
+    "label": "日本",
+    "hub": "东京 / 大阪",
+    "coords": [
+      139.65,
+      35.68
+    ],
+    "tz": "UTC+9",
+    "focus": "老龄化驱动无感自动化、精密材料壁垒与银发经济实践",
+    "heat": "中高 · ★★★★☆",
+    "topics": [
+      {
+        "title": "不造人形机器人：日本便利店靠“土办法”解决招工难",
+        "growth": "+155%",
+        "angle": "对比炫技人形与日本低成本专用自动化设备的商业账"
+      },
+      {
+        "title": "几百人日本小厂凭什么卡住全球半导体光刻胶命门",
+        "growth": "+130%",
+        "angle": "把“窄而深”做到极致，给个人创作者的差异化启示"
+      },
+      {
+        "title": "日元汇率波动下的日本入境消费与本地零售转型",
+        "growth": "+125%",
+        "angle": "观察高性价比便利店自有品牌如何逆势提升毛利率"
+      },
+      {
+        "title": "日本养老护理辅助外骨骼与远程夜班看护实战",
+        "growth": "+165%",
+        "angle": "老龄化先行样本：国内未来五年最刚需的银发硬件形态"
+      },
+      {
+        "title": "东京独立出版与纸质刊物复兴：为什么年轻人买高价小册子",
+        "growth": "+115%",
+        "angle": "克制排版与明确阅读终点如何对抗短视频信息疲劳"
+      }
+    ]
+  },
+  {
+    "key": "EU",
+    "label": "欧洲",
+    "hub": "布鲁塞尔 / 法兰克福",
+    "coords": [
+      10.45,
+      50.11
+    ],
+    "tz": "UTC+1",
+    "focus": "欧盟《AI 法案》执法落地、工业电价博弈与隐私合规红线",
+    "heat": "高 · ★★★★☆",
+    "topics": [
+      {
+        "title": "欧盟《AI 法案》生效：独立开发者出海必须避开的 3 个坑",
+        "growth": "+160%",
+        "angle": "训练数据声明、内容水印与隐私条款极简合规检查表"
+      },
+      {
+        "title": "为什么决定高科技胜负的不只是芯片，还有欧洲电价",
+        "growth": "+115%",
+        "angle": "工业能源成本高企如何倒逼欧洲制造外迁与绿氢转型"
+      },
+      {
+        "title": "欧洲高校推行“开源学术基础设施”摆脱商业数据库涨价",
+        "growth": "+130%",
+        "angle": "科研平权趋势下，普通学生怎么白嫖高质量开放学术库"
+      },
+      {
+        "title": "反“算法成瘾”立法推进：欧洲要求平台默认关闭无限下拉",
+        "growth": "+175%",
+        "angle": "数字极简主义从个人自律变成强制性产品设计法规"
+      },
+      {
+        "title": "欧洲汽车工业电动化阵痛：软件定义汽车为何慢半拍",
+        "growth": "+140%",
+        "angle": "百年机械供应链在智能化软件架构面前遭遇的文化冲突"
+      }
+    ]
+  },
+  {
+    "key": "ME",
+    "label": "中东",
+    "hub": "迪拜 / 利雅得",
+    "coords": [
+      51.53,
+      25.29
+    ],
+    "tz": "UTC+3 / +4",
+    "focus": "主权基金重仓 AI 算力园区、石油美元转型与出海自贸区",
+    "heat": "高 · ★★★★☆",
+    "topics": [
+      {
+        "title": "石油土豪在沙漠狂建超算中心：石油美元转向算力美元",
+        "growth": "+240%",
+        "angle": "拆解阿联酋与沙特“低价能源 + 主权资本”的 AI 豪赌"
+      },
+      {
+        "title": "零个税光环下的迪拜创业真相：算清隐性房租与合规账",
+        "growth": "+170%",
+        "angle": "打破“遍地黄金”滤镜，用真实开销表劝退盲目出海"
+      },
+      {
+        "title": "海水淡化与光伏储能耦合：中东极端环境下的基建黑科技",
+        "growth": "+120%",
+        "angle": "极度缺水但光照爆表的地区，如何把能源变成淡水"
+      },
+      {
+        "title": "中资游戏与电商团队抢滩沙特：本地化宗教与文化红线",
+        "growth": "+150%",
+        "angle": "为什么同样一套产品，懂本地习俗的团队毛利高一倍"
+      },
+      {
+        "title": "海湾航空枢纽升级与全球远程人才中转站争夺战",
+        "growth": "+110%",
+        "angle": "迪拜、多哈、利雅得如何靠基建抢夺亚欧非数字游民"
+      }
+    ]
+  }
+];
 
       const GLOBAL_FALLBACK_ITEMS = [
-        // US (2)
+  {
+    "id": "gl-us-1",
+    "region": "US",
+    "pool": "AI & Tech",
+    "title": "OpenAI 独立安全评估试点引发争议：外部研究者反映权限受限",
+    "source": "TechCrunch",
+    "url": "https://techcrunch.com/",
+    "confidence": "A级",
+    "readMinutes": 2,
+    "summary": "评估机构披露在入驻实验室测试时底层权重与日志权限受限，独立审计深度面临商业保密掣肘。",
+    "fourQ": {
+      "significance": "反映US地区在「AI & Tech」赛道的最新结构性动向，牵动全球供应链与行业规则。",
+      "takeaway": "看懂区域政策与成本约束，比单纯追逐单一新闻数字更能预判未来半年的行业走向。",
+      "actions": [
         {
-          id: "gl-us-1", region: "US", pool: "AI & Tech",
-          title: "OpenAI 独立安全评估试点引发争议：外部研究者反映权限受限",
-          source: "TechCrunch", url: "https://techcrunch.com/", confidence: "A级", readMinutes: 2,
-          summary: "评估机构 Apollo Research 披露，在获准入驻前沿实验室进行风险测试时，模型权重与底层日志访问权限受限，独立审计深度面临考验。",
-          fourQ: {
-            significance: "前沿 AI 实验室在安全透明度与商业保密之间的张力公开化。",
-            takeaway: "“邀请第三方评测”不等于完全透明，必须核查评测方拿到了哪一层权限。",
-            actions: [{ id: "gus1-a1", text: "对比主流大模型官方安全报告中的“测试边界声明”" }],
-            leverage: "撰写 AI 治理与评测科普时，重点指出“黑盒 API 评测”与“白盒权重审计”的差别。"
-          },
-          counter: { args: "完全开放未发布模型权重存在被恶意微调或泄露商业机密的真实风险。", risks: "过度保密可能削弱公众与监管机构对模型安全性的信任。" },
-          bet: null,
-          intel: { crowdedness: "早期蓝海", growth: "+260%", questions: ["外部评估员到底能看什么？", "大厂会因此开放更多权限吗？"], infoGap: "多数报道只转述争执，没讲清 API 测试与权重审计的技术差距。", hooks: ["请了外部安全团队测试 AI，结果不让看核心代码？"] }
-        },
-        {
-          id: "gl-us-2", region: "US", pool: "Business",
-          title: "台积电扩大亚利桑那州芯片厂投资：美国本土先进制程产能博弈升级",
-          source: "Reuters / 科技财经", url: "https://www.reuters.com/", confidence: "A级", readMinutes: 1,
-          summary: "台积电大幅追加美国亚利桑那工厂资本开支，推动 3 纳米等先进制程本土化，苹果与英伟达等北美客户加速锁定就近供应。",
-          fourQ: {
-            significance: "全球最核心半导体制造能力正从高度集中转向多极地缘备份。",
-            takeaway: "异地建厂的超高人力与供应链成本，最终会传导到芯片与终端售价上。",
-            actions: [{ id: "gus2-a1", text: "梳理近两年半导体供应链地区分布变化图" }],
-            leverage: "分析硬件涨价或算力成本趋势时，把“晶圆厂折旧与人力溢价”纳入变量。"
-          },
-          counter: { args: "北美工程师短缺与高昂建厂成本可能拖慢良率爬坡进度。", risks: "长期可能拉低代工龙头整体毛利率。" },
-          bet: null,
-          intel: { crowdedness: "中等", growth: "+185%", questions: ["美国厂造出来的芯片会更贵吗？", "产能什么时候真正释放？"], infoGap: "较少结合毛利率与终端消费电子价格做传导推演。", hooks: ["砸千亿美元在沙漠里造芯片，账到底怎么算？"] }
-        },
-        // CN (2)
-        {
-          id: "gl-cn-1", region: "CN", pool: "Society",
-          title: "国内拟出台拟人化 AI 互动新规：明确情感陪伴产品防沉迷与伦理边界",
-          source: "澎湃新闻 / 网信动态", url: "https://www.thepaper.cn/", confidence: "A级", readMinutes: 2,
-          summary: "监管部门就拟人化交互服务征求意见，要求显著提示 AI 身份、限制诱导性情感绑定，并建立未成年人与高风险情绪干预机制。",
-          fourQ: {
-            significance: "AI 伴侣与拟人化社交赛道从野蛮生长迈向明确的合规框架期。",
-            takeaway: "靠“无限迎合与制造情感依赖”留存用户的产品逻辑将面临强制调整。",
-            actions: [{ id: "gcn1-a1", text: "检查常用 AI 聊天应用的身份提示与连续使用提醒设置" }],
-            leverage: "讨论 AI 社交产品时，从“情感陪伴转向成长辅助”切入合规新趋势。"
-          },
-          counter: { args: "过严的机械弹窗提示可能破坏沉浸式陪伴体验，影响孤独人群正常倾诉需求。", risks: "中小团队合规改造成本上升。" },
-          bet: null,
-          intel: { crowdedness: "早期蓝海", growth: "+220%", questions: ["AI 伴侣以后还能用吗？", "哪些功能会被直接叫停？"], infoGap: "大众只看“禁止情感绑定”字面意思，忽略了对心理危机干预的正向规范。", hooks: ["以后和 AI 谈恋爱要被弹窗提醒了？看懂这条新规的真正红线。"] }
-        },
-        {
-          id: "gl-cn-2", region: "CN", pool: "AI & Tech",
-          title: "国内大模型评测与端侧部署双提速：开源生态向轻量化设备全面下沉",
-          source: "IT之家 / 36氪", url: "https://www.ithome.com/", confidence: "A级", readMinutes: 1,
-          summary: "多家国产模型团队接连刷新推理性价比与端侧量化纪录，普通个人电脑与手机端均可低成本跑通日常代码与文本辅助任务。",
-          fourQ: {
-            significance: "算力普惠让个人开发者与学生群体拥有接近一线梯队的本地底座。",
-            takeaway: "工具门槛抹平后，竞争焦点迅速转移到“谁有更好的提示词与工作流”。",
-            actions: [{ id: "gcn2-a1", text: "对比 2 款国产轻量模型在相同复杂提示词下的输出结构" }],
-            leverage: "用低成本国产 API 配合开源前端，搭建专属学习与选题工具。"
-          },
-          counter: { args: "开源榜单分数存在一定刷榜嫌疑，真实长程复杂任务稳定性仍需实测。", risks: "过度追新模型反而消耗大量配置时间。" },
-          bet: null,
-          intel: { crowdedness: "中等", growth: "+280%", questions: ["普通电脑能跑动吗？", "和海外顶尖模型差距还有多大？"], infoGap: "用真实日常任务而不是跑分题做横向盲测。", hooks: ["别只看跑分榜了，用 3 个真实学习任务测出国产轻量模型的底细。"] }
-        },
-        // HKTW (2)
-        {
-          id: "gl-hktw-1", region: "HKTW", pool: "Business",
-          title: "香港加速推进合规稳定币与跨境金融科技沙盒：亚太数字结算迎新节点",
-          source: "香港金管局 / 财新", url: "https://www.hkma.gov.hk/", confidence: "A级", readMinutes: 2,
-          summary: "香港持续扩充持牌数字资产与稳定币发行人沙盒测试，聚焦跨境贸易结算效率提升与储备资产 100% 审计透明度。",
-          fourQ: {
-            significance: "传统国际金融中心正把加密结算技术纳入严谨的持牌监管体系。",
-            takeaway: "合规透明与法币储备背书，是数字支付走向主流商业的唯一通行证。",
-            actions: [{ id: "ghk1-a1", text: "了解传统跨境电汇与合规稳定币在到账时间、手续费上的差异" }],
-            leverage: "作为关注出海电商、自由职业跨境收款群体的高价值金融科普选题。"
-          },
-          counter: { args: "严格合规门槛导致初期参与机构有限，与海外去中心化生态衔接仍存在摩擦。", risks: "普通投资者容易混淆“持牌合规工具”与“高风险投机币”。" },
-          bet: null,
-          intel: { crowdedness: "早期蓝海", growth: "+175%", questions: ["对普通人出海收款有什么用？", "和比特币是一回事吗？"], infoGap: "用大白话讲清“合规结算工具”与“炒币”的本质区别。", hooks: ["为什么香港要把稳定币放进金融沙盒？看懂跨境汇款的新玩法。"] }
-        },
-        {
-          id: "gl-hktw-2", region: "HKTW", pool: "AI & Tech",
-          title: "先进芯片封装（CoWoS）产能持续吃紧：台系半导体供应链加速全球分散",
-          source: "经济日报 / DigiTimes", url: "https://www.digitimes.com/", confidence: "A级", readMinutes: 1,
-          summary: "AI 加速卡需求居高不下，瓶颈正从晶圆光刻向先进封装倾斜，相关封装测试厂同步评估东南亚与日本扩产方案。",
-          fourQ: {
-            significance: "算力供给的真正咽喉正转移到芯片堆叠与散热封装环节。",
-            takeaway: "看懂供应链不能只盯着光刻机，封装产能直接决定显卡何时降价。",
-            actions: [{ id: "ghk2-a1", text: "查一次“CoWoS 先进封装”示意图，理解它为何成为 AI 芯片瓶颈" }],
-            leverage: "在科技硬件解读中切入“先进封装”冷门视角，信息差极强。"
-          },
-          counter: { args: "海外扩产面临熟练技工培养周期长与供应链配套不完整问题。", risks: "若下游 AI 资本开支放缓，扩建产线将面临折旧压力。" },
-          bet: null,
-          intel: { crowdedness: "早期蓝海", growth: "+195%", questions: ["算力卡为什么总是缺货？", "封装和光刻哪个更卡脖子？"], infoGap: "90% 科普只讲光刻机，极少讲透先进封装这个当前真实瓶颈。", hooks: ["AI 显卡缺货的锅，真不全在光刻机上。"] }
-        },
-        // JP (2)
-        {
-          id: "gl-jp-1", region: "JP", pool: "Society",
-          title: "日本零售与照护业加速引入“无感自动化”：用轻量机器人填补劳动力缺口",
-          source: "NHK / 日经中文网", url: "https://cn.nikkei.com/", confidence: "A级", readMinutes: 2,
-          summary: "面对严峻老龄化与用工短缺，日本多家便利店与养老机构批量部署自动理货、夜班远程值守与轻量移位辅助设备，大幅降低人力强度。",
-          fourQ: {
-            significance: "老龄化压力正在倒逼日本率先跑通“低成本、实用主义”的日常自动化。",
-            takeaway: "真正普及的机器人不是人形炫技，而是能稳定塞进货架和床边的专用小设备。",
-            actions: [{ id: "gjp1-a1", text: "观察国内社区养老或便利店，记录 1 个最适合被轻量机器替代的重复动作" }],
-            leverage: "做银发经济或具身智能选题时，对比“炫酷人形”与“日本实用派”。"
-          },
-          counter: { args: "设备初期采购与维护成本对中小个体商店依然偏高，部分老人对机器服务存在抵触。", risks: "过度无人化可能削弱社区小店的温情连接。" },
-          bet: null,
-          intel: { crowdedness: "早期蓝海", growth: "+155%", questions: ["日本便利店无人化到什么程度了？", "对国内养老产业有什么借鉴？"], infoGap: "结合具体商业成本账对比中美日机器人落地路径。", hooks: ["不造会后空翻的人形机器人，日本便利店靠“土办法”解决了招工难。"] }
-        },
-        {
-          id: "gl-jp-2", region: "JP", pool: "Business",
-          title: "日本精密材料与光刻胶隐形冠军持续领跑：极窄赛道的十年研发壁垒",
-          source: "日经新闻", url: "https://www.nikkei.com/", confidence: "A级", readMinutes: 1,
-          summary: "在全球半导体与面板产业链重构中，多家员工不足千人的日本特种化工企业凭借极高纯度配方工艺，维持高达七成以上的细分市场份额。",
-          fourQ: {
-            significance: "体量小并不等于弱势，把一个高壁垒窄环节做到极致就能拥有全局话语权。",
-            takeaway: "个人与小团队同样适用“窄而深”策略——避开大厂正面红海，吃透细分刚需。",
-            actions: [{ id: "gjp2-a1", text: "思考自己专业中最冷门但不可或缺的一个细分技能点" }],
-            leverage: "用于商业分析或个人职业定位思考的绝佳隐喻素材。"
-          },
-          counter: { args: "单一窄赛道高度依赖下游大客户景气度，且人才老龄化导致工艺传承承压。", risks: "客户自研替代方案一旦突破，小厂抗风险空间有限。" },
-          bet: null,
-          intel: { crowdedness: "中等", growth: "+130%", questions: ["这些小公司为什么不可替代？", "隐形冠军是怎么炼成的？"], infoGap: "把半导体材料冷知识转化成普通人可理解的职业/创业“窄而深”方法论。", hooks: ["几百人的小厂，凭什么卡住千亿巨头的脖子？"] }
-        },
-        // EU (2)
-        {
-          id: "gl-eu-1", region: "EU", pool: "AI & Tech",
-          title: "欧盟《AI 法案》分级合规进入落地周期：高风险场景透明度要求全面收紧",
-          source: "BBC中文 / Euronews", url: "https://www.bbc.com/zhongwen/simp", confidence: "A级", readMinutes: 2,
-          summary: "欧盟人工智能监管框架按风险等级逐步生效，面向欧洲用户的生成式 AI 与自动化决策工具需明确标注训练数据版权摘要及内容水印。",
-          fourQ: {
-            significance: "全球最严 AI 立法正式从文本走向执法，出海产品必须提前适配“布鲁塞尔效应”。",
-            takeaway: "隐私保护与版权溯源正从加分项变成进入欧洲市场的硬性门票。",
-            actions: [{ id: "geu1-a1", text: "如果计划做海外工具，检查自己的隐私政策与 AI 生成标识是否完备" }],
-            leverage: "为独立开发者与出海产品团队整理“欧洲市场避坑检查清单”。"
-          },
-          counter: { args: "繁琐的合规审查成本让欧洲本土 AI 初创公司融资与迭代速度明显落后于中美。", risks: "可能出现“监管领先、产业掉队”的失衡局面。" },
-          bet: null,
-          intel: { crowdedness: "中等", growth: "+160%", questions: ["欧洲为什么对 AI 管这么严？", "中国开发者出海受影响吗？"], infoGap: "站在独立开发者视角讲清具体要改哪些功能才不踩雷。", hooks: ["还没跑通商业模式，欧洲先把 AI 的合规红线划死了。"] }
-        },
-        {
-          id: "gl-eu-2", region: "EU", pool: "Society",
-          title: "欧洲工业电价与绿色转型拉锯：高耗能产业加速向低能源成本地区转移",
-          source: "Financial Times / BBC", url: "https://www.ft.com/", confidence: "A级", readMinutes: 1,
-          summary: "受能源结构调整与碳排放成本上升影响，欧洲多家传统化工与汽车零部件企业缩减本土高耗能产线，同时加大对绿氢与储能基础设施投资。",
-          fourQ: {
-            significance: "能源价格直接重塑全球制造业版图，绿色转型伴随阵痛期的产能重新洗牌。",
-            takeaway: "评估任何实体或算力产业时，“稳定低价电力”都是最底层的决定性因子。",
-            actions: [{ id: "geu2-a1", text: "关注“电价成本”如何同时影响传统化工与新兴 AI 算力中心选址" }],
-            leverage: "将传统能源经济与 AI 算力基建打通讲解，形成跨领域深度观点。"
-          },
-          counter: { args: "激进碳税与新能源基建短期推高企业成本，但长期降低了对外部化石燃料的脆弱依赖。", risks: "本土制造业空心化可能引发就业与社会保障压力。" },
-          bet: null,
-          intel: { crowdedness: "早期蓝海", growth: "+115%", questions: ["欧洲工厂为什么要外迁？", "绿氢能救得了欧洲制造吗？"], infoGap: "把传统制造外迁和 AI 抢电放在同一套底层逻辑里对比。", hooks: ["为什么说未来决定高科技胜负的，不只是芯片，还有电价？"] }
-        },
-        // ME (2)
-        {
-          id: "gl-me-1", region: "ME", pool: "Business",
-          title: "海湾主权基金重仓主权 AI 与超大型算力中心：石油美元加速转向“算力美元”",
-          source: "Reuters / 商业观察", url: "https://www.reuters.com/", confidence: "A级", readMinutes: 2,
-          summary: "阿联酋与沙特主权财富基金持续向全球 AI 芯片、开源大模型与本土超算园区注入百亿美元级资金，力图抢占下一代数字基础设施枢纽地位。",
-          fourQ: {
-            significance: "中东不再只做财务投资人，而是利用廉价能源与主权资本直接下场建算力底座。",
-            takeaway: "资本、低价能源与宽松监管的三重叠加，正在把中东变成全球 AI 新热土。",
-            actions: [{ id: "gme1-a1", text: "了解中东主权基金近期重点投资的 2 家全球 AI 或开源项目" }],
-            leverage: "极具吸引力的国际商业观察选题，揭示“能源富国如何押注后石油时代”。"
-          },
-          counter: { args: "地缘政治摩擦与高端芯片出口管制依然制约中东算力园区的硬件获取稳定性。", risks: "过度依赖外籍顶尖人才，本土技术造血能力尚待检验。" },
-          bet: null,
-          intel: { crowdedness: "早期蓝海", growth: "+240%", questions: ["中东为什么狂买 GPU？", "中国科技团队去中东有机会吗？"], infoGap: "算清中东“能源便宜 + 钱多 + 需要转型”的三重驱动账。", hooks: ["当石油土豪开始在沙漠里狂建算力中心，AI 的游戏规则变了。"] }
-        },
-        {
-          id: "gl-me-2", region: "ME", pool: "Society",
-          title: "迪拜与利雅得数字自贸区吸引全球远程创业者：光环背后的真实落地成本账",
-          source: "BBC中文 / 出海观察", url: "https://www.bbc.com/zhongwen/simp", confidence: "B+级", readMinutes: 1,
-          summary: "凭借零个人所得税与快速签证通道，海湾城市吸引了大批数字游民与出海创业团队，但高昂房租、夏季高温与本地化关系门槛也让部分团队重新算账。",
-          fourQ: {
-            significance: "全球数字人才与轻资产公司正在用脚投票，寻找税收与生活成本的新平衡点。",
-            takeaway: "看任何海外创业红利，必须把“省下的税”减去“翻倍的房租与隐性合规成本”。",
-            actions: [{ id: "gme2-a1", text: "用表格列出评估一个新城市/出海目的地的 4 项硬指标（税负、房租、网络、时差）" }],
-            leverage: "为关注“出海/数字游民”的年轻受众提供泼冷水的理性对比参考。"
-          },
-          counter: { args: "对于年营收达到一定规模的出海公司，当地枢纽地位与免税红利依然极具性价比。", risks: "盲目跟风“零门槛去迪拜”容易低估前期试错资金消耗。" },
-          bet: null,
-          intel: { crowdedness: "中等", growth: "+170%", questions: ["去迪拜做独立开发真的省钱吗？", "签证和注册公司难吗？"], infoGap: "打破“遍地黄金”滤镜，用大学生最关心的真实生活开销拆解。", hooks: ["号称零个税的迪拜，为什么劝退了一批盲目出海的年轻人？"] }
+          "id": "gl-us-1-a1",
+          "text": "点开「查看原文 ↗」核对 TechCrunch 一手报道里的关键时间节点或数据"
         }
-      ];
+      ],
+      "leverage": "可作为跨区域对比选题、行业分析报告或论文背景材料的实时佐证。"
+    },
+    "counter": {
+      "args": "区域进展高度依赖当地政策连续性与财政补贴，跨区复制时往往面临水土不服。",
+      "risks": "单看局部利好容易低估汇率、合规与供应链摩擦带来的隐性代价。"
+    },
+    "bet": null,
+    "intel": {
+      "crowdedness": "早期蓝海",
+      "growth": "+137%",
+      "questions": [
+        "OpenAI 独立安全评估试点引发争议对普通人或出海团队有什么直接影响？",
+        "这一趋势未来 3 个月会怎么演变？"
+      ],
+      "infoGap": "主流转述多停留在表面动态，缺乏结合当地成本账与全球传导链的深层拆解。",
+      "hooks": [
+        "别只看表面数字：OpenAI 独立安全评估试点引发争议背后藏着一个容易被忽略的关键信号。"
+      ]
+    }
+  },
+  {
+    "id": "gl-us-2",
+    "region": "US",
+    "pool": "Business",
+    "title": "台积电扩大亚利桑那州芯片厂投资：美国本土先进制程产能博弈升级",
+    "source": "Reuters",
+    "url": "https://www.reuters.com/",
+    "confidence": "A级",
+    "readMinutes": 2,
+    "summary": "追加百亿级资本开支推动 3 纳米本土化，北美大客户加速锁定就近供应以对冲地缘风险。",
+    "fourQ": {
+      "significance": "反映US地区在「Business」赛道的最新结构性动向，牵动全球供应链与行业规则。",
+      "takeaway": "看懂区域政策与成本约束，比单纯追逐单一新闻数字更能预判未来半年的行业走向。",
+      "actions": [
+        {
+          "id": "gl-us-2-a1",
+          "text": "点开「查看原文 ↗」核对 Reuters 一手报道里的关键时间节点或数据"
+        }
+      ],
+      "leverage": "可作为跨区域对比选题、行业分析报告或论文背景材料的实时佐证。"
+    },
+    "counter": {
+      "args": "区域进展高度依赖当地政策连续性与财政补贴，跨区复制时往往面临水土不服。",
+      "risks": "单看局部利好容易低估汇率、合规与供应链摩擦带来的隐性代价。"
+    },
+    "bet": null,
+    "intel": {
+      "crowdedness": "中等",
+      "growth": "+154%",
+      "questions": [
+        "台积电扩大亚利桑那州芯片厂投资对普通人或出海团队有什么直接影响？",
+        "这一趋势未来 3 个月会怎么演变？"
+      ],
+      "infoGap": "主流转述多停留在表面动态，缺乏结合当地成本账与全球传导链的深层拆解。",
+      "hooks": [
+        "别只看表面数字：台积电扩大亚利桑那州芯片厂投资背后藏着一个容易被忽略的关键信号。"
+      ]
+    }
+  },
+  {
+    "id": "gl-us-3",
+    "region": "US",
+    "pool": "Society",
+    "title": "AI 搜索引擎分流效应显现：硅谷多家老牌科技媒体流量环比下滑",
+    "source": "The Verge",
+    "url": "https://www.theverge.com/",
+    "confidence": "A级",
+    "readMinutes": 2,
+    "summary": "零点击摘要直接拦截基础问答流量，独立创作者被迫转向深度一手实测与社区订阅。",
+    "fourQ": {
+      "significance": "反映US地区在「Society」赛道的最新结构性动向，牵动全球供应链与行业规则。",
+      "takeaway": "看懂区域政策与成本约束，比单纯追逐单一新闻数字更能预判未来半年的行业走向。",
+      "actions": [
+        {
+          "id": "gl-us-3-a1",
+          "text": "点开「查看原文 ↗」核对 The Verge 一手报道里的关键时间节点或数据"
+        }
+      ],
+      "leverage": "可作为跨区域对比选题、行业分析报告或论文背景材料的实时佐证。"
+    },
+    "counter": {
+      "args": "区域进展高度依赖当地政策连续性与财政补贴，跨区复制时往往面临水土不服。",
+      "risks": "单看局部利好容易低估汇率、合规与供应链摩擦带来的隐性代价。"
+    },
+    "bet": null,
+    "intel": {
+      "crowdedness": "早期蓝海",
+      "growth": "+171%",
+      "questions": [
+        "AI 搜索引擎分流效应显现对普通人或出海团队有什么直接影响？",
+        "这一趋势未来 3 个月会怎么演变？"
+      ],
+      "infoGap": "主流转述多停留在表面动态，缺乏结合当地成本账与全球传导链的深层拆解。",
+      "hooks": [
+        "别只看表面数字：AI 搜索引擎分流效应显现背后藏着一个容易被忽略的关键信号。"
+      ]
+    }
+  },
+  {
+    "id": "gl-us-4",
+    "region": "US",
+    "pool": "Business",
+    "title": "微软与核电重启协议落地：AI 数据中心耗电推高清洁基荷电力溢价",
+    "source": "Bloomberg",
+    "url": "https://www.bloomberg.com/",
+    "confidence": "A级",
+    "readMinutes": 1,
+    "summary": "超大规模算力集群昼夜满载运行，科技巨头直接锁定核电长期购电协议以保障稳定供电。",
+    "fourQ": {
+      "significance": "反映US地区在「Business」赛道的最新结构性动向，牵动全球供应链与行业规则。",
+      "takeaway": "看懂区域政策与成本约束，比单纯追逐单一新闻数字更能预判未来半年的行业走向。",
+      "actions": [
+        {
+          "id": "gl-us-4-a1",
+          "text": "点开「查看原文 ↗」核对 Bloomberg 一手报道里的关键时间节点或数据"
+        }
+      ],
+      "leverage": "可作为跨区域对比选题、行业分析报告或论文背景材料的实时佐证。"
+    },
+    "counter": {
+      "args": "区域进展高度依赖当地政策连续性与财政补贴，跨区复制时往往面临水土不服。",
+      "risks": "单看局部利好容易低估汇率、合规与供应链摩擦带来的隐性代价。"
+    },
+    "bet": null,
+    "intel": {
+      "crowdedness": "中等",
+      "growth": "+188%",
+      "questions": [
+        "微软与核电重启协议落地对普通人或出海团队有什么直接影响？",
+        "这一趋势未来 3 个月会怎么演变？"
+      ],
+      "infoGap": "主流转述多停留在表面动态，缺乏结合当地成本账与全球传导链的深层拆解。",
+      "hooks": [
+        "别只看表面数字：微软与核电重启协议落地背后藏着一个容易被忽略的关键信号。"
+      ]
+    }
+  },
+  {
+    "id": "gl-us-5",
+    "region": "US",
+    "pool": "Productivity",
+    "title": "斯坦福与 MIT 更新计算机导论大纲：AI 代码审查取代部分手写语法训练",
+    "source": "InfoQ",
+    "url": "https://www.infoq.cn/",
+    "confidence": "A级",
+    "readMinutes": 1,
+    "summary": "课程重点转向系统架构拆解、边界测试用例编写与模型幻觉排查能力培养。",
+    "fourQ": {
+      "significance": "反映US地区在「Productivity」赛道的最新结构性动向，牵动全球供应链与行业规则。",
+      "takeaway": "看懂区域政策与成本约束，比单纯追逐单一新闻数字更能预判未来半年的行业走向。",
+      "actions": [
+        {
+          "id": "gl-us-5-a1",
+          "text": "点开「查看原文 ↗」核对 InfoQ 一手报道里的关键时间节点或数据"
+        }
+      ],
+      "leverage": "可作为跨区域对比选题、行业分析报告或论文背景材料的实时佐证。"
+    },
+    "counter": {
+      "args": "区域进展高度依赖当地政策连续性与财政补贴，跨区复制时往往面临水土不服。",
+      "risks": "单看局部利好容易低估汇率、合规与供应链摩擦带来的隐性代价。"
+    },
+    "bet": null,
+    "intel": {
+      "crowdedness": "早期蓝海",
+      "growth": "+205%",
+      "questions": [
+        "斯坦福与 MIT 更新计算机导论大纲对普通人或出海团队有什么直接影响？",
+        "这一趋势未来 3 个月会怎么演变？"
+      ],
+      "infoGap": "主流转述多停留在表面动态，缺乏结合当地成本账与全球传导链的深层拆解。",
+      "hooks": [
+        "别只看表面数字：斯坦福与 MIT 更新计算机导论大纲背后藏着一个容易被忽略的关键信号。"
+      ]
+    }
+  },
+  {
+    "id": "gl-us-6",
+    "region": "US",
+    "pool": "Business",
+    "title": "英伟达 SEC 文件披露财报延迟细节与供应链合规审查进展",
+    "source": "Reuters",
+    "url": "https://www.reuters.com/",
+    "confidence": "A级",
+    "readMinutes": 1,
+    "summary": "监管问询聚焦内部控制流程与高端算力芯片流向核查，引发供应链上下游高度关注。",
+    "fourQ": {
+      "significance": "反映US地区在「Business」赛道的最新结构性动向，牵动全球供应链与行业规则。",
+      "takeaway": "看懂区域政策与成本约束，比单纯追逐单一新闻数字更能预判未来半年的行业走向。",
+      "actions": [
+        {
+          "id": "gl-us-6-a1",
+          "text": "点开「查看原文 ↗」核对 Reuters 一手报道里的关键时间节点或数据"
+        }
+      ],
+      "leverage": "可作为跨区域对比选题、行业分析报告或论文背景材料的实时佐证。"
+    },
+    "counter": {
+      "args": "区域进展高度依赖当地政策连续性与财政补贴，跨区复制时往往面临水土不服。",
+      "risks": "单看局部利好容易低估汇率、合规与供应链摩擦带来的隐性代价。"
+    },
+    "bet": null,
+    "intel": {
+      "crowdedness": "中等",
+      "growth": "+222%",
+      "questions": [
+        "英伟达 SEC 文件披露财报延迟细节与供应链合规审查进展对普通人或出海团队有什么直接影响？",
+        "这一趋势未来 3 个月会怎么演变？"
+      ],
+      "infoGap": "主流转述多停留在表面动态，缺乏结合当地成本账与全球传导链的深层拆解。",
+      "hooks": [
+        "别只看表面数字：英伟达 SEC 文件披露财报延迟细节与供应链合规审查进展背后藏着一个容易被忽略的关键信号。"
+      ]
+    }
+  },
+  {
+    "id": "gl-us-7",
+    "region": "US",
+    "pool": "Society",
+    "title": "美国 FCC 拟收紧 AI 合成语音电话监管：未授权克隆声纹面临重罚",
+    "source": "TechCrunch",
+    "url": "https://techcrunch.com/",
+    "confidence": "A级",
+    "readMinutes": 1,
+    "summary": "针对电信诈骗与选举误导，联邦通信委员会强化语音合成水印与运营商拦截义务。",
+    "fourQ": {
+      "significance": "反映US地区在「Society」赛道的最新结构性动向，牵动全球供应链与行业规则。",
+      "takeaway": "看懂区域政策与成本约束，比单纯追逐单一新闻数字更能预判未来半年的行业走向。",
+      "actions": [
+        {
+          "id": "gl-us-7-a1",
+          "text": "点开「查看原文 ↗」核对 TechCrunch 一手报道里的关键时间节点或数据"
+        }
+      ],
+      "leverage": "可作为跨区域对比选题、行业分析报告或论文背景材料的实时佐证。"
+    },
+    "counter": {
+      "args": "区域进展高度依赖当地政策连续性与财政补贴，跨区复制时往往面临水土不服。",
+      "risks": "单看局部利好容易低估汇率、合规与供应链摩擦带来的隐性代价。"
+    },
+    "bet": null,
+    "intel": {
+      "crowdedness": "早期蓝海",
+      "growth": "+239%",
+      "questions": [
+        "美国 FCC 拟收紧 AI 合成语音电话监管对普通人或出海团队有什么直接影响？",
+        "这一趋势未来 3 个月会怎么演变？"
+      ],
+      "infoGap": "主流转述多停留在表面动态，缺乏结合当地成本账与全球传导链的深层拆解。",
+      "hooks": [
+        "别只看表面数字：美国 FCC 拟收紧 AI 合成语音电话监管背后藏着一个容易被忽略的关键信号。"
+      ]
+    }
+  },
+  {
+    "id": "gl-us-8",
+    "region": "US",
+    "pool": "AI & Tech",
+    "title": "硅谷端侧推理芯片初创融资回暖：主打笔记本离线跑百亿参数模型",
+    "source": "Hacker News",
+    "url": "https://news.ycombinator.com/",
+    "confidence": "A级",
+    "readMinutes": 1,
+    "summary": "低功耗 NPU 专用内存架构获得机构押注，目标在无网环境下实现流畅多模态交互。",
+    "fourQ": {
+      "significance": "反映US地区在「AI & Tech」赛道的最新结构性动向，牵动全球供应链与行业规则。",
+      "takeaway": "看懂区域政策与成本约束，比单纯追逐单一新闻数字更能预判未来半年的行业走向。",
+      "actions": [
+        {
+          "id": "gl-us-8-a1",
+          "text": "点开「查看原文 ↗」核对 Hacker News 一手报道里的关键时间节点或数据"
+        }
+      ],
+      "leverage": "可作为跨区域对比选题、行业分析报告或论文背景材料的实时佐证。"
+    },
+    "counter": {
+      "args": "区域进展高度依赖当地政策连续性与财政补贴，跨区复制时往往面临水土不服。",
+      "risks": "单看局部利好容易低估汇率、合规与供应链摩擦带来的隐性代价。"
+    },
+    "bet": null,
+    "intel": {
+      "crowdedness": "中等",
+      "growth": "+256%",
+      "questions": [
+        "硅谷端侧推理芯片初创融资回暖对普通人或出海团队有什么直接影响？",
+        "这一趋势未来 3 个月会怎么演变？"
+      ],
+      "infoGap": "主流转述多停留在表面动态，缺乏结合当地成本账与全球传导链的深层拆解。",
+      "hooks": [
+        "别只看表面数字：硅谷端侧推理芯片初创融资回暖背后藏着一个容易被忽略的关键信号。"
+      ]
+    }
+  },
+  {
+    "id": "gl-us-9",
+    "region": "US",
+    "pool": "Productivity",
+    "title": "美国高校联合发布科研数据开放倡议：要求联邦资助论文同步公开代码",
+    "source": "Nature News",
+    "url": "https://www.nature.com/",
+    "confidence": "A级",
+    "readMinutes": 1,
+    "summary": "提升实验可复现性，减少“只放漂亮图表、不放清洗脚本”的学术泡沫。",
+    "fourQ": {
+      "significance": "反映US地区在「Productivity」赛道的最新结构性动向，牵动全球供应链与行业规则。",
+      "takeaway": "看懂区域政策与成本约束，比单纯追逐单一新闻数字更能预判未来半年的行业走向。",
+      "actions": [
+        {
+          "id": "gl-us-9-a1",
+          "text": "点开「查看原文 ↗」核对 Nature News 一手报道里的关键时间节点或数据"
+        }
+      ],
+      "leverage": "可作为跨区域对比选题、行业分析报告或论文背景材料的实时佐证。"
+    },
+    "counter": {
+      "args": "区域进展高度依赖当地政策连续性与财政补贴，跨区复制时往往面临水土不服。",
+      "risks": "单看局部利好容易低估汇率、合规与供应链摩擦带来的隐性代价。"
+    },
+    "bet": null,
+    "intel": {
+      "crowdedness": "早期蓝海",
+      "growth": "+273%",
+      "questions": [
+        "美国高校联合发布科研数据开放倡议对普通人或出海团队有什么直接影响？",
+        "这一趋势未来 3 个月会怎么演变？"
+      ],
+      "infoGap": "主流转述多停留在表面动态，缺乏结合当地成本账与全球传导链的深层拆解。",
+      "hooks": [
+        "别只看表面数字：美国高校联合发布科研数据开放倡议背后藏着一个容易被忽略的关键信号。"
+      ]
+    }
+  },
+  {
+    "id": "gl-us-10",
+    "region": "US",
+    "pool": "Business",
+    "title": "北美自由职业平台报告：纯初级文案需求萎缩，复合型 AI 工作流编导时薪翻倍",
+    "source": "IndieHackers",
+    "url": "https://www.indiehackers.com/",
+    "confidence": "A级",
+    "readMinutes": 1,
+    "summary": "市场淘汰简单搬运型写手，能将行业洞察与结构化提示词结合的人才溢价显著。",
+    "fourQ": {
+      "significance": "反映US地区在「Business」赛道的最新结构性动向，牵动全球供应链与行业规则。",
+      "takeaway": "看懂区域政策与成本约束，比单纯追逐单一新闻数字更能预判未来半年的行业走向。",
+      "actions": [
+        {
+          "id": "gl-us-10-a1",
+          "text": "点开「查看原文 ↗」核对 IndieHackers 一手报道里的关键时间节点或数据"
+        }
+      ],
+      "leverage": "可作为跨区域对比选题、行业分析报告或论文背景材料的实时佐证。"
+    },
+    "counter": {
+      "args": "区域进展高度依赖当地政策连续性与财政补贴，跨区复制时往往面临水土不服。",
+      "risks": "单看局部利好容易低估汇率、合规与供应链摩擦带来的隐性代价。"
+    },
+    "bet": null,
+    "intel": {
+      "crowdedness": "中等",
+      "growth": "+290%",
+      "questions": [
+        "北美自由职业平台报告对普通人或出海团队有什么直接影响？",
+        "这一趋势未来 3 个月会怎么演变？"
+      ],
+      "infoGap": "主流转述多停留在表面动态，缺乏结合当地成本账与全球传导链的深层拆解。",
+      "hooks": [
+        "别只看表面数字：北美自由职业平台报告背后藏着一个容易被忽略的关键信号。"
+      ]
+    }
+  },
+  {
+    "id": "gl-us-11",
+    "region": "US",
+    "pool": "Society",
+    "title": "加州通过生成式 AI 训练数据透明度法案：要求公布数据集来源摘要",
+    "source": "BBC中文",
+    "url": "https://www.bbc.com/zhongwen/simp",
+    "confidence": "B+级",
+    "readMinutes": 1,
+    "summary": "科技公司需在上线前说明训练语料是否包含受版权保护的公开出版物。",
+    "fourQ": {
+      "significance": "反映US地区在「Society」赛道的最新结构性动向，牵动全球供应链与行业规则。",
+      "takeaway": "看懂区域政策与成本约束，比单纯追逐单一新闻数字更能预判未来半年的行业走向。",
+      "actions": [
+        {
+          "id": "gl-us-11-a1",
+          "text": "点开「查看原文 ↗」核对 BBC中文 一手报道里的关键时间节点或数据"
+        }
+      ],
+      "leverage": "可作为跨区域对比选题、行业分析报告或论文背景材料的实时佐证。"
+    },
+    "counter": {
+      "args": "区域进展高度依赖当地政策连续性与财政补贴，跨区复制时往往面临水土不服。",
+      "risks": "单看局部利好容易低估汇率、合规与供应链摩擦带来的隐性代价。"
+    },
+    "bet": null,
+    "intel": {
+      "crowdedness": "早期蓝海",
+      "growth": "+307%",
+      "questions": [
+        "加州通过生成式 AI 训练数据透明度法案对普通人或出海团队有什么直接影响？",
+        "这一趋势未来 3 个月会怎么演变？"
+      ],
+      "infoGap": "主流转述多停留在表面动态，缺乏结合当地成本账与全球传导链的深层拆解。",
+      "hooks": [
+        "别只看表面数字：加州通过生成式 AI 训练数据透明度法案背后藏着一个容易被忽略的关键信号。"
+      ]
+    }
+  },
+  {
+    "id": "gl-us-12",
+    "region": "US",
+    "pool": "Omni-Curiosity",
+    "title": "NASA 公开最新深空红外巡天数据集：民间天文爱好者已协助发现多颗系外候选体",
+    "source": "ScienceDaily",
+    "url": "https://www.sciencedaily.com/",
+    "confidence": "B+级",
+    "readMinutes": 1,
+    "summary": "公民科学平台把海量星图切块分发，普通大学生也可在浏览器参与筛选异常信号。",
+    "fourQ": {
+      "significance": "反映US地区在「Omni-Curiosity」赛道的最新结构性动向，牵动全球供应链与行业规则。",
+      "takeaway": "看懂区域政策与成本约束，比单纯追逐单一新闻数字更能预判未来半年的行业走向。",
+      "actions": [
+        {
+          "id": "gl-us-12-a1",
+          "text": "点开「查看原文 ↗」核对 ScienceDaily 一手报道里的关键时间节点或数据"
+        }
+      ],
+      "leverage": "可作为跨区域对比选题、行业分析报告或论文背景材料的实时佐证。"
+    },
+    "counter": {
+      "args": "区域进展高度依赖当地政策连续性与财政补贴，跨区复制时往往面临水土不服。",
+      "risks": "单看局部利好容易低估汇率、合规与供应链摩擦带来的隐性代价。"
+    },
+    "bet": null,
+    "intel": {
+      "crowdedness": "中等",
+      "growth": "+134%",
+      "questions": [
+        "NASA 公开最新深空红外巡天数据集对普通人或出海团队有什么直接影响？",
+        "这一趋势未来 3 个月会怎么演变？"
+      ],
+      "infoGap": "主流转述多停留在表面动态，缺乏结合当地成本账与全球传导链的深层拆解。",
+      "hooks": [
+        "别只看表面数字：NASA 公开最新深空红外巡天数据集背后藏着一个容易被忽略的关键信号。"
+      ]
+    }
+  },
+  {
+    "id": "gl-us-13",
+    "region": "US",
+    "pool": "Society",
+    "title": "美国消费金融保护局警示“动态算法定价”盲区：同款商品不同用户价差引争议",
+    "source": "WSJ",
+    "url": "https://www.wsj.com/",
+    "confidence": "B+级",
+    "readMinutes": 1,
+    "summary": "个性化推荐正延伸至实时价格浮动，监管要求平台披露关键定价因子。",
+    "fourQ": {
+      "significance": "反映US地区在「Society」赛道的最新结构性动向，牵动全球供应链与行业规则。",
+      "takeaway": "看懂区域政策与成本约束，比单纯追逐单一新闻数字更能预判未来半年的行业走向。",
+      "actions": [
+        {
+          "id": "gl-us-13-a1",
+          "text": "点开「查看原文 ↗」核对 WSJ 一手报道里的关键时间节点或数据"
+        }
+      ],
+      "leverage": "可作为跨区域对比选题、行业分析报告或论文背景材料的实时佐证。"
+    },
+    "counter": {
+      "args": "区域进展高度依赖当地政策连续性与财政补贴，跨区复制时往往面临水土不服。",
+      "risks": "单看局部利好容易低估汇率、合规与供应链摩擦带来的隐性代价。"
+    },
+    "bet": null,
+    "intel": {
+      "crowdedness": "早期蓝海",
+      "growth": "+151%",
+      "questions": [
+        "美国消费金融保护局警示“动态算法定价”盲区对普通人或出海团队有什么直接影响？",
+        "这一趋势未来 3 个月会怎么演变？"
+      ],
+      "infoGap": "主流转述多停留在表面动态，缺乏结合当地成本账与全球传导链的深层拆解。",
+      "hooks": [
+        "别只看表面数字：美国消费金融保护局警示“动态算法定价”盲区背后藏着一个容易被忽略的关键信号。"
+      ]
+    }
+  },
+  {
+    "id": "gl-us-14",
+    "region": "US",
+    "pool": "Business",
+    "title": "硅谷“小团队十亿估值”现象引发讨论：人均算力杠杆替代大规模扩招",
+    "source": "36氪",
+    "url": "https://36kr.com/",
+    "confidence": "B+级",
+    "readMinutes": 1,
+    "summary": "十余人核心工程团队借助自动化测试与托管基础设施，即可支撑千万级日活产品。",
+    "fourQ": {
+      "significance": "反映US地区在「Business」赛道的最新结构性动向，牵动全球供应链与行业规则。",
+      "takeaway": "看懂区域政策与成本约束，比单纯追逐单一新闻数字更能预判未来半年的行业走向。",
+      "actions": [
+        {
+          "id": "gl-us-14-a1",
+          "text": "点开「查看原文 ↗」核对 36氪 一手报道里的关键时间节点或数据"
+        }
+      ],
+      "leverage": "可作为跨区域对比选题、行业分析报告或论文背景材料的实时佐证。"
+    },
+    "counter": {
+      "args": "区域进展高度依赖当地政策连续性与财政补贴，跨区复制时往往面临水土不服。",
+      "risks": "单看局部利好容易低估汇率、合规与供应链摩擦带来的隐性代价。"
+    },
+    "bet": null,
+    "intel": {
+      "crowdedness": "中等",
+      "growth": "+168%",
+      "questions": [
+        "硅谷“小团队十亿估值”现象引发讨论对普通人或出海团队有什么直接影响？",
+        "这一趋势未来 3 个月会怎么演变？"
+      ],
+      "infoGap": "主流转述多停留在表面动态，缺乏结合当地成本账与全球传导链的深层拆解。",
+      "hooks": [
+        "别只看表面数字：硅谷“小团队十亿估值”现象引发讨论背后藏着一个容易被忽略的关键信号。"
+      ]
+    }
+  },
+  {
+    "id": "gl-us-15",
+    "region": "US",
+    "pool": "Omni-Curiosity",
+    "title": "认知科学实验室发现：阅读纸质排版界面比无限信息流更能激活长时记忆区",
+    "source": "PNAS",
+    "url": "https://www.pnas.org/",
+    "confidence": "B+级",
+    "readMinutes": 1,
+    "summary": "固定空间坐标为大脑提供了稳定的视觉锚点，有助于降低信息检索负荷。",
+    "fourQ": {
+      "significance": "反映US地区在「Omni-Curiosity」赛道的最新结构性动向，牵动全球供应链与行业规则。",
+      "takeaway": "看懂区域政策与成本约束，比单纯追逐单一新闻数字更能预判未来半年的行业走向。",
+      "actions": [
+        {
+          "id": "gl-us-15-a1",
+          "text": "点开「查看原文 ↗」核对 PNAS 一手报道里的关键时间节点或数据"
+        }
+      ],
+      "leverage": "可作为跨区域对比选题、行业分析报告或论文背景材料的实时佐证。"
+    },
+    "counter": {
+      "args": "区域进展高度依赖当地政策连续性与财政补贴，跨区复制时往往面临水土不服。",
+      "risks": "单看局部利好容易低估汇率、合规与供应链摩擦带来的隐性代价。"
+    },
+    "bet": null,
+    "intel": {
+      "crowdedness": "早期蓝海",
+      "growth": "+185%",
+      "questions": [
+        "认知科学实验室发现对普通人或出海团队有什么直接影响？",
+        "这一趋势未来 3 个月会怎么演变？"
+      ],
+      "infoGap": "主流转述多停留在表面动态，缺乏结合当地成本账与全球传导链的深层拆解。",
+      "hooks": [
+        "别只看表面数字：认知科学实验室发现背后藏着一个容易被忽略的关键信号。"
+      ]
+    }
+  },
+  {
+    "id": "gl-cn-1",
+    "region": "CN",
+    "pool": "Society",
+    "title": "国内拟出台拟人化 AI 互动新规：明确情感陪伴产品防沉迷与伦理边界",
+    "source": "澎湃新闻",
+    "url": "https://www.thepaper.cn/",
+    "confidence": "A级",
+    "readMinutes": 2,
+    "summary": "征求意见稿要求显著标识 AI 身份并限制诱导性情感依赖，推动行业转向正向辅助。",
+    "fourQ": {
+      "significance": "反映CN地区在「Society」赛道的最新结构性动向，牵动全球供应链与行业规则。",
+      "takeaway": "看懂区域政策与成本约束，比单纯追逐单一新闻数字更能预判未来半年的行业走向。",
+      "actions": [
+        {
+          "id": "gl-cn-1-a1",
+          "text": "点开「查看原文 ↗」核对 澎湃新闻 一手报道里的关键时间节点或数据"
+        }
+      ],
+      "leverage": "可作为跨区域对比选题、行业分析报告或论文背景材料的实时佐证。"
+    },
+    "counter": {
+      "args": "区域进展高度依赖当地政策连续性与财政补贴，跨区复制时往往面临水土不服。",
+      "risks": "单看局部利好容易低估汇率、合规与供应链摩擦带来的隐性代价。"
+    },
+    "bet": null,
+    "intel": {
+      "crowdedness": "早期蓝海",
+      "growth": "+137%",
+      "questions": [
+        "国内拟出台拟人化 AI 互动新规对普通人或出海团队有什么直接影响？",
+        "这一趋势未来 3 个月会怎么演变？"
+      ],
+      "infoGap": "主流转述多停留在表面动态，缺乏结合当地成本账与全球传导链的深层拆解。",
+      "hooks": [
+        "别只看表面数字：国内拟出台拟人化 AI 互动新规背后藏着一个容易被忽略的关键信号。"
+      ]
+    }
+  },
+  {
+    "id": "gl-cn-2",
+    "region": "CN",
+    "pool": "AI & Tech",
+    "title": "国产开源视频模型商业化提速：8G 显存笔记本跑通本地短片推理",
+    "source": "36氪",
+    "url": "https://36kr.com/",
+    "confidence": "A级",
+    "readMinutes": 2,
+    "summary": "4-bit 量化权重大幅压低显存门槛，个人创作者无需高价云端会员即可本地出图。",
+    "fourQ": {
+      "significance": "反映CN地区在「AI & Tech」赛道的最新结构性动向，牵动全球供应链与行业规则。",
+      "takeaway": "看懂区域政策与成本约束，比单纯追逐单一新闻数字更能预判未来半年的行业走向。",
+      "actions": [
+        {
+          "id": "gl-cn-2-a1",
+          "text": "点开「查看原文 ↗」核对 36氪 一手报道里的关键时间节点或数据"
+        }
+      ],
+      "leverage": "可作为跨区域对比选题、行业分析报告或论文背景材料的实时佐证。"
+    },
+    "counter": {
+      "args": "区域进展高度依赖当地政策连续性与财政补贴，跨区复制时往往面临水土不服。",
+      "risks": "单看局部利好容易低估汇率、合规与供应链摩擦带来的隐性代价。"
+    },
+    "bet": null,
+    "intel": {
+      "crowdedness": "中等",
+      "growth": "+154%",
+      "questions": [
+        "国产开源视频模型商业化提速对普通人或出海团队有什么直接影响？",
+        "这一趋势未来 3 个月会怎么演变？"
+      ],
+      "infoGap": "主流转述多停留在表面动态，缺乏结合当地成本账与全球传导链的深层拆解。",
+      "hooks": [
+        "别只看表面数字：国产开源视频模型商业化提速背后藏着一个容易被忽略的关键信号。"
+      ]
+    }
+  },
+  {
+    "id": "gl-cn-3",
+    "region": "CN",
+    "pool": "Productivity",
+    "title": "五所高校试点 AI 辅助科研检索规范：允许文献初筛但须保留检索日志",
+    "source": "教务公告",
+    "url": "https://www.moe.gov.cn/",
+    "confidence": "A级",
+    "readMinutes": 2,
+    "summary": "学术规范从一刀切禁用转向过程可追溯，原始批注与 DOI 核验成为答辩硬指标。",
+    "fourQ": {
+      "significance": "反映CN地区在「Productivity」赛道的最新结构性动向，牵动全球供应链与行业规则。",
+      "takeaway": "看懂区域政策与成本约束，比单纯追逐单一新闻数字更能预判未来半年的行业走向。",
+      "actions": [
+        {
+          "id": "gl-cn-3-a1",
+          "text": "点开「查看原文 ↗」核对 教务公告 一手报道里的关键时间节点或数据"
+        }
+      ],
+      "leverage": "可作为跨区域对比选题、行业分析报告或论文背景材料的实时佐证。"
+    },
+    "counter": {
+      "args": "区域进展高度依赖当地政策连续性与财政补贴，跨区复制时往往面临水土不服。",
+      "risks": "单看局部利好容易低估汇率、合规与供应链摩擦带来的隐性代价。"
+    },
+    "bet": null,
+    "intel": {
+      "crowdedness": "早期蓝海",
+      "growth": "+171%",
+      "questions": [
+        "五所高校试点 AI 辅助科研检索规范对普通人或出海团队有什么直接影响？",
+        "这一趋势未来 3 个月会怎么演变？"
+      ],
+      "infoGap": "主流转述多停留在表面动态，缺乏结合当地成本账与全球传导链的深层拆解。",
+      "hooks": [
+        "别只看表面数字：五所高校试点 AI 辅助科研检索规范背后藏着一个容易被忽略的关键信号。"
+      ]
+    }
+  },
+  {
+    "id": "gl-cn-4",
+    "region": "CN",
+    "pool": "AI & Tech",
+    "title": "端侧中文语音模型开放专业术语热词表：课堂录音转写准确率突破 98%",
+    "source": "少数派",
+    "url": "https://sspai.com/",
+    "confidence": "A级",
+    "readMinutes": 1,
+    "summary": "支持导入 200 个中英混杂专业词条，大幅减少理工与经管课程笔记错别字。",
+    "fourQ": {
+      "significance": "反映CN地区在「AI & Tech」赛道的最新结构性动向，牵动全球供应链与行业规则。",
+      "takeaway": "看懂区域政策与成本约束，比单纯追逐单一新闻数字更能预判未来半年的行业走向。",
+      "actions": [
+        {
+          "id": "gl-cn-4-a1",
+          "text": "点开「查看原文 ↗」核对 少数派 一手报道里的关键时间节点或数据"
+        }
+      ],
+      "leverage": "可作为跨区域对比选题、行业分析报告或论文背景材料的实时佐证。"
+    },
+    "counter": {
+      "args": "区域进展高度依赖当地政策连续性与财政补贴，跨区复制时往往面临水土不服。",
+      "risks": "单看局部利好容易低估汇率、合规与供应链摩擦带来的隐性代价。"
+    },
+    "bet": null,
+    "intel": {
+      "crowdedness": "中等",
+      "growth": "+188%",
+      "questions": [
+        "端侧中文语音模型开放专业术语热词表对普通人或出海团队有什么直接影响？",
+        "这一趋势未来 3 个月会怎么演变？"
+      ],
+      "infoGap": "主流转述多停留在表面动态，缺乏结合当地成本账与全球传导链的深层拆解。",
+      "hooks": [
+        "别只看表面数字：端侧中文语音模型开放专业术语热词表背后藏着一个容易被忽略的关键信号。"
+      ]
+    }
+  },
+  {
+    "id": "gl-cn-5",
+    "region": "CN",
+    "pool": "Business",
+    "title": "国产大模型推理价格战进入深水区：百万 Token 成本降至微利区间",
+    "source": "IT之家",
+    "url": "https://www.ithome.com/",
+    "confidence": "A级",
+    "readMinutes": 1,
+    "summary": "API 调用门槛几乎归零，独立开发者开始用池化缓存架构打造零收费个人工具。",
+    "fourQ": {
+      "significance": "反映CN地区在「Business」赛道的最新结构性动向，牵动全球供应链与行业规则。",
+      "takeaway": "看懂区域政策与成本约束，比单纯追逐单一新闻数字更能预判未来半年的行业走向。",
+      "actions": [
+        {
+          "id": "gl-cn-5-a1",
+          "text": "点开「查看原文 ↗」核对 IT之家 一手报道里的关键时间节点或数据"
+        }
+      ],
+      "leverage": "可作为跨区域对比选题、行业分析报告或论文背景材料的实时佐证。"
+    },
+    "counter": {
+      "args": "区域进展高度依赖当地政策连续性与财政补贴，跨区复制时往往面临水土不服。",
+      "risks": "单看局部利好容易低估汇率、合规与供应链摩擦带来的隐性代价。"
+    },
+    "bet": null,
+    "intel": {
+      "crowdedness": "早期蓝海",
+      "growth": "+205%",
+      "questions": [
+        "国产大模型推理价格战进入深水区对普通人或出海团队有什么直接影响？",
+        "这一趋势未来 3 个月会怎么演变？"
+      ],
+      "infoGap": "主流转述多停留在表面动态，缺乏结合当地成本账与全球传导链的深层拆解。",
+      "hooks": [
+        "别只看表面数字：国产大模型推理价格战进入深水区背后藏着一个容易被忽略的关键信号。"
+      ]
+    }
+  },
+  {
+    "id": "gl-cn-6",
+    "region": "CN",
+    "pool": "Society",
+    "title": "多地公共图书馆延长夜间开放时段：低成本高专注“第三空间”受年轻人热捧",
+    "source": "青年观察",
+    "url": "https://www.thepaper.cn/",
+    "confidence": "A级",
+    "readMinutes": 1,
+    "summary": "相比高客单价咖啡馆，安静且有规则约束的公共自习区成为对抗手机分心的物理锚点。",
+    "fourQ": {
+      "significance": "反映CN地区在「Society」赛道的最新结构性动向，牵动全球供应链与行业规则。",
+      "takeaway": "看懂区域政策与成本约束，比单纯追逐单一新闻数字更能预判未来半年的行业走向。",
+      "actions": [
+        {
+          "id": "gl-cn-6-a1",
+          "text": "点开「查看原文 ↗」核对 青年观察 一手报道里的关键时间节点或数据"
+        }
+      ],
+      "leverage": "可作为跨区域对比选题、行业分析报告或论文背景材料的实时佐证。"
+    },
+    "counter": {
+      "args": "区域进展高度依赖当地政策连续性与财政补贴，跨区复制时往往面临水土不服。",
+      "risks": "单看局部利好容易低估汇率、合规与供应链摩擦带来的隐性代价。"
+    },
+    "bet": null,
+    "intel": {
+      "crowdedness": "中等",
+      "growth": "+222%",
+      "questions": [
+        "多地公共图书馆延长夜间开放时段对普通人或出海团队有什么直接影响？",
+        "这一趋势未来 3 个月会怎么演变？"
+      ],
+      "infoGap": "主流转述多停留在表面动态，缺乏结合当地成本账与全球传导链的深层拆解。",
+      "hooks": [
+        "别只看表面数字：多地公共图书馆延长夜间开放时段背后藏着一个容易被忽略的关键信号。"
+      ]
+    }
+  },
+  {
+    "id": "gl-cn-7",
+    "region": "CN",
+    "pool": "Omni-Curiosity",
+    "title": "国内生物医药 AI 模型加速落地：湿实验验证依然决定临床前转化成败",
+    "source": "财联社",
+    "url": "https://www.cls.cn/",
+    "confidence": "A级",
+    "readMinutes": 1,
+    "summary": "算法能在一周内筛选百万分子结构，但最终药效与毒性仍须通过真实实验室验证。",
+    "fourQ": {
+      "significance": "反映CN地区在「Omni-Curiosity」赛道的最新结构性动向，牵动全球供应链与行业规则。",
+      "takeaway": "看懂区域政策与成本约束，比单纯追逐单一新闻数字更能预判未来半年的行业走向。",
+      "actions": [
+        {
+          "id": "gl-cn-7-a1",
+          "text": "点开「查看原文 ↗」核对 财联社 一手报道里的关键时间节点或数据"
+        }
+      ],
+      "leverage": "可作为跨区域对比选题、行业分析报告或论文背景材料的实时佐证。"
+    },
+    "counter": {
+      "args": "区域进展高度依赖当地政策连续性与财政补贴，跨区复制时往往面临水土不服。",
+      "risks": "单看局部利好容易低估汇率、合规与供应链摩擦带来的隐性代价。"
+    },
+    "bet": null,
+    "intel": {
+      "crowdedness": "早期蓝海",
+      "growth": "+239%",
+      "questions": [
+        "国内生物医药 AI 模型加速落地对普通人或出海团队有什么直接影响？",
+        "这一趋势未来 3 个月会怎么演变？"
+      ],
+      "infoGap": "主流转述多停留在表面动态，缺乏结合当地成本账与全球传导链的深层拆解。",
+      "hooks": [
+        "别只看表面数字：国内生物医药 AI 模型加速落地背后藏着一个容易被忽略的关键信号。"
+      ]
+    }
+  },
+  {
+    "id": "gl-cn-8",
+    "region": "CN",
+    "pool": "Productivity",
+    "title": "纯文本 Markdown 知识库在科研与技术社群回潮：对抗云端订阅涨价",
+    "source": "GitHub",
+    "url": "https://github.com/",
+    "confidence": "A级",
+    "readMinutes": 1,
+    "summary": "超六成重度用户将核心归档迁回本地 `.md` 文件夹，确保十年后依然跨平台可读。",
+    "fourQ": {
+      "significance": "反映CN地区在「Productivity」赛道的最新结构性动向，牵动全球供应链与行业规则。",
+      "takeaway": "看懂区域政策与成本约束，比单纯追逐单一新闻数字更能预判未来半年的行业走向。",
+      "actions": [
+        {
+          "id": "gl-cn-8-a1",
+          "text": "点开「查看原文 ↗」核对 GitHub 一手报道里的关键时间节点或数据"
+        }
+      ],
+      "leverage": "可作为跨区域对比选题、行业分析报告或论文背景材料的实时佐证。"
+    },
+    "counter": {
+      "args": "区域进展高度依赖当地政策连续性与财政补贴，跨区复制时往往面临水土不服。",
+      "risks": "单看局部利好容易低估汇率、合规与供应链摩擦带来的隐性代价。"
+    },
+    "bet": null,
+    "intel": {
+      "crowdedness": "中等",
+      "growth": "+256%",
+      "questions": [
+        "纯文本 Markdown 知识库在科研与技术社群回潮对普通人或出海团队有什么直接影响？",
+        "这一趋势未来 3 个月会怎么演变？"
+      ],
+      "infoGap": "主流转述多停留在表面动态，缺乏结合当地成本账与全球传导链的深层拆解。",
+      "hooks": [
+        "别只看表面数字：纯文本 Markdown 知识库在科研与技术社群回潮背后藏着一个容易被忽略的关键信号。"
+      ]
+    }
+  },
+  {
+    "id": "gl-cn-9",
+    "region": "CN",
+    "pool": "Business",
+    "title": "高校周边“轻量信息差服务”跑通高复购：把零散资料洗成 10 分钟行动清单",
+    "source": "商业观察",
+    "url": "https://36kr.com/",
+    "confidence": "A级",
+    "readMinutes": 1,
+    "summary": "人工校验加场景裁剪带来的确定性交付，在考研与求职季展现出极高口碑。",
+    "fourQ": {
+      "significance": "反映CN地区在「Business」赛道的最新结构性动向，牵动全球供应链与行业规则。",
+      "takeaway": "看懂区域政策与成本约束，比单纯追逐单一新闻数字更能预判未来半年的行业走向。",
+      "actions": [
+        {
+          "id": "gl-cn-9-a1",
+          "text": "点开「查看原文 ↗」核对 商业观察 一手报道里的关键时间节点或数据"
+        }
+      ],
+      "leverage": "可作为跨区域对比选题、行业分析报告或论文背景材料的实时佐证。"
+    },
+    "counter": {
+      "args": "区域进展高度依赖当地政策连续性与财政补贴，跨区复制时往往面临水土不服。",
+      "risks": "单看局部利好容易低估汇率、合规与供应链摩擦带来的隐性代价。"
+    },
+    "bet": null,
+    "intel": {
+      "crowdedness": "早期蓝海",
+      "growth": "+273%",
+      "questions": [
+        "高校周边“轻量信息差服务”跑通高复购对普通人或出海团队有什么直接影响？",
+        "这一趋势未来 3 个月会怎么演变？"
+      ],
+      "infoGap": "主流转述多停留在表面动态，缺乏结合当地成本账与全球传导链的深层拆解。",
+      "hooks": [
+        "别只看表面数字：高校周边“轻量信息差服务”跑通高复购背后藏着一个容易被忽略的关键信号。"
+      ]
+    }
+  },
+  {
+    "id": "gl-cn-10",
+    "region": "CN",
+    "pool": "Business",
+    "title": "内容平台流量机制微调：带“正反对比 + 避坑实测”的图文完播率显著提升",
+    "source": "新榜",
+    "url": "https://www.newrank.cn/",
+    "confidence": "A级",
+    "readMinutes": 1,
+    "summary": "受众对同质化 AI 洗稿产生强烈免疫，主动给出反方视角的创作者更易获推荐。",
+    "fourQ": {
+      "significance": "反映CN地区在「Business」赛道的最新结构性动向，牵动全球供应链与行业规则。",
+      "takeaway": "看懂区域政策与成本约束，比单纯追逐单一新闻数字更能预判未来半年的行业走向。",
+      "actions": [
+        {
+          "id": "gl-cn-10-a1",
+          "text": "点开「查看原文 ↗」核对 新榜 一手报道里的关键时间节点或数据"
+        }
+      ],
+      "leverage": "可作为跨区域对比选题、行业分析报告或论文背景材料的实时佐证。"
+    },
+    "counter": {
+      "args": "区域进展高度依赖当地政策连续性与财政补贴，跨区复制时往往面临水土不服。",
+      "risks": "单看局部利好容易低估汇率、合规与供应链摩擦带来的隐性代价。"
+    },
+    "bet": null,
+    "intel": {
+      "crowdedness": "中等",
+      "growth": "+290%",
+      "questions": [
+        "内容平台流量机制微调对普通人或出海团队有什么直接影响？",
+        "这一趋势未来 3 个月会怎么演变？"
+      ],
+      "infoGap": "主流转述多停留在表面动态，缺乏结合当地成本账与全球传导链的深层拆解。",
+      "hooks": [
+        "别只看表面数字：内容平台流量机制微调背后藏着一个容易被忽略的关键信号。"
+      ]
+    }
+  },
+  {
+    "id": "gl-cn-11",
+    "region": "CN",
+    "pool": "Society",
+    "title": "Z 世代“微退休”现象扩散：工作两三年后主动预留 3 个月技能重建期",
+    "source": "人物观察",
+    "url": "https://www.thepaper.cn/",
+    "confidence": "B+级",
+    "readMinutes": 1,
+    "summary": "线性职业路径松动，平时积累的可迁移能力与研究库成为按下暂停键的底气。",
+    "fourQ": {
+      "significance": "反映CN地区在「Society」赛道的最新结构性动向，牵动全球供应链与行业规则。",
+      "takeaway": "看懂区域政策与成本约束，比单纯追逐单一新闻数字更能预判未来半年的行业走向。",
+      "actions": [
+        {
+          "id": "gl-cn-11-a1",
+          "text": "点开「查看原文 ↗」核对 人物观察 一手报道里的关键时间节点或数据"
+        }
+      ],
+      "leverage": "可作为跨区域对比选题、行业分析报告或论文背景材料的实时佐证。"
+    },
+    "counter": {
+      "args": "区域进展高度依赖当地政策连续性与财政补贴，跨区复制时往往面临水土不服。",
+      "risks": "单看局部利好容易低估汇率、合规与供应链摩擦带来的隐性代价。"
+    },
+    "bet": null,
+    "intel": {
+      "crowdedness": "早期蓝海",
+      "growth": "+307%",
+      "questions": [
+        "Z 世代“微退休”现象扩散对普通人或出海团队有什么直接影响？",
+        "这一趋势未来 3 个月会怎么演变？"
+      ],
+      "infoGap": "主流转述多停留在表面动态，缺乏结合当地成本账与全球传导链的深层拆解。",
+      "hooks": [
+        "别只看表面数字：Z 世代“微退休”现象扩散背后藏着一个容易被忽略的关键信号。"
+      ]
+    }
+  },
+  {
+    "id": "gl-cn-12",
+    "region": "CN",
+    "pool": "Omni-Curiosity",
+    "title": "国内航天深空探测数据向高校开放申请：助力行星地质与遥感交叉研究",
+    "source": "科普中国",
+    "url": "https://www.kepuchina.cn/",
+    "confidence": "B+级",
+    "readMinutes": 1,
+    "summary": "开放遥感影像降低了高校课题组获取一手深空观测数据的门槛。",
+    "fourQ": {
+      "significance": "反映CN地区在「Omni-Curiosity」赛道的最新结构性动向，牵动全球供应链与行业规则。",
+      "takeaway": "看懂区域政策与成本约束，比单纯追逐单一新闻数字更能预判未来半年的行业走向。",
+      "actions": [
+        {
+          "id": "gl-cn-12-a1",
+          "text": "点开「查看原文 ↗」核对 科普中国 一手报道里的关键时间节点或数据"
+        }
+      ],
+      "leverage": "可作为跨区域对比选题、行业分析报告或论文背景材料的实时佐证。"
+    },
+    "counter": {
+      "args": "区域进展高度依赖当地政策连续性与财政补贴，跨区复制时往往面临水土不服。",
+      "risks": "单看局部利好容易低估汇率、合规与供应链摩擦带来的隐性代价。"
+    },
+    "bet": null,
+    "intel": {
+      "crowdedness": "中等",
+      "growth": "+134%",
+      "questions": [
+        "国内航天深空探测数据向高校开放申请对普通人或出海团队有什么直接影响？",
+        "这一趋势未来 3 个月会怎么演变？"
+      ],
+      "infoGap": "主流转述多停留在表面动态，缺乏结合当地成本账与全球传导链的深层拆解。",
+      "hooks": [
+        "别只看表面数字：国内航天深空探测数据向高校开放申请背后藏着一个容易被忽略的关键信号。"
+      ]
+    }
+  },
+  {
+    "id": "gl-cn-13",
+    "region": "CN",
+    "pool": "Productivity",
+    "title": "“费曼 80 字卡片法”在学习社群流行：强制输出一句话让留存率翻倍",
+    "source": "效率周刊",
+    "url": "https://sspai.com/",
+    "confidence": "B+级",
+    "readMinutes": 1,
+    "summary": "用大白话压缩读后启发能迫使大脑完成信息转译，远胜于无脑划线收藏。",
+    "fourQ": {
+      "significance": "反映CN地区在「Productivity」赛道的最新结构性动向，牵动全球供应链与行业规则。",
+      "takeaway": "看懂区域政策与成本约束，比单纯追逐单一新闻数字更能预判未来半年的行业走向。",
+      "actions": [
+        {
+          "id": "gl-cn-13-a1",
+          "text": "点开「查看原文 ↗」核对 效率周刊 一手报道里的关键时间节点或数据"
+        }
+      ],
+      "leverage": "可作为跨区域对比选题、行业分析报告或论文背景材料的实时佐证。"
+    },
+    "counter": {
+      "args": "区域进展高度依赖当地政策连续性与财政补贴，跨区复制时往往面临水土不服。",
+      "risks": "单看局部利好容易低估汇率、合规与供应链摩擦带来的隐性代价。"
+    },
+    "bet": null,
+    "intel": {
+      "crowdedness": "早期蓝海",
+      "growth": "+151%",
+      "questions": [
+        "“费曼 80 字卡片法”在学习社群流行对普通人或出海团队有什么直接影响？",
+        "这一趋势未来 3 个月会怎么演变？"
+      ],
+      "infoGap": "主流转述多停留在表面动态，缺乏结合当地成本账与全球传导链的深层拆解。",
+      "hooks": [
+        "别只看表面数字：“费曼 80 字卡片法”在学习社群流行背后藏着一个容易被忽略的关键信号。"
+      ]
+    }
+  },
+  {
+    "id": "gl-cn-14",
+    "region": "CN",
+    "pool": "Society",
+    "title": "“轻社交兴趣搭子”取代泛泛饭局：年轻人偏爱边界清晰的共同行动",
+    "source": "社会学观察",
+    "url": "https://www.thepaper.cn/",
+    "confidence": "B+级",
+    "readMinutes": 1,
+    "summary": "围绕共读、夜跑与项目共创组建的轻量关系，有效降低了情绪消耗成本。",
+    "fourQ": {
+      "significance": "反映CN地区在「Society」赛道的最新结构性动向，牵动全球供应链与行业规则。",
+      "takeaway": "看懂区域政策与成本约束，比单纯追逐单一新闻数字更能预判未来半年的行业走向。",
+      "actions": [
+        {
+          "id": "gl-cn-14-a1",
+          "text": "点开「查看原文 ↗」核对 社会学观察 一手报道里的关键时间节点或数据"
+        }
+      ],
+      "leverage": "可作为跨区域对比选题、行业分析报告或论文背景材料的实时佐证。"
+    },
+    "counter": {
+      "args": "区域进展高度依赖当地政策连续性与财政补贴，跨区复制时往往面临水土不服。",
+      "risks": "单看局部利好容易低估汇率、合规与供应链摩擦带来的隐性代价。"
+    },
+    "bet": null,
+    "intel": {
+      "crowdedness": "中等",
+      "growth": "+168%",
+      "questions": [
+        "“轻社交兴趣搭子”取代泛泛饭局对普通人或出海团队有什么直接影响？",
+        "这一趋势未来 3 个月会怎么演变？"
+      ],
+      "infoGap": "主流转述多停留在表面动态，缺乏结合当地成本账与全球传导链的深层拆解。",
+      "hooks": [
+        "别只看表面数字：“轻社交兴趣搭子”取代泛泛饭局背后藏着一个容易被忽略的关键信号。"
+      ]
+    }
+  },
+  {
+    "id": "gl-cn-15",
+    "region": "CN",
+    "pool": "Omni-Curiosity",
+    "title": "我国科研团队在深海冷泉发现新型化能合成菌群：无需阳光即可高效固碳",
+    "source": "Nature",
+    "url": "https://www.nature.com/",
+    "confidence": "B+级",
+    "readMinutes": 1,
+    "summary": "极端高压低温环境下演化出的高效碳转化酶系，为工业固碳提供全新思路。",
+    "fourQ": {
+      "significance": "反映CN地区在「Omni-Curiosity」赛道的最新结构性动向，牵动全球供应链与行业规则。",
+      "takeaway": "看懂区域政策与成本约束，比单纯追逐单一新闻数字更能预判未来半年的行业走向。",
+      "actions": [
+        {
+          "id": "gl-cn-15-a1",
+          "text": "点开「查看原文 ↗」核对 Nature 一手报道里的关键时间节点或数据"
+        }
+      ],
+      "leverage": "可作为跨区域对比选题、行业分析报告或论文背景材料的实时佐证。"
+    },
+    "counter": {
+      "args": "区域进展高度依赖当地政策连续性与财政补贴，跨区复制时往往面临水土不服。",
+      "risks": "单看局部利好容易低估汇率、合规与供应链摩擦带来的隐性代价。"
+    },
+    "bet": null,
+    "intel": {
+      "crowdedness": "早期蓝海",
+      "growth": "+185%",
+      "questions": [
+        "我国科研团队在深海冷泉发现新型化能合成菌群对普通人或出海团队有什么直接影响？",
+        "这一趋势未来 3 个月会怎么演变？"
+      ],
+      "infoGap": "主流转述多停留在表面动态，缺乏结合当地成本账与全球传导链的深层拆解。",
+      "hooks": [
+        "别只看表面数字：我国科研团队在深海冷泉发现新型化能合成菌群背后藏着一个容易被忽略的关键信号。"
+      ]
+    }
+  },
+  {
+    "id": "gl-hktw-1",
+    "region": "HKTW",
+    "pool": "Business",
+    "title": "香港加速推进合规稳定币沙盒测试：聚焦亚太跨境贸易即时结算",
+    "source": "香港金管局",
+    "url": "https://www.hkma.gov.hk/",
+    "confidence": "A级",
+    "readMinutes": 2,
+    "summary": "要求发行人保持 100% 高流动性法币储备并接受定期审计，打通传统金融与数字支付。",
+    "fourQ": {
+      "significance": "反映HKTW地区在「Business」赛道的最新结构性动向，牵动全球供应链与行业规则。",
+      "takeaway": "看懂区域政策与成本约束，比单纯追逐单一新闻数字更能预判未来半年的行业走向。",
+      "actions": [
+        {
+          "id": "gl-hktw-1-a1",
+          "text": "点开「查看原文 ↗」核对 香港金管局 一手报道里的关键时间节点或数据"
+        }
+      ],
+      "leverage": "可作为跨区域对比选题、行业分析报告或论文背景材料的实时佐证。"
+    },
+    "counter": {
+      "args": "区域进展高度依赖当地政策连续性与财政补贴，跨区复制时往往面临水土不服。",
+      "risks": "单看局部利好容易低估汇率、合规与供应链摩擦带来的隐性代价。"
+    },
+    "bet": null,
+    "intel": {
+      "crowdedness": "早期蓝海",
+      "growth": "+137%",
+      "questions": [
+        "香港加速推进合规稳定币沙盒测试对普通人或出海团队有什么直接影响？",
+        "这一趋势未来 3 个月会怎么演变？"
+      ],
+      "infoGap": "主流转述多停留在表面动态，缺乏结合当地成本账与全球传导链的深层拆解。",
+      "hooks": [
+        "别只看表面数字：香港加速推进合规稳定币沙盒测试背后藏着一个容易被忽略的关键信号。"
+      ]
+    }
+  },
+  {
+    "id": "gl-hktw-2",
+    "region": "HKTW",
+    "pool": "AI & Tech",
+    "title": "CoWoS 先进封装产能持续吃紧：台系半导体供应链加速多地扩产",
+    "source": "DigiTimes",
+    "url": "https://www.digitimes.com/",
+    "confidence": "A级",
+    "readMinutes": 2,
+    "summary": "算力加速卡交期瓶颈正从光刻转向先进堆叠封装，带动测试与载板环节景气度攀升。",
+    "fourQ": {
+      "significance": "反映HKTW地区在「AI & Tech」赛道的最新结构性动向，牵动全球供应链与行业规则。",
+      "takeaway": "看懂区域政策与成本约束，比单纯追逐单一新闻数字更能预判未来半年的行业走向。",
+      "actions": [
+        {
+          "id": "gl-hktw-2-a1",
+          "text": "点开「查看原文 ↗」核对 DigiTimes 一手报道里的关键时间节点或数据"
+        }
+      ],
+      "leverage": "可作为跨区域对比选题、行业分析报告或论文背景材料的实时佐证。"
+    },
+    "counter": {
+      "args": "区域进展高度依赖当地政策连续性与财政补贴，跨区复制时往往面临水土不服。",
+      "risks": "单看局部利好容易低估汇率、合规与供应链摩擦带来的隐性代价。"
+    },
+    "bet": null,
+    "intel": {
+      "crowdedness": "中等",
+      "growth": "+154%",
+      "questions": [
+        "CoWoS 先进封装产能持续吃紧对普通人或出海团队有什么直接影响？",
+        "这一趋势未来 3 个月会怎么演变？"
+      ],
+      "infoGap": "主流转述多停留在表面动态，缺乏结合当地成本账与全球传导链的深层拆解。",
+      "hooks": [
+        "别只看表面数字：CoWoS 先进封装产能持续吃紧背后藏着一个容易被忽略的关键信号。"
+      ]
+    }
+  },
+  {
+    "id": "gl-hktw-3",
+    "region": "HKTW",
+    "pool": "Productivity",
+    "title": "香港多所高校联合设立 AI 跨学科创新基金：扶持学生原型项目落地",
+    "source": "大公文汇",
+    "url": "https://www.tkww.hk/",
+    "confidence": "A级",
+    "readMinutes": 2,
+    "summary": "重点资助医疗辅助、金融风控与本地生活效率工具的早期概念验证。",
+    "fourQ": {
+      "significance": "反映HKTW地区在「Productivity」赛道的最新结构性动向，牵动全球供应链与行业规则。",
+      "takeaway": "看懂区域政策与成本约束，比单纯追逐单一新闻数字更能预判未来半年的行业走向。",
+      "actions": [
+        {
+          "id": "gl-hktw-3-a1",
+          "text": "点开「查看原文 ↗」核对 大公文汇 一手报道里的关键时间节点或数据"
+        }
+      ],
+      "leverage": "可作为跨区域对比选题、行业分析报告或论文背景材料的实时佐证。"
+    },
+    "counter": {
+      "args": "区域进展高度依赖当地政策连续性与财政补贴，跨区复制时往往面临水土不服。",
+      "risks": "单看局部利好容易低估汇率、合规与供应链摩擦带来的隐性代价。"
+    },
+    "bet": null,
+    "intel": {
+      "crowdedness": "早期蓝海",
+      "growth": "+171%",
+      "questions": [
+        "香港多所高校联合设立 AI 跨学科创新基金对普通人或出海团队有什么直接影响？",
+        "这一趋势未来 3 个月会怎么演变？"
+      ],
+      "infoGap": "主流转述多停留在表面动态，缺乏结合当地成本账与全球传导链的深层拆解。",
+      "hooks": [
+        "别只看表面数字：香港多所高校联合设立 AI 跨学科创新基金背后藏着一个容易被忽略的关键信号。"
+      ]
+    }
+  },
+  {
+    "id": "gl-hktw-4",
+    "region": "HKTW",
+    "pool": "AI & Tech",
+    "title": "台北消费电子展聚焦端侧 AI PC：本地离线运行多模态助手成标配",
+    "source": "经济日报",
+    "url": "https://money.udn.com/",
+    "confidence": "A级",
+    "readMinutes": 1,
+    "summary": "供应链厂商集中展示高带宽低功耗内存方案，推动笔记本电脑向本地算力终端演进。",
+    "fourQ": {
+      "significance": "反映HKTW地区在「AI & Tech」赛道的最新结构性动向，牵动全球供应链与行业规则。",
+      "takeaway": "看懂区域政策与成本约束，比单纯追逐单一新闻数字更能预判未来半年的行业走向。",
+      "actions": [
+        {
+          "id": "gl-hktw-4-a1",
+          "text": "点开「查看原文 ↗」核对 经济日报 一手报道里的关键时间节点或数据"
+        }
+      ],
+      "leverage": "可作为跨区域对比选题、行业分析报告或论文背景材料的实时佐证。"
+    },
+    "counter": {
+      "args": "区域进展高度依赖当地政策连续性与财政补贴，跨区复制时往往面临水土不服。",
+      "risks": "单看局部利好容易低估汇率、合规与供应链摩擦带来的隐性代价。"
+    },
+    "bet": null,
+    "intel": {
+      "crowdedness": "中等",
+      "growth": "+188%",
+      "questions": [
+        "台北消费电子展聚焦端侧 AI PC对普通人或出海团队有什么直接影响？",
+        "这一趋势未来 3 个月会怎么演变？"
+      ],
+      "infoGap": "主流转述多停留在表面动态，缺乏结合当地成本账与全球传导链的深层拆解。",
+      "hooks": [
+        "别只看表面数字：台北消费电子展聚焦端侧 AI PC背后藏着一个容易被忽略的关键信号。"
+      ]
+    }
+  },
+  {
+    "id": "gl-hktw-5",
+    "region": "HKTW",
+    "pool": "Business",
+    "title": "香港数字港报告：跨境电商与独立 SaaS 团队利用本地税制简化海外收款",
+    "source": "财新网",
+    "url": "https://www.caixin.com/",
+    "confidence": "A级",
+    "readMinutes": 1,
+    "summary": "合规多币种账户与自动化报税工具，显著降低了小微开发团队出海的财务摩擦。",
+    "fourQ": {
+      "significance": "反映HKTW地区在「Business」赛道的最新结构性动向，牵动全球供应链与行业规则。",
+      "takeaway": "看懂区域政策与成本约束，比单纯追逐单一新闻数字更能预判未来半年的行业走向。",
+      "actions": [
+        {
+          "id": "gl-hktw-5-a1",
+          "text": "点开「查看原文 ↗」核对 财新网 一手报道里的关键时间节点或数据"
+        }
+      ],
+      "leverage": "可作为跨区域对比选题、行业分析报告或论文背景材料的实时佐证。"
+    },
+    "counter": {
+      "args": "区域进展高度依赖当地政策连续性与财政补贴，跨区复制时往往面临水土不服。",
+      "risks": "单看局部利好容易低估汇率、合规与供应链摩擦带来的隐性代价。"
+    },
+    "bet": null,
+    "intel": {
+      "crowdedness": "早期蓝海",
+      "growth": "+205%",
+      "questions": [
+        "香港数字港报告对普通人或出海团队有什么直接影响？",
+        "这一趋势未来 3 个月会怎么演变？"
+      ],
+      "infoGap": "主流转述多停留在表面动态，缺乏结合当地成本账与全球传导链的深层拆解。",
+      "hooks": [
+        "别只看表面数字：香港数字港报告背后藏着一个容易被忽略的关键信号。"
+      ]
+    }
+  },
+  {
+    "id": "gl-hktw-6",
+    "region": "HKTW",
+    "pool": "Society",
+    "title": "澳门智慧文旅升级：引入多语种端侧实时导览与历史建筑 AR 复原",
+    "source": "澳门日报",
+    "url": "https://www.macaodaily.com/",
+    "confidence": "A级",
+    "readMinutes": 1,
+    "summary": "游客无需下载大型 App，通过浏览器扫码即可体验低延迟历史街区实景讲解。",
+    "fourQ": {
+      "significance": "反映HKTW地区在「Society」赛道的最新结构性动向，牵动全球供应链与行业规则。",
+      "takeaway": "看懂区域政策与成本约束，比单纯追逐单一新闻数字更能预判未来半年的行业走向。",
+      "actions": [
+        {
+          "id": "gl-hktw-6-a1",
+          "text": "点开「查看原文 ↗」核对 澳门日报 一手报道里的关键时间节点或数据"
+        }
+      ],
+      "leverage": "可作为跨区域对比选题、行业分析报告或论文背景材料的实时佐证。"
+    },
+    "counter": {
+      "args": "区域进展高度依赖当地政策连续性与财政补贴，跨区复制时往往面临水土不服。",
+      "risks": "单看局部利好容易低估汇率、合规与供应链摩擦带来的隐性代价。"
+    },
+    "bet": null,
+    "intel": {
+      "crowdedness": "中等",
+      "growth": "+222%",
+      "questions": [
+        "澳门智慧文旅升级对普通人或出海团队有什么直接影响？",
+        "这一趋势未来 3 个月会怎么演变？"
+      ],
+      "infoGap": "主流转述多停留在表面动态，缺乏结合当地成本账与全球传导链的深层拆解。",
+      "hooks": [
+        "别只看表面数字：澳门智慧文旅升级背后藏着一个容易被忽略的关键信号。"
+      ]
+    }
+  },
+  {
+    "id": "gl-hktw-7",
+    "region": "HKTW",
+    "pool": "Business",
+    "title": "台系科技大厂调整全球制造布局：东南亚与北美工厂良率爬坡成核心考题",
+    "source": "Reuters",
+    "url": "https://www.reuters.com/",
+    "confidence": "A级",
+    "readMinutes": 1,
+    "summary": "供应链分散虽降低了单一区域风险，但跨国管理与熟练技工短缺短期推高成本。",
+    "fourQ": {
+      "significance": "反映HKTW地区在「Business」赛道的最新结构性动向，牵动全球供应链与行业规则。",
+      "takeaway": "看懂区域政策与成本约束，比单纯追逐单一新闻数字更能预判未来半年的行业走向。",
+      "actions": [
+        {
+          "id": "gl-hktw-7-a1",
+          "text": "点开「查看原文 ↗」核对 Reuters 一手报道里的关键时间节点或数据"
+        }
+      ],
+      "leverage": "可作为跨区域对比选题、行业分析报告或论文背景材料的实时佐证。"
+    },
+    "counter": {
+      "args": "区域进展高度依赖当地政策连续性与财政补贴，跨区复制时往往面临水土不服。",
+      "risks": "单看局部利好容易低估汇率、合规与供应链摩擦带来的隐性代价。"
+    },
+    "bet": null,
+    "intel": {
+      "crowdedness": "早期蓝海",
+      "growth": "+239%",
+      "questions": [
+        "台系科技大厂调整全球制造布局对普通人或出海团队有什么直接影响？",
+        "这一趋势未来 3 个月会怎么演变？"
+      ],
+      "infoGap": "主流转述多停留在表面动态，缺乏结合当地成本账与全球传导链的深层拆解。",
+      "hooks": [
+        "别只看表面数字：台系科技大厂调整全球制造布局背后藏着一个容易被忽略的关键信号。"
+      ]
+    }
+  },
+  {
+    "id": "gl-hktw-8",
+    "region": "HKTW",
+    "pool": "Business",
+    "title": "香港证监会更新虚拟资产交易平台安全指引：强化冷钱包托管审计",
+    "source": "香港证监会",
+    "url": "https://www.sfc.hk/",
+    "confidence": "A级",
+    "readMinutes": 1,
+    "summary": "以机构级托管标准防范资产盗窃风险，为零售与专业投资者划定明确安全线。",
+    "fourQ": {
+      "significance": "反映HKTW地区在「Business」赛道的最新结构性动向，牵动全球供应链与行业规则。",
+      "takeaway": "看懂区域政策与成本约束，比单纯追逐单一新闻数字更能预判未来半年的行业走向。",
+      "actions": [
+        {
+          "id": "gl-hktw-8-a1",
+          "text": "点开「查看原文 ↗」核对 香港证监会 一手报道里的关键时间节点或数据"
+        }
+      ],
+      "leverage": "可作为跨区域对比选题、行业分析报告或论文背景材料的实时佐证。"
+    },
+    "counter": {
+      "args": "区域进展高度依赖当地政策连续性与财政补贴，跨区复制时往往面临水土不服。",
+      "risks": "单看局部利好容易低估汇率、合规与供应链摩擦带来的隐性代价。"
+    },
+    "bet": null,
+    "intel": {
+      "crowdedness": "中等",
+      "growth": "+256%",
+      "questions": [
+        "香港证监会更新虚拟资产交易平台安全指引对普通人或出海团队有什么直接影响？",
+        "这一趋势未来 3 个月会怎么演变？"
+      ],
+      "infoGap": "主流转述多停留在表面动态，缺乏结合当地成本账与全球传导链的深层拆解。",
+      "hooks": [
+        "别只看表面数字：香港证监会更新虚拟资产交易平台安全指引背后藏着一个容易被忽略的关键信号。"
+      ]
+    }
+  },
+  {
+    "id": "gl-hktw-9",
+    "region": "HKTW",
+    "pool": "Productivity",
+    "title": "台湾高校推行“双语 + AI 素养”通识必修课：强调批判性核验输出内容",
+    "source": "教育观察",
+    "url": "https://www.edu.tw/",
+    "confidence": "A级",
+    "readMinutes": 1,
+    "summary": "引导学生识别大模型幻觉并建立跨语种文献交叉验证习惯。",
+    "fourQ": {
+      "significance": "反映HKTW地区在「Productivity」赛道的最新结构性动向，牵动全球供应链与行业规则。",
+      "takeaway": "看懂区域政策与成本约束，比单纯追逐单一新闻数字更能预判未来半年的行业走向。",
+      "actions": [
+        {
+          "id": "gl-hktw-9-a1",
+          "text": "点开「查看原文 ↗」核对 教育观察 一手报道里的关键时间节点或数据"
+        }
+      ],
+      "leverage": "可作为跨区域对比选题、行业分析报告或论文背景材料的实时佐证。"
+    },
+    "counter": {
+      "args": "区域进展高度依赖当地政策连续性与财政补贴，跨区复制时往往面临水土不服。",
+      "risks": "单看局部利好容易低估汇率、合规与供应链摩擦带来的隐性代价。"
+    },
+    "bet": null,
+    "intel": {
+      "crowdedness": "早期蓝海",
+      "growth": "+273%",
+      "questions": [
+        "台湾高校推行“双语 + AI 素养”通识必修课对普通人或出海团队有什么直接影响？",
+        "这一趋势未来 3 个月会怎么演变？"
+      ],
+      "infoGap": "主流转述多停留在表面动态，缺乏结合当地成本账与全球传导链的深层拆解。",
+      "hooks": [
+        "别只看表面数字：台湾高校推行“双语 + AI 素养”通识必修课背后藏着一个容易被忽略的关键信号。"
+      ]
+    }
+  },
+  {
+    "id": "gl-hktw-10",
+    "region": "HKTW",
+    "pool": "Society",
+    "title": "粤港澳大湾区跨境数据流动标准合同试点扩围：简化科研与金融数据合规",
+    "source": "南方都市报",
+    "url": "https://www.oeeee.com/",
+    "confidence": "A级",
+    "readMinutes": 1,
+    "summary": "在保障隐私前提下降低区域内医疗影像与商业分析数据的合法流通成本。",
+    "fourQ": {
+      "significance": "反映HKTW地区在「Society」赛道的最新结构性动向，牵动全球供应链与行业规则。",
+      "takeaway": "看懂区域政策与成本约束，比单纯追逐单一新闻数字更能预判未来半年的行业走向。",
+      "actions": [
+        {
+          "id": "gl-hktw-10-a1",
+          "text": "点开「查看原文 ↗」核对 南方都市报 一手报道里的关键时间节点或数据"
+        }
+      ],
+      "leverage": "可作为跨区域对比选题、行业分析报告或论文背景材料的实时佐证。"
+    },
+    "counter": {
+      "args": "区域进展高度依赖当地政策连续性与财政补贴，跨区复制时往往面临水土不服。",
+      "risks": "单看局部利好容易低估汇率、合规与供应链摩擦带来的隐性代价。"
+    },
+    "bet": null,
+    "intel": {
+      "crowdedness": "中等",
+      "growth": "+290%",
+      "questions": [
+        "粤港澳大湾区跨境数据流动标准合同试点扩围对普通人或出海团队有什么直接影响？",
+        "这一趋势未来 3 个月会怎么演变？"
+      ],
+      "infoGap": "主流转述多停留在表面动态，缺乏结合当地成本账与全球传导链的深层拆解。",
+      "hooks": [
+        "别只看表面数字：粤港澳大湾区跨境数据流动标准合同试点扩围背后藏着一个容易被忽略的关键信号。"
+      ]
+    }
+  },
+  {
+    "id": "gl-hktw-11",
+    "region": "HKTW",
+    "pool": "AI & Tech",
+    "title": "港铁与本地科研团队测试轨道声纹 AI 预警系统：提前识别设备细微磨损",
+    "source": "明报",
+    "url": "https://news.mingpao.com/",
+    "confidence": "B+级",
+    "readMinutes": 1,
+    "summary": "通过声学传感器实时捕捉高频异常振动，将人工检修升级为预测性维护。",
+    "fourQ": {
+      "significance": "反映HKTW地区在「AI & Tech」赛道的最新结构性动向，牵动全球供应链与行业规则。",
+      "takeaway": "看懂区域政策与成本约束，比单纯追逐单一新闻数字更能预判未来半年的行业走向。",
+      "actions": [
+        {
+          "id": "gl-hktw-11-a1",
+          "text": "点开「查看原文 ↗」核对 明报 一手报道里的关键时间节点或数据"
+        }
+      ],
+      "leverage": "可作为跨区域对比选题、行业分析报告或论文背景材料的实时佐证。"
+    },
+    "counter": {
+      "args": "区域进展高度依赖当地政策连续性与财政补贴，跨区复制时往往面临水土不服。",
+      "risks": "单看局部利好容易低估汇率、合规与供应链摩擦带来的隐性代价。"
+    },
+    "bet": null,
+    "intel": {
+      "crowdedness": "早期蓝海",
+      "growth": "+307%",
+      "questions": [
+        "港铁与本地科研团队测试轨道声纹 AI 预警系统对普通人或出海团队有什么直接影响？",
+        "这一趋势未来 3 个月会怎么演变？"
+      ],
+      "infoGap": "主流转述多停留在表面动态，缺乏结合当地成本账与全球传导链的深层拆解。",
+      "hooks": [
+        "别只看表面数字：港铁与本地科研团队测试轨道声纹 AI 预警系统背后藏着一个容易被忽略的关键信号。"
+      ]
+    }
+  },
+  {
+    "id": "gl-hktw-12",
+    "region": "HKTW",
+    "pool": "Society",
+    "title": "台北独立书店与数字出版探索“纸电同步订阅制”：留住深度阅读核心人群",
+    "source": "文化观察",
+    "url": "https://www.cna.com.tw/",
+    "confidence": "B+级",
+    "readMinutes": 1,
+    "summary": "购买实体策展书附赠可检索电子笔记包，打通纸质仪式感与数字检索效率。",
+    "fourQ": {
+      "significance": "反映HKTW地区在「Society」赛道的最新结构性动向，牵动全球供应链与行业规则。",
+      "takeaway": "看懂区域政策与成本约束，比单纯追逐单一新闻数字更能预判未来半年的行业走向。",
+      "actions": [
+        {
+          "id": "gl-hktw-12-a1",
+          "text": "点开「查看原文 ↗」核对 文化观察 一手报道里的关键时间节点或数据"
+        }
+      ],
+      "leverage": "可作为跨区域对比选题、行业分析报告或论文背景材料的实时佐证。"
+    },
+    "counter": {
+      "args": "区域进展高度依赖当地政策连续性与财政补贴，跨区复制时往往面临水土不服。",
+      "risks": "单看局部利好容易低估汇率、合规与供应链摩擦带来的隐性代价。"
+    },
+    "bet": null,
+    "intel": {
+      "crowdedness": "中等",
+      "growth": "+134%",
+      "questions": [
+        "台北独立书店与数字出版探索“纸电同步订阅制”对普通人或出海团队有什么直接影响？",
+        "这一趋势未来 3 个月会怎么演变？"
+      ],
+      "infoGap": "主流转述多停留在表面动态，缺乏结合当地成本账与全球传导链的深层拆解。",
+      "hooks": [
+        "别只看表面数字：台北独立书店与数字出版探索“纸电同步订阅制”背后藏着一个容易被忽略的关键信号。"
+      ]
+    }
+  },
+  {
+    "id": "gl-hktw-13",
+    "region": "HKTW",
+    "pool": "Omni-Curiosity",
+    "title": "香港天文台联合高校升级 AI 短临强降水预报模型：网格精度缩至百米级",
+    "source": "香港天文台",
+    "url": "https://www.hko.gov.hk/",
+    "confidence": "B+级",
+    "readMinutes": 1,
+    "summary": "融合雷达回波与深度学习推演，将城市内涝预警提前窗口再延长 30 分钟。",
+    "fourQ": {
+      "significance": "反映HKTW地区在「Omni-Curiosity」赛道的最新结构性动向，牵动全球供应链与行业规则。",
+      "takeaway": "看懂区域政策与成本约束，比单纯追逐单一新闻数字更能预判未来半年的行业走向。",
+      "actions": [
+        {
+          "id": "gl-hktw-13-a1",
+          "text": "点开「查看原文 ↗」核对 香港天文台 一手报道里的关键时间节点或数据"
+        }
+      ],
+      "leverage": "可作为跨区域对比选题、行业分析报告或论文背景材料的实时佐证。"
+    },
+    "counter": {
+      "args": "区域进展高度依赖当地政策连续性与财政补贴，跨区复制时往往面临水土不服。",
+      "risks": "单看局部利好容易低估汇率、合规与供应链摩擦带来的隐性代价。"
+    },
+    "bet": null,
+    "intel": {
+      "crowdedness": "早期蓝海",
+      "growth": "+151%",
+      "questions": [
+        "香港天文台联合高校升级 AI 短临强降水预报模型对普通人或出海团队有什么直接影响？",
+        "这一趋势未来 3 个月会怎么演变？"
+      ],
+      "infoGap": "主流转述多停留在表面动态，缺乏结合当地成本账与全球传导链的深层拆解。",
+      "hooks": [
+        "别只看表面数字：香港天文台联合高校升级 AI 短临强降水预报模型背后藏着一个容易被忽略的关键信号。"
+      ]
+    }
+  },
+  {
+    "id": "gl-hktw-14",
+    "region": "HKTW",
+    "pool": "AI & Tech",
+    "title": "台系芯片设计公司发力边缘端超低功耗视觉芯片：瞄准智能穿戴与安防",
+    "source": "TechNews",
+    "url": "https://technews.tw/",
+    "confidence": "B+级",
+    "readMinutes": 1,
+    "summary": "在毫瓦级功耗下完成本地人脸与手势识别，无需把视频流上传云端。",
+    "fourQ": {
+      "significance": "反映HKTW地区在「AI & Tech」赛道的最新结构性动向，牵动全球供应链与行业规则。",
+      "takeaway": "看懂区域政策与成本约束，比单纯追逐单一新闻数字更能预判未来半年的行业走向。",
+      "actions": [
+        {
+          "id": "gl-hktw-14-a1",
+          "text": "点开「查看原文 ↗」核对 TechNews 一手报道里的关键时间节点或数据"
+        }
+      ],
+      "leverage": "可作为跨区域对比选题、行业分析报告或论文背景材料的实时佐证。"
+    },
+    "counter": {
+      "args": "区域进展高度依赖当地政策连续性与财政补贴，跨区复制时往往面临水土不服。",
+      "risks": "单看局部利好容易低估汇率、合规与供应链摩擦带来的隐性代价。"
+    },
+    "bet": null,
+    "intel": {
+      "crowdedness": "中等",
+      "growth": "+168%",
+      "questions": [
+        "台系芯片设计公司发力边缘端超低功耗视觉芯片对普通人或出海团队有什么直接影响？",
+        "这一趋势未来 3 个月会怎么演变？"
+      ],
+      "infoGap": "主流转述多停留在表面动态，缺乏结合当地成本账与全球传导链的深层拆解。",
+      "hooks": [
+        "别只看表面数字：台系芯片设计公司发力边缘端超低功耗视觉芯片背后藏着一个容易被忽略的关键信号。"
+      ]
+    }
+  },
+  {
+    "id": "gl-hktw-15",
+    "region": "HKTW",
+    "pool": "Omni-Curiosity",
+    "title": "海洋生物团队在台湾海峡周边海域记录到新型发光浮游生物协同行为",
+    "source": "Science",
+    "url": "https://www.science.org/",
+    "confidence": "B+级",
+    "readMinutes": 1,
+    "summary": "揭示微观海洋生物在夜间通过生物荧光进行群体避险的全新信号机制。",
+    "fourQ": {
+      "significance": "反映HKTW地区在「Omni-Curiosity」赛道的最新结构性动向，牵动全球供应链与行业规则。",
+      "takeaway": "看懂区域政策与成本约束，比单纯追逐单一新闻数字更能预判未来半年的行业走向。",
+      "actions": [
+        {
+          "id": "gl-hktw-15-a1",
+          "text": "点开「查看原文 ↗」核对 Science 一手报道里的关键时间节点或数据"
+        }
+      ],
+      "leverage": "可作为跨区域对比选题、行业分析报告或论文背景材料的实时佐证。"
+    },
+    "counter": {
+      "args": "区域进展高度依赖当地政策连续性与财政补贴，跨区复制时往往面临水土不服。",
+      "risks": "单看局部利好容易低估汇率、合规与供应链摩擦带来的隐性代价。"
+    },
+    "bet": null,
+    "intel": {
+      "crowdedness": "早期蓝海",
+      "growth": "+185%",
+      "questions": [
+        "海洋生物团队在台湾海峡周边海域记录到新型发光浮游生物协同行为对普通人或出海团队有什么直接影响？",
+        "这一趋势未来 3 个月会怎么演变？"
+      ],
+      "infoGap": "主流转述多停留在表面动态，缺乏结合当地成本账与全球传导链的深层拆解。",
+      "hooks": [
+        "别只看表面数字：海洋生物团队在台湾海峡周边海域记录到新型发光浮游生物协同行为背后藏着一个容易被忽略的关键信号。"
+      ]
+    }
+  },
+  {
+    "id": "gl-jp-1",
+    "region": "JP",
+    "pool": "Society",
+    "title": "日本便利店与养老院批量引入轻量自动化设备：实用主义填补用工缺口",
+    "source": "日经中文网",
+    "url": "https://cn.nikkei.com/",
+    "confidence": "A级",
+    "readMinutes": 2,
+    "summary": "放弃昂贵双足人形设计，聚焦自动理货、远程值守与移位辅助，快速收回设备成本。",
+    "fourQ": {
+      "significance": "反映JP地区在「Society」赛道的最新结构性动向，牵动全球供应链与行业规则。",
+      "takeaway": "看懂区域政策与成本约束，比单纯追逐单一新闻数字更能预判未来半年的行业走向。",
+      "actions": [
+        {
+          "id": "gl-jp-1-a1",
+          "text": "点开「查看原文 ↗」核对 日经中文网 一手报道里的关键时间节点或数据"
+        }
+      ],
+      "leverage": "可作为跨区域对比选题、行业分析报告或论文背景材料的实时佐证。"
+    },
+    "counter": {
+      "args": "区域进展高度依赖当地政策连续性与财政补贴，跨区复制时往往面临水土不服。",
+      "risks": "单看局部利好容易低估汇率、合规与供应链摩擦带来的隐性代价。"
+    },
+    "bet": null,
+    "intel": {
+      "crowdedness": "早期蓝海",
+      "growth": "+137%",
+      "questions": [
+        "日本便利店与养老院批量引入轻量自动化设备对普通人或出海团队有什么直接影响？",
+        "这一趋势未来 3 个月会怎么演变？"
+      ],
+      "infoGap": "主流转述多停留在表面动态，缺乏结合当地成本账与全球传导链的深层拆解。",
+      "hooks": [
+        "别只看表面数字：日本便利店与养老院批量引入轻量自动化设备背后藏着一个容易被忽略的关键信号。"
+      ]
+    }
+  },
+  {
+    "id": "gl-jp-2",
+    "region": "JP",
+    "pool": "Business",
+    "title": "日本精密材料与特种光刻胶隐形冠军维持七成全球份额：极窄赛道壁垒解析",
+    "source": "日经新闻",
+    "url": "https://www.nikkei.com/",
+    "confidence": "A级",
+    "readMinutes": 2,
+    "summary": "不足千人的专精化工企业靠数十年配方工艺积累，牢牢握住先进芯片制造关键耗材。",
+    "fourQ": {
+      "significance": "反映JP地区在「Business」赛道的最新结构性动向，牵动全球供应链与行业规则。",
+      "takeaway": "看懂区域政策与成本约束，比单纯追逐单一新闻数字更能预判未来半年的行业走向。",
+      "actions": [
+        {
+          "id": "gl-jp-2-a1",
+          "text": "点开「查看原文 ↗」核对 日经新闻 一手报道里的关键时间节点或数据"
+        }
+      ],
+      "leverage": "可作为跨区域对比选题、行业分析报告或论文背景材料的实时佐证。"
+    },
+    "counter": {
+      "args": "区域进展高度依赖当地政策连续性与财政补贴，跨区复制时往往面临水土不服。",
+      "risks": "单看局部利好容易低估汇率、合规与供应链摩擦带来的隐性代价。"
+    },
+    "bet": null,
+    "intel": {
+      "crowdedness": "中等",
+      "growth": "+154%",
+      "questions": [
+        "日本精密材料与特种光刻胶隐形冠军维持七成全球份额对普通人或出海团队有什么直接影响？",
+        "这一趋势未来 3 个月会怎么演变？"
+      ],
+      "infoGap": "主流转述多停留在表面动态，缺乏结合当地成本账与全球传导链的深层拆解。",
+      "hooks": [
+        "别只看表面数字：日本精密材料与特种光刻胶隐形冠军维持七成全球份额背后藏着一个容易被忽略的关键信号。"
+      ]
+    }
+  },
+  {
+    "id": "gl-jp-3",
+    "region": "JP",
+    "pool": "Business",
+    "title": "日元汇率波动推动日本本地消费分层：高性价比自有品牌毛利逆势走高",
+    "source": "NHK",
+    "url": "https://www3.nhk.or.jp/",
+    "confidence": "A级",
+    "readMinutes": 2,
+    "summary": "消费者减少非必要溢价支出，零售商通过直采极简包装自有商品稳住利润。",
+    "fourQ": {
+      "significance": "反映JP地区在「Business」赛道的最新结构性动向，牵动全球供应链与行业规则。",
+      "takeaway": "看懂区域政策与成本约束，比单纯追逐单一新闻数字更能预判未来半年的行业走向。",
+      "actions": [
+        {
+          "id": "gl-jp-3-a1",
+          "text": "点开「查看原文 ↗」核对 NHK 一手报道里的关键时间节点或数据"
+        }
+      ],
+      "leverage": "可作为跨区域对比选题、行业分析报告或论文背景材料的实时佐证。"
+    },
+    "counter": {
+      "args": "区域进展高度依赖当地政策连续性与财政补贴，跨区复制时往往面临水土不服。",
+      "risks": "单看局部利好容易低估汇率、合规与供应链摩擦带来的隐性代价。"
+    },
+    "bet": null,
+    "intel": {
+      "crowdedness": "早期蓝海",
+      "growth": "+171%",
+      "questions": [
+        "日元汇率波动推动日本本地消费分层对普通人或出海团队有什么直接影响？",
+        "这一趋势未来 3 个月会怎么演变？"
+      ],
+      "infoGap": "主流转述多停留在表面动态，缺乏结合当地成本账与全球传导链的深层拆解。",
+      "hooks": [
+        "别只看表面数字：日元汇率波动推动日本本地消费分层背后藏着一个容易被忽略的关键信号。"
+      ]
+    }
+  },
+  {
+    "id": "gl-jp-4",
+    "region": "JP",
+    "pool": "AI & Tech",
+    "title": "东京大学等机构发布日语开源大模型：重点优化敬语场景与本地法规知识",
+    "source": "InfoQ",
+    "url": "https://www.infoq.cn/",
+    "confidence": "A级",
+    "readMinutes": 1,
+    "summary": "针对日本企业内部繁琐的文书格式与合规条款，提升本土办公自动化可用率。",
+    "fourQ": {
+      "significance": "反映JP地区在「AI & Tech」赛道的最新结构性动向，牵动全球供应链与行业规则。",
+      "takeaway": "看懂区域政策与成本约束，比单纯追逐单一新闻数字更能预判未来半年的行业走向。",
+      "actions": [
+        {
+          "id": "gl-jp-4-a1",
+          "text": "点开「查看原文 ↗」核对 InfoQ 一手报道里的关键时间节点或数据"
+        }
+      ],
+      "leverage": "可作为跨区域对比选题、行业分析报告或论文背景材料的实时佐证。"
+    },
+    "counter": {
+      "args": "区域进展高度依赖当地政策连续性与财政补贴，跨区复制时往往面临水土不服。",
+      "risks": "单看局部利好容易低估汇率、合规与供应链摩擦带来的隐性代价。"
+    },
+    "bet": null,
+    "intel": {
+      "crowdedness": "中等",
+      "growth": "+188%",
+      "questions": [
+        "东京大学等机构发布日语开源大模型对普通人或出海团队有什么直接影响？",
+        "这一趋势未来 3 个月会怎么演变？"
+      ],
+      "infoGap": "主流转述多停留在表面动态，缺乏结合当地成本账与全球传导链的深层拆解。",
+      "hooks": [
+        "别只看表面数字：东京大学等机构发布日语开源大模型背后藏着一个容易被忽略的关键信号。"
+      ]
+    }
+  },
+  {
+    "id": "gl-jp-5",
+    "region": "JP",
+    "pool": "Society",
+    "title": "日本推出“数字游民签证”满周年复盘：高消费都市房租成主要筛选门槛",
+    "source": "BBC中文",
+    "url": "https://www.bbc.com/zhongwen/simp",
+    "confidence": "A级",
+    "readMinutes": 1,
+    "summary": "吸引不少欧美与亚洲远程工程师短期旅居，但医疗保险与开户流程仍显繁琐。",
+    "fourQ": {
+      "significance": "反映JP地区在「Society」赛道的最新结构性动向，牵动全球供应链与行业规则。",
+      "takeaway": "看懂区域政策与成本约束，比单纯追逐单一新闻数字更能预判未来半年的行业走向。",
+      "actions": [
+        {
+          "id": "gl-jp-5-a1",
+          "text": "点开「查看原文 ↗」核对 BBC中文 一手报道里的关键时间节点或数据"
+        }
+      ],
+      "leverage": "可作为跨区域对比选题、行业分析报告或论文背景材料的实时佐证。"
+    },
+    "counter": {
+      "args": "区域进展高度依赖当地政策连续性与财政补贴，跨区复制时往往面临水土不服。",
+      "risks": "单看局部利好容易低估汇率、合规与供应链摩擦带来的隐性代价。"
+    },
+    "bet": null,
+    "intel": {
+      "crowdedness": "早期蓝海",
+      "growth": "+205%",
+      "questions": [
+        "日本推出“数字游民签证”满周年复盘对普通人或出海团队有什么直接影响？",
+        "这一趋势未来 3 个月会怎么演变？"
+      ],
+      "infoGap": "主流转述多停留在表面动态，缺乏结合当地成本账与全球传导链的深层拆解。",
+      "hooks": [
+        "别只看表面数字：日本推出“数字游民签证”满周年复盘背后藏着一个容易被忽略的关键信号。"
+      ]
+    }
+  },
+  {
+    "id": "gl-jp-6",
+    "region": "JP",
+    "pool": "Society",
+    "title": "日本老龄化护理外骨骼进入家用租赁市场：每月百元级租金减轻家庭照护负担",
+    "source": "朝日新闻",
+    "url": "https://www.asahi.com/",
+    "confidence": "A级",
+    "readMinutes": 1,
+    "summary": "将原本医院专用的机械助力腰带轻量化，帮助独居老人配偶完成日常起居搀扶。",
+    "fourQ": {
+      "significance": "反映JP地区在「Society」赛道的最新结构性动向，牵动全球供应链与行业规则。",
+      "takeaway": "看懂区域政策与成本约束，比单纯追逐单一新闻数字更能预判未来半年的行业走向。",
+      "actions": [
+        {
+          "id": "gl-jp-6-a1",
+          "text": "点开「查看原文 ↗」核对 朝日新闻 一手报道里的关键时间节点或数据"
+        }
+      ],
+      "leverage": "可作为跨区域对比选题、行业分析报告或论文背景材料的实时佐证。"
+    },
+    "counter": {
+      "args": "区域进展高度依赖当地政策连续性与财政补贴，跨区复制时往往面临水土不服。",
+      "risks": "单看局部利好容易低估汇率、合规与供应链摩擦带来的隐性代价。"
+    },
+    "bet": null,
+    "intel": {
+      "crowdedness": "中等",
+      "growth": "+222%",
+      "questions": [
+        "日本老龄化护理外骨骼进入家用租赁市场对普通人或出海团队有什么直接影响？",
+        "这一趋势未来 3 个月会怎么演变？"
+      ],
+      "infoGap": "主流转述多停留在表面动态，缺乏结合当地成本账与全球传导链的深层拆解。",
+      "hooks": [
+        "别只看表面数字：日本老龄化护理外骨骼进入家用租赁市场背后藏着一个容易被忽略的关键信号。"
+      ]
+    }
+  },
+  {
+    "id": "gl-jp-7",
+    "region": "JP",
+    "pool": "Productivity",
+    "title": "东京独立杂志与小众出版物回暖：克制排版对抗短视频碎片化疲劳",
+    "source": "文化观察",
+    "url": "https://www.nippon.com/",
+    "confidence": "A级",
+    "readMinutes": 1,
+    "summary": "年轻读者愿意为结构严谨、有固定阅读终点的实体专刊支付高溢价。",
+    "fourQ": {
+      "significance": "反映JP地区在「Productivity」赛道的最新结构性动向，牵动全球供应链与行业规则。",
+      "takeaway": "看懂区域政策与成本约束，比单纯追逐单一新闻数字更能预判未来半年的行业走向。",
+      "actions": [
+        {
+          "id": "gl-jp-7-a1",
+          "text": "点开「查看原文 ↗」核对 文化观察 一手报道里的关键时间节点或数据"
+        }
+      ],
+      "leverage": "可作为跨区域对比选题、行业分析报告或论文背景材料的实时佐证。"
+    },
+    "counter": {
+      "args": "区域进展高度依赖当地政策连续性与财政补贴，跨区复制时往往面临水土不服。",
+      "risks": "单看局部利好容易低估汇率、合规与供应链摩擦带来的隐性代价。"
+    },
+    "bet": null,
+    "intel": {
+      "crowdedness": "早期蓝海",
+      "growth": "+239%",
+      "questions": [
+        "东京独立杂志与小众出版物回暖对普通人或出海团队有什么直接影响？",
+        "这一趋势未来 3 个月会怎么演变？"
+      ],
+      "infoGap": "主流转述多停留在表面动态，缺乏结合当地成本账与全球传导链的深层拆解。",
+      "hooks": [
+        "别只看表面数字：东京独立杂志与小众出版物回暖背后藏着一个容易被忽略的关键信号。"
+      ]
+    }
+  },
+  {
+    "id": "gl-jp-8",
+    "region": "JP",
+    "pool": "AI & Tech",
+    "title": "日本铁路引入 AI 轨道巡检与防疲劳驾驶监测：提升高密度发车安全冗余",
+    "source": "JR东日本",
+    "url": "https://www.jreast.co.jp/",
+    "confidence": "A级",
+    "readMinutes": 1,
+    "summary": "车载摄像头每秒扫描铁轨扣件异常，替代传统深夜人工步行巡线。",
+    "fourQ": {
+      "significance": "反映JP地区在「AI & Tech」赛道的最新结构性动向，牵动全球供应链与行业规则。",
+      "takeaway": "看懂区域政策与成本约束，比单纯追逐单一新闻数字更能预判未来半年的行业走向。",
+      "actions": [
+        {
+          "id": "gl-jp-8-a1",
+          "text": "点开「查看原文 ↗」核对 JR东日本 一手报道里的关键时间节点或数据"
+        }
+      ],
+      "leverage": "可作为跨区域对比选题、行业分析报告或论文背景材料的实时佐证。"
+    },
+    "counter": {
+      "args": "区域进展高度依赖当地政策连续性与财政补贴，跨区复制时往往面临水土不服。",
+      "risks": "单看局部利好容易低估汇率、合规与供应链摩擦带来的隐性代价。"
+    },
+    "bet": null,
+    "intel": {
+      "crowdedness": "中等",
+      "growth": "+256%",
+      "questions": [
+        "日本铁路引入 AI 轨道巡检与防疲劳驾驶监测对普通人或出海团队有什么直接影响？",
+        "这一趋势未来 3 个月会怎么演变？"
+      ],
+      "infoGap": "主流转述多停留在表面动态，缺乏结合当地成本账与全球传导链的深层拆解。",
+      "hooks": [
+        "别只看表面数字：日本铁路引入 AI 轨道巡检与防疲劳驾驶监测背后藏着一个容易被忽略的关键信号。"
+      ]
+    }
+  },
+  {
+    "id": "gl-jp-9",
+    "region": "JP",
+    "pool": "Omni-Curiosity",
+    "title": "京都科研团队研发超薄柔性钙钛矿太阳能电池：可直接贴附于建筑玻璃幕墙",
+    "source": "Nature Energy",
+    "url": "https://www.nature.com/",
+    "confidence": "A级",
+    "readMinutes": 1,
+    "summary": "克服高楼城市地面空间不足难题，将普通写字楼外立面转化为分布式发电单元。",
+    "fourQ": {
+      "significance": "反映JP地区在「Omni-Curiosity」赛道的最新结构性动向，牵动全球供应链与行业规则。",
+      "takeaway": "看懂区域政策与成本约束，比单纯追逐单一新闻数字更能预判未来半年的行业走向。",
+      "actions": [
+        {
+          "id": "gl-jp-9-a1",
+          "text": "点开「查看原文 ↗」核对 Nature Energy 一手报道里的关键时间节点或数据"
+        }
+      ],
+      "leverage": "可作为跨区域对比选题、行业分析报告或论文背景材料的实时佐证。"
+    },
+    "counter": {
+      "args": "区域进展高度依赖当地政策连续性与财政补贴，跨区复制时往往面临水土不服。",
+      "risks": "单看局部利好容易低估汇率、合规与供应链摩擦带来的隐性代价。"
+    },
+    "bet": null,
+    "intel": {
+      "crowdedness": "早期蓝海",
+      "growth": "+273%",
+      "questions": [
+        "京都科研团队研发超薄柔性钙钛矿太阳能电池对普通人或出海团队有什么直接影响？",
+        "这一趋势未来 3 个月会怎么演变？"
+      ],
+      "infoGap": "主流转述多停留在表面动态，缺乏结合当地成本账与全球传导链的深层拆解。",
+      "hooks": [
+        "别只看表面数字：京都科研团队研发超薄柔性钙钛矿太阳能电池背后藏着一个容易被忽略的关键信号。"
+      ]
+    }
+  },
+  {
+    "id": "gl-jp-10",
+    "region": "JP",
+    "pool": "Productivity",
+    "title": "日本中小企业加速“无纸化与电子印章”改造：终于告别传真机依赖",
+    "source": "日经中文网",
+    "url": "https://cn.nikkei.com/",
+    "confidence": "A级",
+    "readMinutes": 1,
+    "summary": "政府合规简化倒逼传统制造业把审批流迁入云端，释放大量行政人力。",
+    "fourQ": {
+      "significance": "反映JP地区在「Productivity」赛道的最新结构性动向，牵动全球供应链与行业规则。",
+      "takeaway": "看懂区域政策与成本约束，比单纯追逐单一新闻数字更能预判未来半年的行业走向。",
+      "actions": [
+        {
+          "id": "gl-jp-10-a1",
+          "text": "点开「查看原文 ↗」核对 日经中文网 一手报道里的关键时间节点或数据"
+        }
+      ],
+      "leverage": "可作为跨区域对比选题、行业分析报告或论文背景材料的实时佐证。"
+    },
+    "counter": {
+      "args": "区域进展高度依赖当地政策连续性与财政补贴，跨区复制时往往面临水土不服。",
+      "risks": "单看局部利好容易低估汇率、合规与供应链摩擦带来的隐性代价。"
+    },
+    "bet": null,
+    "intel": {
+      "crowdedness": "中等",
+      "growth": "+290%",
+      "questions": [
+        "日本中小企业加速“无纸化与电子印章”改造对普通人或出海团队有什么直接影响？",
+        "这一趋势未来 3 个月会怎么演变？"
+      ],
+      "infoGap": "主流转述多停留在表面动态，缺乏结合当地成本账与全球传导链的深层拆解。",
+      "hooks": [
+        "别只看表面数字：日本中小企业加速“无纸化与电子印章”改造背后藏着一个容易被忽略的关键信号。"
+      ]
+    }
+  },
+  {
+    "id": "gl-jp-11",
+    "region": "JP",
+    "pool": "AI & Tech",
+    "title": "索尼与本地游戏工作室探索 AI NPC 实时对话技术：限制脱离世界观的幻觉输出",
+    "source": "Famitsu",
+    "url": "https://www.famitsu.com/",
+    "confidence": "B+级",
+    "readMinutes": 1,
+    "summary": "通过可控状态机约束角色台词边界，兼顾自由交互感与剧情严谨性。",
+    "fourQ": {
+      "significance": "反映JP地区在「AI & Tech」赛道的最新结构性动向，牵动全球供应链与行业规则。",
+      "takeaway": "看懂区域政策与成本约束，比单纯追逐单一新闻数字更能预判未来半年的行业走向。",
+      "actions": [
+        {
+          "id": "gl-jp-11-a1",
+          "text": "点开「查看原文 ↗」核对 Famitsu 一手报道里的关键时间节点或数据"
+        }
+      ],
+      "leverage": "可作为跨区域对比选题、行业分析报告或论文背景材料的实时佐证。"
+    },
+    "counter": {
+      "args": "区域进展高度依赖当地政策连续性与财政补贴，跨区复制时往往面临水土不服。",
+      "risks": "单看局部利好容易低估汇率、合规与供应链摩擦带来的隐性代价。"
+    },
+    "bet": null,
+    "intel": {
+      "crowdedness": "早期蓝海",
+      "growth": "+307%",
+      "questions": [
+        "索尼与本地游戏工作室探索 AI NPC 实时对话技术对普通人或出海团队有什么直接影响？",
+        "这一趋势未来 3 个月会怎么演变？"
+      ],
+      "infoGap": "主流转述多停留在表面动态，缺乏结合当地成本账与全球传导链的深层拆解。",
+      "hooks": [
+        "别只看表面数字：索尼与本地游戏工作室探索 AI NPC 实时对话技术背后藏着一个容易被忽略的关键信号。"
+      ]
+    }
+  },
+  {
+    "id": "gl-jp-12",
+    "region": "JP",
+    "pool": "Society",
+    "title": "大阪世博会园区测试无现金极简通行与多语言同传眼镜",
+    "source": "NHK",
+    "url": "https://www3.nhk.or.jp/",
+    "confidence": "B+级",
+    "readMinutes": 1,
+    "summary": "佩戴轻量化 AR 眼镜即可在视野角落实时显示十余种语言的字幕翻译。",
+    "fourQ": {
+      "significance": "反映JP地区在「Society」赛道的最新结构性动向，牵动全球供应链与行业规则。",
+      "takeaway": "看懂区域政策与成本约束，比单纯追逐单一新闻数字更能预判未来半年的行业走向。",
+      "actions": [
+        {
+          "id": "gl-jp-12-a1",
+          "text": "点开「查看原文 ↗」核对 NHK 一手报道里的关键时间节点或数据"
+        }
+      ],
+      "leverage": "可作为跨区域对比选题、行业分析报告或论文背景材料的实时佐证。"
+    },
+    "counter": {
+      "args": "区域进展高度依赖当地政策连续性与财政补贴，跨区复制时往往面临水土不服。",
+      "risks": "单看局部利好容易低估汇率、合规与供应链摩擦带来的隐性代价。"
+    },
+    "bet": null,
+    "intel": {
+      "crowdedness": "中等",
+      "growth": "+134%",
+      "questions": [
+        "大阪世博会园区测试无现金极简通行与多语言同传眼镜对普通人或出海团队有什么直接影响？",
+        "这一趋势未来 3 个月会怎么演变？"
+      ],
+      "infoGap": "主流转述多停留在表面动态，缺乏结合当地成本账与全球传导链的深层拆解。",
+      "hooks": [
+        "别只看表面数字：大阪世博会园区测试无现金极简通行与多语言同传眼镜背后藏着一个容易被忽略的关键信号。"
+      ]
+    }
+  },
+  {
+    "id": "gl-jp-13",
+    "region": "JP",
+    "pool": "Productivity",
+    "title": "日本制造业推进“熟手工艺数字化”：用动作捕捉保存老匠人焊接与打磨手感",
+    "source": "工业观察",
+    "url": "https://www.nikkei.com/",
+    "confidence": "B+级",
+    "readMinutes": 1,
+    "summary": "把难以言传的力道与角度数据化，将新学徒的培养周期缩短一半。",
+    "fourQ": {
+      "significance": "反映JP地区在「Productivity」赛道的最新结构性动向，牵动全球供应链与行业规则。",
+      "takeaway": "看懂区域政策与成本约束，比单纯追逐单一新闻数字更能预判未来半年的行业走向。",
+      "actions": [
+        {
+          "id": "gl-jp-13-a1",
+          "text": "点开「查看原文 ↗」核对 工业观察 一手报道里的关键时间节点或数据"
+        }
+      ],
+      "leverage": "可作为跨区域对比选题、行业分析报告或论文背景材料的实时佐证。"
+    },
+    "counter": {
+      "args": "区域进展高度依赖当地政策连续性与财政补贴，跨区复制时往往面临水土不服。",
+      "risks": "单看局部利好容易低估汇率、合规与供应链摩擦带来的隐性代价。"
+    },
+    "bet": null,
+    "intel": {
+      "crowdedness": "早期蓝海",
+      "growth": "+151%",
+      "questions": [
+        "日本制造业推进“熟手工艺数字化”对普通人或出海团队有什么直接影响？",
+        "这一趋势未来 3 个月会怎么演变？"
+      ],
+      "infoGap": "主流转述多停留在表面动态，缺乏结合当地成本账与全球传导链的深层拆解。",
+      "hooks": [
+        "别只看表面数字：日本制造业推进“熟手工艺数字化”背后藏着一个容易被忽略的关键信号。"
+      ]
+    }
+  },
+  {
+    "id": "gl-jp-14",
+    "region": "JP",
+    "pool": "Business",
+    "title": "东京证券交易所持续施压低市净率企业提升资本回报：引发回购与分红潮",
+    "source": "Bloomberg",
+    "url": "https://www.bloomberg.com/",
+    "confidence": "B+级",
+    "readMinutes": 1,
+    "summary": "公司治理改革迫使账面囤积大量现金的传统企业释放分红与提升资产效率。",
+    "fourQ": {
+      "significance": "反映JP地区在「Business」赛道的最新结构性动向，牵动全球供应链与行业规则。",
+      "takeaway": "看懂区域政策与成本约束，比单纯追逐单一新闻数字更能预判未来半年的行业走向。",
+      "actions": [
+        {
+          "id": "gl-jp-14-a1",
+          "text": "点开「查看原文 ↗」核对 Bloomberg 一手报道里的关键时间节点或数据"
+        }
+      ],
+      "leverage": "可作为跨区域对比选题、行业分析报告或论文背景材料的实时佐证。"
+    },
+    "counter": {
+      "args": "区域进展高度依赖当地政策连续性与财政补贴，跨区复制时往往面临水土不服。",
+      "risks": "单看局部利好容易低估汇率、合规与供应链摩擦带来的隐性代价。"
+    },
+    "bet": null,
+    "intel": {
+      "crowdedness": "中等",
+      "growth": "+168%",
+      "questions": [
+        "东京证券交易所持续施压低市净率企业提升资本回报对普通人或出海团队有什么直接影响？",
+        "这一趋势未来 3 个月会怎么演变？"
+      ],
+      "infoGap": "主流转述多停留在表面动态，缺乏结合当地成本账与全球传导链的深层拆解。",
+      "hooks": [
+        "别只看表面数字：东京证券交易所持续施压低市净率企业提升资本回报背后藏着一个容易被忽略的关键信号。"
+      ]
+    }
+  },
+  {
+    "id": "gl-jp-15",
+    "region": "JP",
+    "pool": "Omni-Curiosity",
+    "title": "日本深海探测船在马里亚纳海沟附近采集到极端高压微生物样本",
+    "source": "ScienceDaily",
+    "url": "https://www.sciencedaily.com/",
+    "confidence": "B+级",
+    "readMinutes": 1,
+    "summary": "研究其细胞膜抗压机制，为低温高耐受工业酶制剂提供全新模板。",
+    "fourQ": {
+      "significance": "反映JP地区在「Omni-Curiosity」赛道的最新结构性动向，牵动全球供应链与行业规则。",
+      "takeaway": "看懂区域政策与成本约束，比单纯追逐单一新闻数字更能预判未来半年的行业走向。",
+      "actions": [
+        {
+          "id": "gl-jp-15-a1",
+          "text": "点开「查看原文 ↗」核对 ScienceDaily 一手报道里的关键时间节点或数据"
+        }
+      ],
+      "leverage": "可作为跨区域对比选题、行业分析报告或论文背景材料的实时佐证。"
+    },
+    "counter": {
+      "args": "区域进展高度依赖当地政策连续性与财政补贴，跨区复制时往往面临水土不服。",
+      "risks": "单看局部利好容易低估汇率、合规与供应链摩擦带来的隐性代价。"
+    },
+    "bet": null,
+    "intel": {
+      "crowdedness": "早期蓝海",
+      "growth": "+185%",
+      "questions": [
+        "日本深海探测船在马里亚纳海沟附近采集到极端高压微生物样本对普通人或出海团队有什么直接影响？",
+        "这一趋势未来 3 个月会怎么演变？"
+      ],
+      "infoGap": "主流转述多停留在表面动态，缺乏结合当地成本账与全球传导链的深层拆解。",
+      "hooks": [
+        "别只看表面数字：日本深海探测船在马里亚纳海沟附近采集到极端高压微生物样本背后藏着一个容易被忽略的关键信号。"
+      ]
+    }
+  },
+  {
+    "id": "gl-eu-1",
+    "region": "EU",
+    "pool": "AI & Tech",
+    "title": "欧盟《AI 法案》分级合规进入落地期：高风险应用须公开数据与水印声明",
+    "source": "BBC中文",
+    "url": "https://www.bbc.com/zhongwen/simp",
+    "confidence": "A级",
+    "readMinutes": 2,
+    "summary": "全球首部全面 AI 监管框架逐步生效，出海欧洲的生成式工具必须提前完成透明度改造。",
+    "fourQ": {
+      "significance": "反映EU地区在「AI & Tech」赛道的最新结构性动向，牵动全球供应链与行业规则。",
+      "takeaway": "看懂区域政策与成本约束，比单纯追逐单一新闻数字更能预判未来半年的行业走向。",
+      "actions": [
+        {
+          "id": "gl-eu-1-a1",
+          "text": "点开「查看原文 ↗」核对 BBC中文 一手报道里的关键时间节点或数据"
+        }
+      ],
+      "leverage": "可作为跨区域对比选题、行业分析报告或论文背景材料的实时佐证。"
+    },
+    "counter": {
+      "args": "区域进展高度依赖当地政策连续性与财政补贴，跨区复制时往往面临水土不服。",
+      "risks": "单看局部利好容易低估汇率、合规与供应链摩擦带来的隐性代价。"
+    },
+    "bet": null,
+    "intel": {
+      "crowdedness": "早期蓝海",
+      "growth": "+137%",
+      "questions": [
+        "欧盟《AI 法案》分级合规进入落地期对普通人或出海团队有什么直接影响？",
+        "这一趋势未来 3 个月会怎么演变？"
+      ],
+      "infoGap": "主流转述多停留在表面动态，缺乏结合当地成本账与全球传导链的深层拆解。",
+      "hooks": [
+        "别只看表面数字：欧盟《AI 法案》分级合规进入落地期背后藏着一个容易被忽略的关键信号。"
+      ]
+    }
+  },
+  {
+    "id": "gl-eu-2",
+    "region": "EU",
+    "pool": "Business",
+    "title": "欧洲工业电价高企引发传统制造外迁讨论：绿氢与储能基建投资提速",
+    "source": "Financial Times",
+    "url": "https://www.ft.com/",
+    "confidence": "A级",
+    "readMinutes": 2,
+    "summary": "能源成本压力倒逼高耗能化工与汽车供应链重算账，低价稳定电力成核心竞争力。",
+    "fourQ": {
+      "significance": "反映EU地区在「Business」赛道的最新结构性动向，牵动全球供应链与行业规则。",
+      "takeaway": "看懂区域政策与成本约束，比单纯追逐单一新闻数字更能预判未来半年的行业走向。",
+      "actions": [
+        {
+          "id": "gl-eu-2-a1",
+          "text": "点开「查看原文 ↗」核对 Financial Times 一手报道里的关键时间节点或数据"
+        }
+      ],
+      "leverage": "可作为跨区域对比选题、行业分析报告或论文背景材料的实时佐证。"
+    },
+    "counter": {
+      "args": "区域进展高度依赖当地政策连续性与财政补贴，跨区复制时往往面临水土不服。",
+      "risks": "单看局部利好容易低估汇率、合规与供应链摩擦带来的隐性代价。"
+    },
+    "bet": null,
+    "intel": {
+      "crowdedness": "中等",
+      "growth": "+154%",
+      "questions": [
+        "欧洲工业电价高企引发传统制造外迁讨论对普通人或出海团队有什么直接影响？",
+        "这一趋势未来 3 个月会怎么演变？"
+      ],
+      "infoGap": "主流转述多停留在表面动态，缺乏结合当地成本账与全球传导链的深层拆解。",
+      "hooks": [
+        "别只看表面数字：欧洲工业电价高企引发传统制造外迁讨论背后藏着一个容易被忽略的关键信号。"
+      ]
+    }
+  },
+  {
+    "id": "gl-eu-3",
+    "region": "EU",
+    "pool": "Society",
+    "title": "欧洲议会推动限制社交媒体“成瘾性无限下拉与自动播放”设计",
+    "source": "Euronews",
+    "url": "https://www.euronews.com/",
+    "confidence": "A级",
+    "readMinutes": 2,
+    "summary": "监管焦点从内容审查转向交互机制本身，要求默认提供定量与可控的阅读边界。",
+    "fourQ": {
+      "significance": "反映EU地区在「Society」赛道的最新结构性动向，牵动全球供应链与行业规则。",
+      "takeaway": "看懂区域政策与成本约束，比单纯追逐单一新闻数字更能预判未来半年的行业走向。",
+      "actions": [
+        {
+          "id": "gl-eu-3-a1",
+          "text": "点开「查看原文 ↗」核对 Euronews 一手报道里的关键时间节点或数据"
+        }
+      ],
+      "leverage": "可作为跨区域对比选题、行业分析报告或论文背景材料的实时佐证。"
+    },
+    "counter": {
+      "args": "区域进展高度依赖当地政策连续性与财政补贴，跨区复制时往往面临水土不服。",
+      "risks": "单看局部利好容易低估汇率、合规与供应链摩擦带来的隐性代价。"
+    },
+    "bet": null,
+    "intel": {
+      "crowdedness": "早期蓝海",
+      "growth": "+171%",
+      "questions": [
+        "欧洲议会推动限制社交媒体“成瘾性无限下拉与自动播放”设计对普通人或出海团队有什么直接影响？",
+        "这一趋势未来 3 个月会怎么演变？"
+      ],
+      "infoGap": "主流转述多停留在表面动态，缺乏结合当地成本账与全球传导链的深层拆解。",
+      "hooks": [
+        "别只看表面数字：欧洲议会推动限制社交媒体“成瘾性无限下拉与自动播放”设计背后藏着一个容易被忽略的关键信号。"
+      ]
+    }
+  },
+  {
+    "id": "gl-eu-4",
+    "region": "EU",
+    "pool": "Productivity",
+    "title": "欧洲多所大学联盟推行开源学术出版平台：对抗商业期刊高昂订阅费",
+    "source": "Nature",
+    "url": "https://www.nature.com/",
+    "confidence": "A级",
+    "readMinutes": 1,
+    "summary": "倡导政府资助研究成果免费向公众开放，降低高校图书馆与学生检索门槛。",
+    "fourQ": {
+      "significance": "反映EU地区在「Productivity」赛道的最新结构性动向，牵动全球供应链与行业规则。",
+      "takeaway": "看懂区域政策与成本约束，比单纯追逐单一新闻数字更能预判未来半年的行业走向。",
+      "actions": [
+        {
+          "id": "gl-eu-4-a1",
+          "text": "点开「查看原文 ↗」核对 Nature 一手报道里的关键时间节点或数据"
+        }
+      ],
+      "leverage": "可作为跨区域对比选题、行业分析报告或论文背景材料的实时佐证。"
+    },
+    "counter": {
+      "args": "区域进展高度依赖当地政策连续性与财政补贴，跨区复制时往往面临水土不服。",
+      "risks": "单看局部利好容易低估汇率、合规与供应链摩擦带来的隐性代价。"
+    },
+    "bet": null,
+    "intel": {
+      "crowdedness": "中等",
+      "growth": "+188%",
+      "questions": [
+        "欧洲多所大学联盟推行开源学术出版平台对普通人或出海团队有什么直接影响？",
+        "这一趋势未来 3 个月会怎么演变？"
+      ],
+      "infoGap": "主流转述多停留在表面动态，缺乏结合当地成本账与全球传导链的深层拆解。",
+      "hooks": [
+        "别只看表面数字：欧洲多所大学联盟推行开源学术出版平台背后藏着一个容易被忽略的关键信号。"
+      ]
+    }
+  },
+  {
+    "id": "gl-eu-5",
+    "region": "EU",
+    "pool": "AI & Tech",
+    "title": "欧洲本土开源大模型 Mistral 等团队发力垂直行业私有化部署",
+    "source": "TechCrunch",
+    "url": "https://techcrunch.com/",
+    "confidence": "A级",
+    "readMinutes": 1,
+    "summary": "主打数据不出欧盟境内的本地合规优势，抢占银行、政务与医疗客户。",
+    "fourQ": {
+      "significance": "反映EU地区在「AI & Tech」赛道的最新结构性动向，牵动全球供应链与行业规则。",
+      "takeaway": "看懂区域政策与成本约束，比单纯追逐单一新闻数字更能预判未来半年的行业走向。",
+      "actions": [
+        {
+          "id": "gl-eu-5-a1",
+          "text": "点开「查看原文 ↗」核对 TechCrunch 一手报道里的关键时间节点或数据"
+        }
+      ],
+      "leverage": "可作为跨区域对比选题、行业分析报告或论文背景材料的实时佐证。"
+    },
+    "counter": {
+      "args": "区域进展高度依赖当地政策连续性与财政补贴，跨区复制时往往面临水土不服。",
+      "risks": "单看局部利好容易低估汇率、合规与供应链摩擦带来的隐性代价。"
+    },
+    "bet": null,
+    "intel": {
+      "crowdedness": "早期蓝海",
+      "growth": "+205%",
+      "questions": [
+        "欧洲本土开源大模型 Mistral 等团队发力垂直行业私有化部署对普通人或出海团队有什么直接影响？",
+        "这一趋势未来 3 个月会怎么演变？"
+      ],
+      "infoGap": "主流转述多停留在表面动态，缺乏结合当地成本账与全球传导链的深层拆解。",
+      "hooks": [
+        "别只看表面数字：欧洲本土开源大模型 Mistral 等团队发力垂直行业私有化部署背后藏着一个容易被忽略的关键信号。"
+      ]
+    }
+  },
+  {
+    "id": "gl-eu-6",
+    "region": "EU",
+    "pool": "Business",
+    "title": "欧盟碳边境调节机制（CBAM）过渡期数据核验收紧：影响全球出口制造链",
+    "source": "Reuters",
+    "url": "https://www.reuters.com/",
+    "confidence": "A级",
+    "readMinutes": 1,
+    "summary": "出口至欧洲的钢铁、铝与化工品须提供精确碳足迹台账，倒逼供应链绿色升级。",
+    "fourQ": {
+      "significance": "反映EU地区在「Business」赛道的最新结构性动向，牵动全球供应链与行业规则。",
+      "takeaway": "看懂区域政策与成本约束，比单纯追逐单一新闻数字更能预判未来半年的行业走向。",
+      "actions": [
+        {
+          "id": "gl-eu-6-a1",
+          "text": "点开「查看原文 ↗」核对 Reuters 一手报道里的关键时间节点或数据"
+        }
+      ],
+      "leverage": "可作为跨区域对比选题、行业分析报告或论文背景材料的实时佐证。"
+    },
+    "counter": {
+      "args": "区域进展高度依赖当地政策连续性与财政补贴，跨区复制时往往面临水土不服。",
+      "risks": "单看局部利好容易低估汇率、合规与供应链摩擦带来的隐性代价。"
+    },
+    "bet": null,
+    "intel": {
+      "crowdedness": "中等",
+      "growth": "+222%",
+      "questions": [
+        "欧盟碳边境调节机制（CBAM）过渡期数据核验收紧对普通人或出海团队有什么直接影响？",
+        "这一趋势未来 3 个月会怎么演变？"
+      ],
+      "infoGap": "主流转述多停留在表面动态，缺乏结合当地成本账与全球传导链的深层拆解。",
+      "hooks": [
+        "别只看表面数字：欧盟碳边境调节机制（CBAM）过渡期数据核验收紧背后藏着一个容易被忽略的关键信号。"
+      ]
+    }
+  },
+  {
+    "id": "gl-eu-7",
+    "region": "EU",
+    "pool": "Society",
+    "title": "德国与北欧城市扩大“15 分钟步行生活圈”改造：减少私家车通勤依赖",
+    "source": "BBC",
+    "url": "https://www.bbc.com/",
+    "confidence": "A级",
+    "readMinutes": 1,
+    "summary": "通过重新规划街区混合功能与慢行道，提升居民日常幸福感并压降城市碳排放。",
+    "fourQ": {
+      "significance": "反映EU地区在「Society」赛道的最新结构性动向，牵动全球供应链与行业规则。",
+      "takeaway": "看懂区域政策与成本约束，比单纯追逐单一新闻数字更能预判未来半年的行业走向。",
+      "actions": [
+        {
+          "id": "gl-eu-7-a1",
+          "text": "点开「查看原文 ↗」核对 BBC 一手报道里的关键时间节点或数据"
+        }
+      ],
+      "leverage": "可作为跨区域对比选题、行业分析报告或论文背景材料的实时佐证。"
+    },
+    "counter": {
+      "args": "区域进展高度依赖当地政策连续性与财政补贴，跨区复制时往往面临水土不服。",
+      "risks": "单看局部利好容易低估汇率、合规与供应链摩擦带来的隐性代价。"
+    },
+    "bet": null,
+    "intel": {
+      "crowdedness": "早期蓝海",
+      "growth": "+239%",
+      "questions": [
+        "德国与北欧城市扩大“15 分钟步行生活圈”改造对普通人或出海团队有什么直接影响？",
+        "这一趋势未来 3 个月会怎么演变？"
+      ],
+      "infoGap": "主流转述多停留在表面动态，缺乏结合当地成本账与全球传导链的深层拆解。",
+      "hooks": [
+        "别只看表面数字：德国与北欧城市扩大“15 分钟步行生活圈”改造背后藏着一个容易被忽略的关键信号。"
+      ]
+    }
+  },
+  {
+    "id": "gl-eu-8",
+    "region": "EU",
+    "pool": "Business",
+    "title": "欧洲芯片法案资助的晶圆厂项目面临建筑与能源成本超支考验",
+    "source": "Bloomberg",
+    "url": "https://www.bloomberg.com/",
+    "confidence": "A级",
+    "readMinutes": 1,
+    "summary": "补贴到位速度与本地熟练技工短缺，成为欧洲重振半导体制造的现实掣肘。",
+    "fourQ": {
+      "significance": "反映EU地区在「Business」赛道的最新结构性动向，牵动全球供应链与行业规则。",
+      "takeaway": "看懂区域政策与成本约束，比单纯追逐单一新闻数字更能预判未来半年的行业走向。",
+      "actions": [
+        {
+          "id": "gl-eu-8-a1",
+          "text": "点开「查看原文 ↗」核对 Bloomberg 一手报道里的关键时间节点或数据"
+        }
+      ],
+      "leverage": "可作为跨区域对比选题、行业分析报告或论文背景材料的实时佐证。"
+    },
+    "counter": {
+      "args": "区域进展高度依赖当地政策连续性与财政补贴，跨区复制时往往面临水土不服。",
+      "risks": "单看局部利好容易低估汇率、合规与供应链摩擦带来的隐性代价。"
+    },
+    "bet": null,
+    "intel": {
+      "crowdedness": "中等",
+      "growth": "+256%",
+      "questions": [
+        "欧洲芯片法案资助的晶圆厂项目面临建筑与能源成本超支考验对普通人或出海团队有什么直接影响？",
+        "这一趋势未来 3 个月会怎么演变？"
+      ],
+      "infoGap": "主流转述多停留在表面动态，缺乏结合当地成本账与全球传导链的深层拆解。",
+      "hooks": [
+        "别只看表面数字：欧洲芯片法案资助的晶圆厂项目面临建筑与能源成本超支考验背后藏着一个容易被忽略的关键信号。"
+      ]
+    }
+  },
+  {
+    "id": "gl-eu-9",
+    "region": "EU",
+    "pool": "Society",
+    "title": "GDPR 执法机构重申“默认隐私最小化”原则：严查未经明确同意的数据抓取",
+    "source": "Privacy International",
+    "url": "https://privacyinternational.org/",
+    "confidence": "A级",
+    "readMinutes": 1,
+    "summary": "要求科技产品用通俗易懂的语言说明数据用途，禁止诱导性“一键全选同意”。",
+    "fourQ": {
+      "significance": "反映EU地区在「Society」赛道的最新结构性动向，牵动全球供应链与行业规则。",
+      "takeaway": "看懂区域政策与成本约束，比单纯追逐单一新闻数字更能预判未来半年的行业走向。",
+      "actions": [
+        {
+          "id": "gl-eu-9-a1",
+          "text": "点开「查看原文 ↗」核对 Privacy International 一手报道里的关键时间节点或数据"
+        }
+      ],
+      "leverage": "可作为跨区域对比选题、行业分析报告或论文背景材料的实时佐证。"
+    },
+    "counter": {
+      "args": "区域进展高度依赖当地政策连续性与财政补贴，跨区复制时往往面临水土不服。",
+      "risks": "单看局部利好容易低估汇率、合规与供应链摩擦带来的隐性代价。"
+    },
+    "bet": null,
+    "intel": {
+      "crowdedness": "早期蓝海",
+      "growth": "+273%",
+      "questions": [
+        "GDPR 执法机构重申“默认隐私最小化”原则对普通人或出海团队有什么直接影响？",
+        "这一趋势未来 3 个月会怎么演变？"
+      ],
+      "infoGap": "主流转述多停留在表面动态，缺乏结合当地成本账与全球传导链的深层拆解。",
+      "hooks": [
+        "别只看表面数字：GDPR 执法机构重申“默认隐私最小化”原则背后藏着一个容易被忽略的关键信号。"
+      ]
+    }
+  },
+  {
+    "id": "gl-eu-10",
+    "region": "EU",
+    "pool": "Omni-Curiosity",
+    "title": "欧洲核子研究中心（CERN）开源海量粒子对撞数据供全球高校教学使用",
+    "source": "CERN",
+    "url": "https://home.cern/",
+    "confidence": "A级",
+    "readMinutes": 1,
+    "summary": "任何学生都能下载真实实验数据包，练习高维特征筛选与异常事件识别。",
+    "fourQ": {
+      "significance": "反映EU地区在「Omni-Curiosity」赛道的最新结构性动向，牵动全球供应链与行业规则。",
+      "takeaway": "看懂区域政策与成本约束，比单纯追逐单一新闻数字更能预判未来半年的行业走向。",
+      "actions": [
+        {
+          "id": "gl-eu-10-a1",
+          "text": "点开「查看原文 ↗」核对 CERN 一手报道里的关键时间节点或数据"
+        }
+      ],
+      "leverage": "可作为跨区域对比选题、行业分析报告或论文背景材料的实时佐证。"
+    },
+    "counter": {
+      "args": "区域进展高度依赖当地政策连续性与财政补贴，跨区复制时往往面临水土不服。",
+      "risks": "单看局部利好容易低估汇率、合规与供应链摩擦带来的隐性代价。"
+    },
+    "bet": null,
+    "intel": {
+      "crowdedness": "中等",
+      "growth": "+290%",
+      "questions": [
+        "欧洲核子研究中心（CERN）开源海量粒子对撞数据供全球高校教学使用对普通人或出海团队有什么直接影响？",
+        "这一趋势未来 3 个月会怎么演变？"
+      ],
+      "infoGap": "主流转述多停留在表面动态，缺乏结合当地成本账与全球传导链的深层拆解。",
+      "hooks": [
+        "别只看表面数字：欧洲核子研究中心（CERN）开源海量粒子对撞数据供全球高校教学使用背后藏着一个容易被忽略的关键信号。"
+      ]
+    }
+  },
+  {
+    "id": "gl-eu-11",
+    "region": "EU",
+    "pool": "Productivity",
+    "title": "北欧极简办公工具软件在欧美独立开发者榜单走红：主打零弹窗与纯键盘流",
+    "source": "Hacker News",
+    "url": "https://news.ycombinator.com/",
+    "confidence": "B+级",
+    "readMinutes": 1,
+    "summary": "克制的产品哲学反而赢得厌倦臃肿 SaaS 用户的高度付费意愿。",
+    "fourQ": {
+      "significance": "反映EU地区在「Productivity」赛道的最新结构性动向，牵动全球供应链与行业规则。",
+      "takeaway": "看懂区域政策与成本约束，比单纯追逐单一新闻数字更能预判未来半年的行业走向。",
+      "actions": [
+        {
+          "id": "gl-eu-11-a1",
+          "text": "点开「查看原文 ↗」核对 Hacker News 一手报道里的关键时间节点或数据"
+        }
+      ],
+      "leverage": "可作为跨区域对比选题、行业分析报告或论文背景材料的实时佐证。"
+    },
+    "counter": {
+      "args": "区域进展高度依赖当地政策连续性与财政补贴，跨区复制时往往面临水土不服。",
+      "risks": "单看局部利好容易低估汇率、合规与供应链摩擦带来的隐性代价。"
+    },
+    "bet": null,
+    "intel": {
+      "crowdedness": "早期蓝海",
+      "growth": "+307%",
+      "questions": [
+        "北欧极简办公工具软件在欧美独立开发者榜单走红对普通人或出海团队有什么直接影响？",
+        "这一趋势未来 3 个月会怎么演变？"
+      ],
+      "infoGap": "主流转述多停留在表面动态，缺乏结合当地成本账与全球传导链的深层拆解。",
+      "hooks": [
+        "别只看表面数字：北欧极简办公工具软件在欧美独立开发者榜单走红背后藏着一个容易被忽略的关键信号。"
+      ]
+    }
+  },
+  {
+    "id": "gl-eu-12",
+    "region": "EU",
+    "pool": "AI & Tech",
+    "title": "欧洲传统车企软件部门重构：引入敏捷开发与统一车载操作系统",
+    "source": "Automotive News",
+    "url": "https://www.autonews.com/",
+    "confidence": "B+级",
+    "readMinutes": 1,
+    "summary": "试图扭转软件迭代慢于新能源新势力的被动局面，缩短 OTA 更新周期。",
+    "fourQ": {
+      "significance": "反映EU地区在「AI & Tech」赛道的最新结构性动向，牵动全球供应链与行业规则。",
+      "takeaway": "看懂区域政策与成本约束，比单纯追逐单一新闻数字更能预判未来半年的行业走向。",
+      "actions": [
+        {
+          "id": "gl-eu-12-a1",
+          "text": "点开「查看原文 ↗」核对 Automotive News 一手报道里的关键时间节点或数据"
+        }
+      ],
+      "leverage": "可作为跨区域对比选题、行业分析报告或论文背景材料的实时佐证。"
+    },
+    "counter": {
+      "args": "区域进展高度依赖当地政策连续性与财政补贴，跨区复制时往往面临水土不服。",
+      "risks": "单看局部利好容易低估汇率、合规与供应链摩擦带来的隐性代价。"
+    },
+    "bet": null,
+    "intel": {
+      "crowdedness": "中等",
+      "growth": "+134%",
+      "questions": [
+        "欧洲传统车企软件部门重构对普通人或出海团队有什么直接影响？",
+        "这一趋势未来 3 个月会怎么演变？"
+      ],
+      "infoGap": "主流转述多停留在表面动态，缺乏结合当地成本账与全球传导链的深层拆解。",
+      "hooks": [
+        "别只看表面数字：欧洲传统车企软件部门重构背后藏着一个容易被忽略的关键信号。"
+      ]
+    }
+  },
+  {
+    "id": "gl-eu-13",
+    "region": "EU",
+    "pool": "Society",
+    "title": "巴黎与阿姆斯特丹试点“夜间噪音 AI 雷达”：精准定位非法改装车炸街",
+    "source": "Euronews",
+    "url": "https://www.euronews.com/",
+    "confidence": "B+级",
+    "readMinutes": 1,
+    "summary": "声学阵列自动识别超标分贝并抓拍，提升城市夜间居住安静度。",
+    "fourQ": {
+      "significance": "反映EU地区在「Society」赛道的最新结构性动向，牵动全球供应链与行业规则。",
+      "takeaway": "看懂区域政策与成本约束，比单纯追逐单一新闻数字更能预判未来半年的行业走向。",
+      "actions": [
+        {
+          "id": "gl-eu-13-a1",
+          "text": "点开「查看原文 ↗」核对 Euronews 一手报道里的关键时间节点或数据"
+        }
+      ],
+      "leverage": "可作为跨区域对比选题、行业分析报告或论文背景材料的实时佐证。"
+    },
+    "counter": {
+      "args": "区域进展高度依赖当地政策连续性与财政补贴，跨区复制时往往面临水土不服。",
+      "risks": "单看局部利好容易低估汇率、合规与供应链摩擦带来的隐性代价。"
+    },
+    "bet": null,
+    "intel": {
+      "crowdedness": "早期蓝海",
+      "growth": "+151%",
+      "questions": [
+        "巴黎与阿姆斯特丹试点“夜间噪音 AI 雷达”对普通人或出海团队有什么直接影响？",
+        "这一趋势未来 3 个月会怎么演变？"
+      ],
+      "infoGap": "主流转述多停留在表面动态，缺乏结合当地成本账与全球传导链的深层拆解。",
+      "hooks": [
+        "别只看表面数字：巴黎与阿姆斯特丹试点“夜间噪音 AI 雷达”背后藏着一个容易被忽略的关键信号。"
+      ]
+    }
+  },
+  {
+    "id": "gl-eu-14",
+    "region": "EU",
+    "pool": "Business",
+    "title": "欧盟推出数字产品护照（DPP）草案：电子产品须扫码可查电池寿命与维修指南",
+    "source": "Circular Economy",
+    "url": "https://ec.europa.eu/",
+    "confidence": "B+级",
+    "readMinutes": 1,
+    "summary": "强化“可维修权”，遏制厂商通过封闭胶水与专有螺丝制造计划性报废。",
+    "fourQ": {
+      "significance": "反映EU地区在「Business」赛道的最新结构性动向，牵动全球供应链与行业规则。",
+      "takeaway": "看懂区域政策与成本约束，比单纯追逐单一新闻数字更能预判未来半年的行业走向。",
+      "actions": [
+        {
+          "id": "gl-eu-14-a1",
+          "text": "点开「查看原文 ↗」核对 Circular Economy 一手报道里的关键时间节点或数据"
+        }
+      ],
+      "leverage": "可作为跨区域对比选题、行业分析报告或论文背景材料的实时佐证。"
+    },
+    "counter": {
+      "args": "区域进展高度依赖当地政策连续性与财政补贴，跨区复制时往往面临水土不服。",
+      "risks": "单看局部利好容易低估汇率、合规与供应链摩擦带来的隐性代价。"
+    },
+    "bet": null,
+    "intel": {
+      "crowdedness": "中等",
+      "growth": "+168%",
+      "questions": [
+        "欧盟推出数字产品护照（DPP）草案对普通人或出海团队有什么直接影响？",
+        "这一趋势未来 3 个月会怎么演变？"
+      ],
+      "infoGap": "主流转述多停留在表面动态，缺乏结合当地成本账与全球传导链的深层拆解。",
+      "hooks": [
+        "别只看表面数字：欧盟推出数字产品护照（DPP）草案背后藏着一个容易被忽略的关键信号。"
+      ]
+    }
+  },
+  {
+    "id": "gl-eu-15",
+    "region": "EU",
+    "pool": "Omni-Curiosity",
+    "title": "剑桥与苏黎世联邦理工团队发表新研究：揭示睡眠中大脑清除代谢废物的节律",
+    "source": "Science",
+    "url": "https://www.science.org/",
+    "confidence": "B+级",
+    "readMinutes": 1,
+    "summary": "规律深度睡眠对工作记忆恢复的物理清洗机制得到更清晰成像证实。",
+    "fourQ": {
+      "significance": "反映EU地区在「Omni-Curiosity」赛道的最新结构性动向，牵动全球供应链与行业规则。",
+      "takeaway": "看懂区域政策与成本约束，比单纯追逐单一新闻数字更能预判未来半年的行业走向。",
+      "actions": [
+        {
+          "id": "gl-eu-15-a1",
+          "text": "点开「查看原文 ↗」核对 Science 一手报道里的关键时间节点或数据"
+        }
+      ],
+      "leverage": "可作为跨区域对比选题、行业分析报告或论文背景材料的实时佐证。"
+    },
+    "counter": {
+      "args": "区域进展高度依赖当地政策连续性与财政补贴，跨区复制时往往面临水土不服。",
+      "risks": "单看局部利好容易低估汇率、合规与供应链摩擦带来的隐性代价。"
+    },
+    "bet": null,
+    "intel": {
+      "crowdedness": "早期蓝海",
+      "growth": "+185%",
+      "questions": [
+        "剑桥与苏黎世联邦理工团队发表新研究对普通人或出海团队有什么直接影响？",
+        "这一趋势未来 3 个月会怎么演变？"
+      ],
+      "infoGap": "主流转述多停留在表面动态，缺乏结合当地成本账与全球传导链的深层拆解。",
+      "hooks": [
+        "别只看表面数字：剑桥与苏黎世联邦理工团队发表新研究背后藏着一个容易被忽略的关键信号。"
+      ]
+    }
+  },
+  {
+    "id": "gl-me-1",
+    "region": "ME",
+    "pool": "Business",
+    "title": "海湾主权基金重仓主权 AI 与超大型算力中心：石油美元加速转向算力美元",
+    "source": "Reuters",
+    "url": "https://www.reuters.com/",
+    "confidence": "A级",
+    "readMinutes": 2,
+    "summary": "阿联酋与沙特依托低价能源与千亿级主权资本，直接下场建设全球级 AI 计算枢纽。",
+    "fourQ": {
+      "significance": "反映ME地区在「Business」赛道的最新结构性动向，牵动全球供应链与行业规则。",
+      "takeaway": "看懂区域政策与成本约束，比单纯追逐单一新闻数字更能预判未来半年的行业走向。",
+      "actions": [
+        {
+          "id": "gl-me-1-a1",
+          "text": "点开「查看原文 ↗」核对 Reuters 一手报道里的关键时间节点或数据"
+        }
+      ],
+      "leverage": "可作为跨区域对比选题、行业分析报告或论文背景材料的实时佐证。"
+    },
+    "counter": {
+      "args": "区域进展高度依赖当地政策连续性与财政补贴，跨区复制时往往面临水土不服。",
+      "risks": "单看局部利好容易低估汇率、合规与供应链摩擦带来的隐性代价。"
+    },
+    "bet": null,
+    "intel": {
+      "crowdedness": "早期蓝海",
+      "growth": "+137%",
+      "questions": [
+        "海湾主权基金重仓主权 AI 与超大型算力中心对普通人或出海团队有什么直接影响？",
+        "这一趋势未来 3 个月会怎么演变？"
+      ],
+      "infoGap": "主流转述多停留在表面动态，缺乏结合当地成本账与全球传导链的深层拆解。",
+      "hooks": [
+        "别只看表面数字：海湾主权基金重仓主权 AI 与超大型算力中心背后藏着一个容易被忽略的关键信号。"
+      ]
+    }
+  },
+  {
+    "id": "gl-me-2",
+    "region": "ME",
+    "pool": "Society",
+    "title": "迪拜与利雅得数字自贸区吸引全球远程创业者：零个税背后的真实成本账",
+    "source": "BBC中文",
+    "url": "https://www.bbc.com/zhongwen/simp",
+    "confidence": "A级",
+    "readMinutes": 2,
+    "summary": "免税与快速签证虽极具吸引力，但翻倍的房租、夏季高温与合规年费同样考验现金流。",
+    "fourQ": {
+      "significance": "反映ME地区在「Society」赛道的最新结构性动向，牵动全球供应链与行业规则。",
+      "takeaway": "看懂区域政策与成本约束，比单纯追逐单一新闻数字更能预判未来半年的行业走向。",
+      "actions": [
+        {
+          "id": "gl-me-2-a1",
+          "text": "点开「查看原文 ↗」核对 BBC中文 一手报道里的关键时间节点或数据"
+        }
+      ],
+      "leverage": "可作为跨区域对比选题、行业分析报告或论文背景材料的实时佐证。"
+    },
+    "counter": {
+      "args": "区域进展高度依赖当地政策连续性与财政补贴，跨区复制时往往面临水土不服。",
+      "risks": "单看局部利好容易低估汇率、合规与供应链摩擦带来的隐性代价。"
+    },
+    "bet": null,
+    "intel": {
+      "crowdedness": "中等",
+      "growth": "+154%",
+      "questions": [
+        "迪拜与利雅得数字自贸区吸引全球远程创业者对普通人或出海团队有什么直接影响？",
+        "这一趋势未来 3 个月会怎么演变？"
+      ],
+      "infoGap": "主流转述多停留在表面动态，缺乏结合当地成本账与全球传导链的深层拆解。",
+      "hooks": [
+        "别只看表面数字：迪拜与利雅得数字自贸区吸引全球远程创业者背后藏着一个容易被忽略的关键信号。"
+      ]
+    }
+  },
+  {
+    "id": "gl-me-3",
+    "region": "ME",
+    "pool": "Omni-Curiosity",
+    "title": "沙特推进“绿氢 + 海水淡化”大型耦合工程：破解极端干旱地区水电双缺难题",
+    "source": "Bloomberg",
+    "url": "https://www.bloomberg.com/",
+    "confidence": "A级",
+    "readMinutes": 2,
+    "summary": "利用沙漠充沛光伏电力驱动高效反渗透膜淡化海水，为新城提供零碳水电底座。",
+    "fourQ": {
+      "significance": "反映ME地区在「Omni-Curiosity」赛道的最新结构性动向，牵动全球供应链与行业规则。",
+      "takeaway": "看懂区域政策与成本约束，比单纯追逐单一新闻数字更能预判未来半年的行业走向。",
+      "actions": [
+        {
+          "id": "gl-me-3-a1",
+          "text": "点开「查看原文 ↗」核对 Bloomberg 一手报道里的关键时间节点或数据"
+        }
+      ],
+      "leverage": "可作为跨区域对比选题、行业分析报告或论文背景材料的实时佐证。"
+    },
+    "counter": {
+      "args": "区域进展高度依赖当地政策连续性与财政补贴，跨区复制时往往面临水土不服。",
+      "risks": "单看局部利好容易低估汇率、合规与供应链摩擦带来的隐性代价。"
+    },
+    "bet": null,
+    "intel": {
+      "crowdedness": "早期蓝海",
+      "growth": "+171%",
+      "questions": [
+        "沙特推进“绿氢 + 海水淡化”大型耦合工程对普通人或出海团队有什么直接影响？",
+        "这一趋势未来 3 个月会怎么演变？"
+      ],
+      "infoGap": "主流转述多停留在表面动态，缺乏结合当地成本账与全球传导链的深层拆解。",
+      "hooks": [
+        "别只看表面数字：沙特推进“绿氢 + 海水淡化”大型耦合工程背后藏着一个容易被忽略的关键信号。"
+      ]
+    }
+  },
+  {
+    "id": "gl-me-4",
+    "region": "ME",
+    "pool": "Productivity",
+    "title": "阿联酋推出全国中小学 AI 素养与编程通识框架：从小学阶段引入提示词工程",
+    "source": "Gulf News",
+    "url": "https://gulfnews.com/",
+    "confidence": "A级",
+    "readMinutes": 1,
+    "summary": "将人工智能作为基础读写能力之外的第三项核心素养纳入国民教育体系。",
+    "fourQ": {
+      "significance": "反映ME地区在「Productivity」赛道的最新结构性动向，牵动全球供应链与行业规则。",
+      "takeaway": "看懂区域政策与成本约束，比单纯追逐单一新闻数字更能预判未来半年的行业走向。",
+      "actions": [
+        {
+          "id": "gl-me-4-a1",
+          "text": "点开「查看原文 ↗」核对 Gulf News 一手报道里的关键时间节点或数据"
+        }
+      ],
+      "leverage": "可作为跨区域对比选题、行业分析报告或论文背景材料的实时佐证。"
+    },
+    "counter": {
+      "args": "区域进展高度依赖当地政策连续性与财政补贴，跨区复制时往往面临水土不服。",
+      "risks": "单看局部利好容易低估汇率、合规与供应链摩擦带来的隐性代价。"
+    },
+    "bet": null,
+    "intel": {
+      "crowdedness": "中等",
+      "growth": "+188%",
+      "questions": [
+        "阿联酋推出全国中小学 AI 素养与编程通识框架对普通人或出海团队有什么直接影响？",
+        "这一趋势未来 3 个月会怎么演变？"
+      ],
+      "infoGap": "主流转述多停留在表面动态，缺乏结合当地成本账与全球传导链的深层拆解。",
+      "hooks": [
+        "别只看表面数字：阿联酋推出全国中小学 AI 素养与编程通识框架背后藏着一个容易被忽略的关键信号。"
+      ]
+    }
+  },
+  {
+    "id": "gl-me-5",
+    "region": "ME",
+    "pool": "AI & Tech",
+    "title": "中东科技峰会聚焦阿拉伯语多模态大模型：填补本地文化与方言理解空白",
+    "source": "TechCrunch",
+    "url": "https://techcrunch.com/",
+    "confidence": "A级",
+    "readMinutes": 1,
+    "summary": "本土开源模型大幅提升了海湾方言语音识别与右向左排版的文档解析精度。",
+    "fourQ": {
+      "significance": "反映ME地区在「AI & Tech」赛道的最新结构性动向，牵动全球供应链与行业规则。",
+      "takeaway": "看懂区域政策与成本约束，比单纯追逐单一新闻数字更能预判未来半年的行业走向。",
+      "actions": [
+        {
+          "id": "gl-me-5-a1",
+          "text": "点开「查看原文 ↗」核对 TechCrunch 一手报道里的关键时间节点或数据"
+        }
+      ],
+      "leverage": "可作为跨区域对比选题、行业分析报告或论文背景材料的实时佐证。"
+    },
+    "counter": {
+      "args": "区域进展高度依赖当地政策连续性与财政补贴，跨区复制时往往面临水土不服。",
+      "risks": "单看局部利好容易低估汇率、合规与供应链摩擦带来的隐性代价。"
+    },
+    "bet": null,
+    "intel": {
+      "crowdedness": "早期蓝海",
+      "growth": "+205%",
+      "questions": [
+        "中东科技峰会聚焦阿拉伯语多模态大模型对普通人或出海团队有什么直接影响？",
+        "这一趋势未来 3 个月会怎么演变？"
+      ],
+      "infoGap": "主流转述多停留在表面动态，缺乏结合当地成本账与全球传导链的深层拆解。",
+      "hooks": [
+        "别只看表面数字：中东科技峰会聚焦阿拉伯语多模态大模型背后藏着一个容易被忽略的关键信号。"
+      ]
+    }
+  },
+  {
+    "id": "gl-me-6",
+    "region": "ME",
+    "pool": "Business",
+    "title": "中资跨境电商与社交应用加速出海沙特：本地化宗教节庆与物流成胜负手",
+    "source": "36氪",
+    "url": "https://36kr.com/",
+    "confidence": "A级",
+    "readMinutes": 1,
+    "summary": "年轻人口占比高且客单价可观，但货到付款习惯与清关规范对精细化运营要求极高。",
+    "fourQ": {
+      "significance": "反映ME地区在「Business」赛道的最新结构性动向，牵动全球供应链与行业规则。",
+      "takeaway": "看懂区域政策与成本约束，比单纯追逐单一新闻数字更能预判未来半年的行业走向。",
+      "actions": [
+        {
+          "id": "gl-me-6-a1",
+          "text": "点开「查看原文 ↗」核对 36氪 一手报道里的关键时间节点或数据"
+        }
+      ],
+      "leverage": "可作为跨区域对比选题、行业分析报告或论文背景材料的实时佐证。"
+    },
+    "counter": {
+      "args": "区域进展高度依赖当地政策连续性与财政补贴，跨区复制时往往面临水土不服。",
+      "risks": "单看局部利好容易低估汇率、合规与供应链摩擦带来的隐性代价。"
+    },
+    "bet": null,
+    "intel": {
+      "crowdedness": "中等",
+      "growth": "+222%",
+      "questions": [
+        "中资跨境电商与社交应用加速出海沙特对普通人或出海团队有什么直接影响？",
+        "这一趋势未来 3 个月会怎么演变？"
+      ],
+      "infoGap": "主流转述多停留在表面动态，缺乏结合当地成本账与全球传导链的深层拆解。",
+      "hooks": [
+        "别只看表面数字：中资跨境电商与社交应用加速出海沙特背后藏着一个容易被忽略的关键信号。"
+      ]
+    }
+  },
+  {
+    "id": "gl-me-7",
+    "region": "ME",
+    "pool": "Omni-Curiosity",
+    "title": "阿布扎比科研机构发布沙漠耐高温光伏组件新涂层：发电衰减率降逾两成",
+    "source": "Nature Energy",
+    "url": "https://www.nature.com/",
+    "confidence": "A级",
+    "readMinutes": 1,
+    "summary": "防沙尘静电吸附纳米涂层大幅减少了沙漠电站的清洗淡水消耗。",
+    "fourQ": {
+      "significance": "反映ME地区在「Omni-Curiosity」赛道的最新结构性动向，牵动全球供应链与行业规则。",
+      "takeaway": "看懂区域政策与成本约束，比单纯追逐单一新闻数字更能预判未来半年的行业走向。",
+      "actions": [
+        {
+          "id": "gl-me-7-a1",
+          "text": "点开「查看原文 ↗」核对 Nature Energy 一手报道里的关键时间节点或数据"
+        }
+      ],
+      "leverage": "可作为跨区域对比选题、行业分析报告或论文背景材料的实时佐证。"
+    },
+    "counter": {
+      "args": "区域进展高度依赖当地政策连续性与财政补贴，跨区复制时往往面临水土不服。",
+      "risks": "单看局部利好容易低估汇率、合规与供应链摩擦带来的隐性代价。"
+    },
+    "bet": null,
+    "intel": {
+      "crowdedness": "早期蓝海",
+      "growth": "+239%",
+      "questions": [
+        "阿布扎比科研机构发布沙漠耐高温光伏组件新涂层对普通人或出海团队有什么直接影响？",
+        "这一趋势未来 3 个月会怎么演变？"
+      ],
+      "infoGap": "主流转述多停留在表面动态，缺乏结合当地成本账与全球传导链的深层拆解。",
+      "hooks": [
+        "别只看表面数字：阿布扎比科研机构发布沙漠耐高温光伏组件新涂层背后藏着一个容易被忽略的关键信号。"
+      ]
+    }
+  },
+  {
+    "id": "gl-me-8",
+    "region": "ME",
+    "pool": "Business",
+    "title": "卡塔尔与阿联酋升级航空与数字港口中枢：利用 AI 调度集装箱与冷链清关",
+    "source": "Reuters",
+    "url": "https://www.reuters.com/",
+    "confidence": "A级",
+    "readMinutes": 1,
+    "summary": "将亚欧非航运中转时间压至极限，巩固全球供应链超级节点地位。",
+    "fourQ": {
+      "significance": "反映ME地区在「Business」赛道的最新结构性动向，牵动全球供应链与行业规则。",
+      "takeaway": "看懂区域政策与成本约束，比单纯追逐单一新闻数字更能预判未来半年的行业走向。",
+      "actions": [
+        {
+          "id": "gl-me-8-a1",
+          "text": "点开「查看原文 ↗」核对 Reuters 一手报道里的关键时间节点或数据"
+        }
+      ],
+      "leverage": "可作为跨区域对比选题、行业分析报告或论文背景材料的实时佐证。"
+    },
+    "counter": {
+      "args": "区域进展高度依赖当地政策连续性与财政补贴，跨区复制时往往面临水土不服。",
+      "risks": "单看局部利好容易低估汇率、合规与供应链摩擦带来的隐性代价。"
+    },
+    "bet": null,
+    "intel": {
+      "crowdedness": "中等",
+      "growth": "+256%",
+      "questions": [
+        "卡塔尔与阿联酋升级航空与数字港口中枢对普通人或出海团队有什么直接影响？",
+        "这一趋势未来 3 个月会怎么演变？"
+      ],
+      "infoGap": "主流转述多停留在表面动态，缺乏结合当地成本账与全球传导链的深层拆解。",
+      "hooks": [
+        "别只看表面数字：卡塔尔与阿联酋升级航空与数字港口中枢背后藏着一个容易被忽略的关键信号。"
+      ]
+    }
+  },
+  {
+    "id": "gl-me-9",
+    "region": "ME",
+    "pool": "Society",
+    "title": "海湾国家探索远程医疗 AI 分诊平台：缓解偏远沙漠社区专科医生短缺",
+    "source": "WHO Regional",
+    "url": "https://www.who.int/",
+    "confidence": "A级",
+    "readMinutes": 1,
+    "summary": "通过多语种结构化问诊预筛常见病症，把有限专家资源集中到高危病例。",
+    "fourQ": {
+      "significance": "反映ME地区在「Society」赛道的最新结构性动向，牵动全球供应链与行业规则。",
+      "takeaway": "看懂区域政策与成本约束，比单纯追逐单一新闻数字更能预判未来半年的行业走向。",
+      "actions": [
+        {
+          "id": "gl-me-9-a1",
+          "text": "点开「查看原文 ↗」核对 WHO Regional 一手报道里的关键时间节点或数据"
+        }
+      ],
+      "leverage": "可作为跨区域对比选题、行业分析报告或论文背景材料的实时佐证。"
+    },
+    "counter": {
+      "args": "区域进展高度依赖当地政策连续性与财政补贴，跨区复制时往往面临水土不服。",
+      "risks": "单看局部利好容易低估汇率、合规与供应链摩擦带来的隐性代价。"
+    },
+    "bet": null,
+    "intel": {
+      "crowdedness": "早期蓝海",
+      "growth": "+273%",
+      "questions": [
+        "海湾国家探索远程医疗 AI 分诊平台对普通人或出海团队有什么直接影响？",
+        "这一趋势未来 3 个月会怎么演变？"
+      ],
+      "infoGap": "主流转述多停留在表面动态，缺乏结合当地成本账与全球传导链的深层拆解。",
+      "hooks": [
+        "别只看表面数字：海湾国家探索远程医疗 AI 分诊平台背后藏着一个容易被忽略的关键信号。"
+      ]
+    }
+  },
+  {
+    "id": "gl-me-10",
+    "region": "ME",
+    "pool": "Business",
+    "title": "沙特主权基金支持本土游戏与电竞产业园：瞄准全球年轻数字娱乐消费",
+    "source": "GamesIndustry",
+    "url": "https://www.gamesindustry.biz/",
+    "confidence": "A级",
+    "readMinutes": 1,
+    "summary": "以资本换技术与发行渠道，试图在非石油经济中培育高附加值数字内容产业。",
+    "fourQ": {
+      "significance": "反映ME地区在「Business」赛道的最新结构性动向，牵动全球供应链与行业规则。",
+      "takeaway": "看懂区域政策与成本约束，比单纯追逐单一新闻数字更能预判未来半年的行业走向。",
+      "actions": [
+        {
+          "id": "gl-me-10-a1",
+          "text": "点开「查看原文 ↗」核对 GamesIndustry 一手报道里的关键时间节点或数据"
+        }
+      ],
+      "leverage": "可作为跨区域对比选题、行业分析报告或论文背景材料的实时佐证。"
+    },
+    "counter": {
+      "args": "区域进展高度依赖当地政策连续性与财政补贴，跨区复制时往往面临水土不服。",
+      "risks": "单看局部利好容易低估汇率、合规与供应链摩擦带来的隐性代价。"
+    },
+    "bet": null,
+    "intel": {
+      "crowdedness": "中等",
+      "growth": "+290%",
+      "questions": [
+        "沙特主权基金支持本土游戏与电竞产业园对普通人或出海团队有什么直接影响？",
+        "这一趋势未来 3 个月会怎么演变？"
+      ],
+      "infoGap": "主流转述多停留在表面动态，缺乏结合当地成本账与全球传导链的深层拆解。",
+      "hooks": [
+        "别只看表面数字：沙特主权基金支持本土游戏与电竞产业园背后藏着一个容易被忽略的关键信号。"
+      ]
+    }
+  },
+  {
+    "id": "gl-me-11",
+    "region": "ME",
+    "pool": "Society",
+    "title": "中东金融科技监管沙盒提速：支持跨境即时汇款服务庞大的外籍劳工群体",
+    "source": "Financial Times",
+    "url": "https://www.ft.com/",
+    "confidence": "B+级",
+    "readMinutes": 1,
+    "summary": "通过手机端合规数字钱包，把外籍务工人员汇款回家的手续费压低一半以上。",
+    "fourQ": {
+      "significance": "反映ME地区在「Society」赛道的最新结构性动向，牵动全球供应链与行业规则。",
+      "takeaway": "看懂区域政策与成本约束，比单纯追逐单一新闻数字更能预判未来半年的行业走向。",
+      "actions": [
+        {
+          "id": "gl-me-11-a1",
+          "text": "点开「查看原文 ↗」核对 Financial Times 一手报道里的关键时间节点或数据"
+        }
+      ],
+      "leverage": "可作为跨区域对比选题、行业分析报告或论文背景材料的实时佐证。"
+    },
+    "counter": {
+      "args": "区域进展高度依赖当地政策连续性与财政补贴，跨区复制时往往面临水土不服。",
+      "risks": "单看局部利好容易低估汇率、合规与供应链摩擦带来的隐性代价。"
+    },
+    "bet": null,
+    "intel": {
+      "crowdedness": "早期蓝海",
+      "growth": "+307%",
+      "questions": [
+        "中东金融科技监管沙盒提速对普通人或出海团队有什么直接影响？",
+        "这一趋势未来 3 个月会怎么演变？"
+      ],
+      "infoGap": "主流转述多停留在表面动态，缺乏结合当地成本账与全球传导链的深层拆解。",
+      "hooks": [
+        "别只看表面数字：中东金融科技监管沙盒提速背后藏着一个容易被忽略的关键信号。"
+      ]
+    }
+  },
+  {
+    "id": "gl-me-12",
+    "region": "ME",
+    "pool": "Productivity",
+    "title": "以色列与周边科研团队发表农业精准滴灌 AI 传感器新进展：节水率再破纪录",
+    "source": "ScienceDaily",
+    "url": "https://www.sciencedaily.com/",
+    "confidence": "B+级",
+    "readMinutes": 1,
+    "summary": "实时监测植物茎流微变化，只在作物真正缺水时按毫升精准滴灌。",
+    "fourQ": {
+      "significance": "反映ME地区在「Productivity」赛道的最新结构性动向，牵动全球供应链与行业规则。",
+      "takeaway": "看懂区域政策与成本约束，比单纯追逐单一新闻数字更能预判未来半年的行业走向。",
+      "actions": [
+        {
+          "id": "gl-me-12-a1",
+          "text": "点开「查看原文 ↗」核对 ScienceDaily 一手报道里的关键时间节点或数据"
+        }
+      ],
+      "leverage": "可作为跨区域对比选题、行业分析报告或论文背景材料的实时佐证。"
+    },
+    "counter": {
+      "args": "区域进展高度依赖当地政策连续性与财政补贴，跨区复制时往往面临水土不服。",
+      "risks": "单看局部利好容易低估汇率、合规与供应链摩擦带来的隐性代价。"
+    },
+    "bet": null,
+    "intel": {
+      "crowdedness": "中等",
+      "growth": "+134%",
+      "questions": [
+        "以色列与周边科研团队发表农业精准滴灌 AI 传感器新进展对普通人或出海团队有什么直接影响？",
+        "这一趋势未来 3 个月会怎么演变？"
+      ],
+      "infoGap": "主流转述多停留在表面动态，缺乏结合当地成本账与全球传导链的深层拆解。",
+      "hooks": [
+        "别只看表面数字：以色列与周边科研团队发表农业精准滴灌 AI 传感器新进展背后藏着一个容易被忽略的关键信号。"
+      ]
+    }
+  },
+  {
+    "id": "gl-me-13",
+    "region": "ME",
+    "pool": "AI & Tech",
+    "title": "迪拜试点无人驾驶空中出租车与自动化港口无人集卡协同调度",
+    "source": "Euronews",
+    "url": "https://www.euronews.com/",
+    "confidence": "B+级",
+    "readMinutes": 1,
+    "summary": "宽松的示范区空域与道路测试政策，使其成为全球交通自动化商业落地的试验场。",
+    "fourQ": {
+      "significance": "反映ME地区在「AI & Tech」赛道的最新结构性动向，牵动全球供应链与行业规则。",
+      "takeaway": "看懂区域政策与成本约束，比单纯追逐单一新闻数字更能预判未来半年的行业走向。",
+      "actions": [
+        {
+          "id": "gl-me-13-a1",
+          "text": "点开「查看原文 ↗」核对 Euronews 一手报道里的关键时间节点或数据"
+        }
+      ],
+      "leverage": "可作为跨区域对比选题、行业分析报告或论文背景材料的实时佐证。"
+    },
+    "counter": {
+      "args": "区域进展高度依赖当地政策连续性与财政补贴，跨区复制时往往面临水土不服。",
+      "risks": "单看局部利好容易低估汇率、合规与供应链摩擦带来的隐性代价。"
+    },
+    "bet": null,
+    "intel": {
+      "crowdedness": "早期蓝海",
+      "growth": "+151%",
+      "questions": [
+        "迪拜试点无人驾驶空中出租车与自动化港口无人集卡协同调度对普通人或出海团队有什么直接影响？",
+        "这一趋势未来 3 个月会怎么演变？"
+      ],
+      "infoGap": "主流转述多停留在表面动态，缺乏结合当地成本账与全球传导链的深层拆解。",
+      "hooks": [
+        "别只看表面数字：迪拜试点无人驾驶空中出租车与自动化港口无人集卡协同调度背后藏着一个容易被忽略的关键信号。"
+      ]
+    }
+  },
+  {
+    "id": "gl-me-14",
+    "region": "ME",
+    "pool": "Productivity",
+    "title": "海湾高校重金招募全球青年学者：提供独立实验室启动经费与零税薪资",
+    "source": "Nature Careers",
+    "url": "https://www.nature.com/",
+    "confidence": "B+级",
+    "readMinutes": 1,
+    "summary": "在材料科学、新能源与计算生物领域形成强有力的全球人才虹吸效应。",
+    "fourQ": {
+      "significance": "反映ME地区在「Productivity」赛道的最新结构性动向，牵动全球供应链与行业规则。",
+      "takeaway": "看懂区域政策与成本约束，比单纯追逐单一新闻数字更能预判未来半年的行业走向。",
+      "actions": [
+        {
+          "id": "gl-me-14-a1",
+          "text": "点开「查看原文 ↗」核对 Nature Careers 一手报道里的关键时间节点或数据"
+        }
+      ],
+      "leverage": "可作为跨区域对比选题、行业分析报告或论文背景材料的实时佐证。"
+    },
+    "counter": {
+      "args": "区域进展高度依赖当地政策连续性与财政补贴，跨区复制时往往面临水土不服。",
+      "risks": "单看局部利好容易低估汇率、合规与供应链摩擦带来的隐性代价。"
+    },
+    "bet": null,
+    "intel": {
+      "crowdedness": "中等",
+      "growth": "+168%",
+      "questions": [
+        "海湾高校重金招募全球青年学者对普通人或出海团队有什么直接影响？",
+        "这一趋势未来 3 个月会怎么演变？"
+      ],
+      "infoGap": "主流转述多停留在表面动态，缺乏结合当地成本账与全球传导链的深层拆解。",
+      "hooks": [
+        "别只看表面数字：海湾高校重金招募全球青年学者背后藏着一个容易被忽略的关键信号。"
+      ]
+    }
+  },
+  {
+    "id": "gl-me-15",
+    "region": "ME",
+    "pool": "Omni-Curiosity",
+    "title": "考古学家利用机载激光雷达（LiDAR）穿透阿拉伯沙漠沙丘：发现古代绿洲水渠网络",
+    "source": "Science",
+    "url": "https://www.science.org/",
+    "confidence": "B+级",
+    "readMinutes": 1,
+    "summary": "揭示数千年前古人如何在极端干旱环境中通过地下坎儿井实现可持续农耕。",
+    "fourQ": {
+      "significance": "反映ME地区在「Omni-Curiosity」赛道的最新结构性动向，牵动全球供应链与行业规则。",
+      "takeaway": "看懂区域政策与成本约束，比单纯追逐单一新闻数字更能预判未来半年的行业走向。",
+      "actions": [
+        {
+          "id": "gl-me-15-a1",
+          "text": "点开「查看原文 ↗」核对 Science 一手报道里的关键时间节点或数据"
+        }
+      ],
+      "leverage": "可作为跨区域对比选题、行业分析报告或论文背景材料的实时佐证。"
+    },
+    "counter": {
+      "args": "区域进展高度依赖当地政策连续性与财政补贴，跨区复制时往往面临水土不服。",
+      "risks": "单看局部利好容易低估汇率、合规与供应链摩擦带来的隐性代价。"
+    },
+    "bet": null,
+    "intel": {
+      "crowdedness": "早期蓝海",
+      "growth": "+185%",
+      "questions": [
+        "考古学家利用机载激光雷达（LiDAR）穿透阿拉伯沙漠沙丘对普通人或出海团队有什么直接影响？",
+        "这一趋势未来 3 个月会怎么演变？"
+      ],
+      "infoGap": "主流转述多停留在表面动态，缺乏结合当地成本账与全球传导链的深层拆解。",
+      "hooks": [
+        "别只看表面数字：考古学家利用机载激光雷达（LiDAR）穿透阿拉伯沙漠沙丘背后藏着一个容易被忽略的关键信号。"
+      ]
+    }
+  }
+];
+
+      let WEEKLY_REPORT = {
+  "week_date": "2026-12-05",
+  "highlights": [
+    {
+      "id": "wk-1",
+      "pool": "AI & Tech",
+      "title": "开源视频模型 4-bit 量化突破：8G 显存笔记本跑通本地生成",
+      "source": "36氪 / GitHub",
+      "url": "https://36kr.com/",
+      "summary": "消费级显卡本地视频推理门槛大降，商用授权同步放开。",
+      "takeaway": "工具门槛抹平后，竞争转向实测耗时与差异化脚本。"
+    },
+    {
+      "id": "wk-2",
+      "pool": "AI & Tech",
+      "title": "OpenAI 独立安全评估权限受限引争议",
+      "source": "TechCrunch",
+      "url": "https://techcrunch.com/",
+      "summary": "外部评估机构反映底层权重与日志访问受限，审计深度承压。",
+      "takeaway": "黑盒 API 评测不等于白盒安全审计。"
+    },
+    {
+      "id": "wk-3",
+      "pool": "Productivity",
+      "title": "五所高校试点 AI 科研检索规范：要求保留提示词与检索日志",
+      "source": "教务公告",
+      "url": "https://www.moe.gov.cn/",
+      "summary": "允许文献初筛与调试，严禁直接生成核心综述。",
+      "takeaway": "过程留痕比花钱“降 AI 率”更可靠。"
+    },
+    {
+      "id": "wk-4",
+      "pool": "Business",
+      "title": "台积电追加美国亚利桑那芯片厂千亿投资",
+      "source": "Reuters",
+      "url": "https://www.reuters.com/",
+      "summary": "推动 3 纳米本土化制造，北美大客户加速锁定就近供应。",
+      "takeaway": "异地建厂人力与折旧成本将传导至终端硬件定价。"
+    },
+    {
+      "id": "wk-5",
+      "pool": "Society",
+      "title": "国内拟出台拟人化 AI 互动新规：限制诱导性情感绑定",
+      "source": "澎湃新闻",
+      "url": "https://www.thepaper.cn/",
+      "summary": "要求显著标识 AI 身份并建立高风险情绪干预机制。",
+      "takeaway": "AI 伴侣赛道将加速转向学习与成长辅助。"
+    },
+    {
+      "id": "wk-6",
+      "pool": "Omni-Curiosity",
+      "title": "迄今最详细银河系三维地图公布：最近黑洞距地球仅 650 光年",
+      "source": "Nature / 驱动之家",
+      "url": "https://www.nature.com/",
+      "summary": "多波段数据整合标出近距黑洞候选体，对地球无现实威胁。",
+      "takeaway": "天文学核心瓶颈正转向多波段数据整合能力。"
+    },
+    {
+      "id": "wk-7",
+      "pool": "AI & Tech",
+      "title": "WebGPU 浏览器端向量引擎成熟：万级本地笔记离线秒搜",
+      "source": "InfoQ",
+      "url": "https://www.infoq.cn/",
+      "summary": "敏感 PDF 与笔记无需上传云端即可在本地建立语义索引。",
+      "takeaway": "端侧算力正在把数据主权交还给个人。"
+    },
+    {
+      "id": "wk-8",
+      "pool": "Business",
+      "title": "海外独立微 SaaS 重回“买断制 + 本地算力”",
+      "source": "IndieHackers",
+      "url": "https://www.indiehackers.com/",
+      "summary": "用户订阅疲劳加剧，低运维成本的买断工具重夺榜单前列。",
+      "takeaway": "池化缓存与本地计算能把软件边际成本压至极低。"
+    },
+    {
+      "id": "wk-9",
+      "pool": "Productivity",
+      "title": "纯文本 Markdown 归档回潮：超六成重度用户逃离订阅锁定",
+      "source": "GitHub",
+      "url": "https://github.com/",
+      "summary": "本地 `.md` 文件夹因跨平台、零锁定成为第二大脑首选。",
+      "takeaway": "思考资产的寿命应长于软件公司寿命。"
+    },
+    {
+      "id": "wk-10",
+      "pool": "Business",
+      "title": "海湾主权基金重仓主权 AI 算力中心：石油美元转向算力美元",
+      "source": "Reuters",
+      "url": "https://www.reuters.com/",
+      "summary": "阿联酋与沙特凭借低价能源直接下场建设超算园区。",
+      "takeaway": "稳定低价电力正成为 AI 时代的硬通货。"
+    },
+    {
+      "id": "wk-11",
+      "pool": "Society",
+      "title": "日本便利店与养老业普及轻量自动化设备解决用工缺口",
+      "source": "日经中文网",
+      "url": "https://cn.nikkei.com/",
+      "summary": "放弃昂贵人形方案，聚焦自动理货与照护助力小设备。",
+      "takeaway": "低成本实用主义比炫技更容易跑通商业账。"
+    },
+    {
+      "id": "wk-12",
+      "pool": "AI & Tech",
+      "title": "欧盟《AI 法案》分级监管落地：出海产品须补齐水印与数据声明",
+      "source": "BBC中文",
+      "url": "https://www.bbc.com/zhongwen/simp",
+      "summary": "高风险 AI 应用面临严格透明度审计与版权来源披露要求。",
+      "takeaway": "隐私与合规已成为出海欧洲的硬门槛。"
+    },
+    {
+      "id": "wk-13",
+      "pool": "Productivity",
+      "title": "“定量简报 + 盖章终结”实验：睡前刷手机时长下降 41%",
+      "source": "心理学快报",
+      "url": "https://www.apa.org/",
+      "summary": "用明确阅读终点替代无限下拉，显著缓解信息焦虑。",
+      "takeaway": "改变工具交互边界比单纯靠自律更有效。"
+    },
+    {
+      "id": "wk-14",
+      "pool": "Business",
+      "title": "CoWoS 先进封装取代光刻成为 AI 芯片当前核心瓶颈",
+      "source": "DigiTimes",
+      "url": "https://www.digitimes.com/",
+      "summary": "台系封测产能持续吃紧并加速评估海外多地扩产。",
+      "takeaway": "看懂算力供应链不能只盯着光刻机。"
+    },
+    {
+      "id": "wk-15",
+      "pool": "Omni-Curiosity",
+      "title": "深海冷泉发现新型化能合成菌群：脱离阳光高效固碳",
+      "source": "Nature",
+      "url": "https://www.nature.com/",
+      "summary": "高压低温菌群无需光合作用即可高效转化甲烷与二氧化碳。",
+      "takeaway": "极端资源约束往往催生最高效的转化机制。"
+    }
+  ],
+  "video_topics": [
+    {
+      "id": "wk-vid-1",
+      "title": "花几千买云端会员前，先看 8G 笔记本怎么免费跑出 AI 视频",
+      "growth": "+340%",
+      "angle": "低配学生机本地部署开源视频模型的真实耗时与避坑参数",
+      "hook": "别再充高价云端会员了，这台 8G 笔记本刚免费跑通了开源视频模型！",
+      "outline": "开源量化突破 → 实测耗时与瑕疵对比 → 个人低成本接单工作流"
+    },
+    {
+      "id": "wk-vid-2",
+      "title": "别再花钱降 AI 率了！五所高校刚明确论文合规红线",
+      "growth": "+215%",
+      "angle": "从“盲目改写降重”转向“保留检索链路日志”的自证策略",
+      "hook": "花冤枉钱降 AI 率还不如做对这一步：五所高校刚发布了最新论文规范！",
+      "outline": "新规允许与禁用边界 → 为什么检测器会误杀 → 3 分钟建好检索留痕日志"
+    },
+    {
+      "id": "wk-vid-3",
+      "title": "离地球最近黑洞仅 650 光年？科学家是怎么“看”见它的",
+      "growth": "+180%",
+      "angle": "拆解银河系三维地图的多波段拼图法，破除地球危机谣言",
+      "hook": "黑洞根本不发光，科学家是怎么在银河系里精准标出 650 光年外这一颗的？",
+      "outline": "650 光年有多远 → 恒星轨道反推证据链 → 普通人如何免费查原始星图"
+    },
+    {
+      "id": "wk-vid-4",
+      "title": "AI 显卡缺货的锅真不全在光刻机！真正卡脖子的是封装",
+      "growth": "+195%",
+      "angle": "用通俗比喻讲透 CoWoS 先进封装与台积电千亿美金建厂账",
+      "hook": "全网都在聊光刻机，但现在真正卡住 AI 显卡交期的，其实是这个环节。",
+      "outline": "算力卡为什么断货 → 芯片堆叠封装原理 → 异地建厂如何推高终端价格"
+    },
+    {
+      "id": "wk-vid-5",
+      "title": "不造会后空翻的机器人：日本便利店靠“土办法”解决招工难",
+      "growth": "+155%",
+      "angle": "对比中美炫技人形机器人与日本极简实用自动化设备",
+      "hook": "为什么日本街头看不到炫酷人形机器人，便利店却已经悄悄省下一半人力？",
+      "outline": "老龄化倒逼真实需求 → 专用小设备成本账 → 对国内银发经济与创业的启示"
+    }
+  ]
+};
+      let WEEKLY_SOURCE_LABEL = '本地周报样刊（每周六 12:00 云端自动汇总）';
 
       const ACCOUNTS_INDEX_KEY = "the_brief_v8_accounts_index";
       const ACTIVE_ACCOUNT_KEY = "the_brief_v8_active_account";
@@ -2976,23 +6672,43 @@
           topicsEl.innerHTML = activeReg.topics.map((tp, idx) => `
             <div class="topic-idea-card">
               <div style="display:flex; justify-content:space-between; align-items:center; font-family:var(--mono); font-size:10px; color:var(--navy-accent); margin-bottom:4px;">
-                <span>选题 #${idx + 1} · ${activeReg.label}</span>
+                <span>视频选题 0${idx + 1} · ${activeReg.label}</span>
                 <span style="color:var(--stamp-carmine); font-weight:700;">热度 ${tp.growth}</span>
               </div>
               <div style="font-family:var(--serif); font-size:15px; font-weight:700; margin-bottom:6px;">${tp.title}</div>
               <div style="font-size:12px; color:var(--muted-ink); margin-bottom:10px;">切入角度：${tp.angle}</div>
-              <button class="btn-navy" data-atlas-topic-intel="${regNews[idx]?.id || regNews[0]?.id || ""}">转入情报台生成 AI 提示词 →</button>
+              <button class="btn-carmine" data-atlas-video-idx="${idx}">生成视频脚本提示词 →</button>
             </div>
           `).join("");
 
-          topicsEl.querySelectorAll("[data-atlas-topic-intel]").forEach(btn => {
+          topicsEl.querySelectorAll("[data-atlas-video-idx]").forEach(btn => {
             btn.addEventListener("click", () => {
-              const targetId = btn.getAttribute("data-atlas-topic-intel");
-              if (targetId) {
-                state.selectedIntelId = targetId;
+              const vIdx = Number(btn.getAttribute("data-atlas-video-idx"));
+              const tp = activeReg.topics[vIdx];
+              const baseItem = regNews[vIdx] || regNews[0];
+              if (tp && baseItem) {
+                const vId = `vid-${activeReg.key.toLowerCase()}-${vIdx + 1}`;
+                const existing = GLOBAL_POOL.find(x => x.id === vId);
+                if (!existing) {
+                  GLOBAL_POOL.unshift({
+                    ...baseItem,
+                    id: vId,
+                    region: activeReg.key,
+                    title: `【视频选题】${tp.title}`,
+                    summary: `${tp.angle}（关联区域：${activeReg.label} · ${baseItem.summary}）`,
+                    intel: {
+                      ...(baseItem.intel || {}),
+                      growth: tp.growth,
+                      infoGap: tp.angle,
+                      hooks: [tp.title + "——看懂这背后的关键信号！"]
+                    }
+                  });
+                }
+                state.selectedIntelId = vId;
                 state.activeTab = "intel";
                 saveState();
                 renderAll();
+                showToast(`已载入「${activeReg.label}」视频选题，可直接复制提示词`);
               }
             });
           });
@@ -3157,6 +6873,116 @@
             renderAtlasView();
           });
         });
+      }
+
+      function renderWeeklyView() {
+        const titleEl = document.getElementById("weekly-title");
+        const metaEl = document.getElementById("weekly-meta");
+        if (titleEl) titleEl.textContent = `本周经纬周报（${WEEKLY_REPORT.week_date || CURRENT_ISSUE_DATE}）· 15 条精简 + 5 条视频生成`;
+        if (metaEl) metaEl.textContent = WEEKLY_SOURCE_LABEL;
+
+        const vContainer = document.getElementById("weekly-videos-container");
+        if (vContainer) {
+          vContainer.innerHTML = (WEEKLY_REPORT.video_topics || []).map((v, idx) => `
+            <div class="topic-idea-card">
+              <div style="display:flex; justify-content:space-between; align-items:center; font-family:var(--mono); font-size:10px; color:var(--navy-accent); margin-bottom:4px;">
+                <span>周度视频 0${idx + 1}</span>
+                <span style="color:var(--stamp-carmine); font-weight:700;">热度 ${v.growth || "+200%"}</span>
+              </div>
+              <div style="font-family:var(--serif); font-size:15px; font-weight:700; margin-bottom:6px;">${v.title}</div>
+              <div style="font-size:12px; color:var(--muted-ink); margin-bottom:4px;"><strong>切入角度：</strong>${v.angle}</div>
+              ${v.outline ? `<div style="font-size:12px; color:var(--deep-ink); margin-bottom:10px;"><strong>脚本主线：</strong>${v.outline}</div>` : ""}
+              <button class="btn-carmine" data-weekly-vid="${idx}">转入情报台生成视频提示词 →</button>
+            </div>
+          `).join("");
+
+          vContainer.querySelectorAll("[data-weekly-vid]").forEach(btn => {
+            btn.addEventListener("click", () => {
+              const i = Number(btn.getAttribute("data-weekly-vid"));
+              const v = (WEEKLY_REPORT.video_topics || [])[i];
+              if (!v) return;
+              const vidId = `wk-vid-item-${i + 1}`;
+              if (!GLOBAL_POOL.some(x => x.id === vidId)) {
+                GLOBAL_POOL.unshift({
+                  id: vidId,
+                  region: "CN",
+                  pool: "AI & Tech",
+                  title: `【周报视频选题】${v.title}`,
+                  source: "每周经纬周报精选",
+                  url: "",
+                  confidence: "A级",
+                  readMinutes: 2,
+                  summary: `${v.angle}。脚本主线：${v.outline || ""}`,
+                  fourQ: {
+                    significance: "本周全网高讨论度话题的深度视频化切入。",
+                    takeaway: v.angle,
+                    actions: [{ id: `${vidId}-a1`, text: "根据下方生成的 60–90 秒逐字稿完成口播录制" }],
+                    leverage: v.outline || "按四段式口播脚本直接拍摄发布"
+                  },
+                  counter: { args: "同质化热点竞争激烈，需突出个人实操与反方视角。", risks: "避免只复述新闻通稿。" },
+                  bet: null,
+                  intel: {
+                    crowdedness: "本周热点",
+                    growth: v.growth || "+200%",
+                    questions: [v.angle],
+                    infoGap: v.angle,
+                    hooks: [v.hook || v.title]
+                  }
+                });
+              }
+              state.selectedIntelId = vidId;
+              state.activeTab = "intel";
+              saveState();
+              renderAll();
+              showToast("已载入本周视频选题，可直接复制完整提示词");
+            });
+          });
+        }
+
+        const hContainer = document.getElementById("weekly-highlights-container");
+        if (hContainer) {
+          hContainer.innerHTML = (WEEKLY_REPORT.highlights || []).map((h, idx) => `
+            <div class="news-card" style="padding:13px 15px; margin-bottom:10px;">
+              <div class="card-meta" style="margin-bottom:5px;">
+                <span class="dispatch-num">${String(idx + 1).padStart(2, "0")}</span>
+                <span class="pool-tag">${getPoolLabel(h.pool)}</span>
+                <span>${h.source || "本周精选"}</span>
+                ${h.url ? `<a class="source-link-badge" href="${escapeHtml(h.url)}" target="_blank" rel="noopener noreferrer">查看原文 ↗</a>` : ""}
+              </div>
+              <h3 style="font-family:var(--serif); font-size:16px; font-weight:700; margin:0 0 5px;">${h.title}</h3>
+              <div style="font-size:13px; color:#222220; margin-bottom:5px;">${h.summary}</div>
+              <div style="font-size:12px; color:var(--navy-accent);"><strong>本周结论：</strong>${h.takeaway}</div>
+            </div>
+          `).join("");
+        }
+      }
+
+      function exportWeeklyMarkdown() {
+        let md = `# 《经纬参考 · 每周周报》(${WEEKLY_REPORT.week_date || CURRENT_ISSUE_DATE})\n\n`;
+        md += `## 一、本周 5 条视频生成选题\n\n`;
+        (WEEKLY_REPORT.video_topics || []).forEach((v, idx) => {
+          md += `### ${idx + 1}. ${v.title}（${v.growth || ""}）\n`;
+          md += `- **切入角度**：${v.angle}\n`;
+          md += `- **黄金开场**：${v.hook || ""}\n`;
+          if (v.outline) md += `- **脚本主线**：${v.outline}\n`;
+          md += `\n`;
+        });
+        md += `## 二、一周 15 条精简复盘\n\n`;
+        (WEEKLY_REPORT.highlights || []).forEach((h, idx) => {
+          md += `${idx + 1}. **[${getPoolLabel(h.pool)}] ${h.title}**（${h.source || ""}${h.url ? " - " + h.url : ""}）\n`;
+          md += `   - 精简：${h.summary}\n`;
+          md += `   - 结论：${h.takeaway}\n`;
+        });
+        const blob = new Blob([md], { type: "text/markdown;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `the-brief-weekly-${WEEKLY_REPORT.week_date || CURRENT_ISSUE_DATE}.md`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast("本周周报 Markdown 已导出");
       }
 
       function renderIntelView() {
@@ -3602,6 +7428,7 @@ ${acts ? acts : ""}
         renderBriefView();
         renderSectionView();
         renderAtlasView();
+        renderWeeklyView();
         renderIntelView();
         renderBetsView();
         renderLibraryView();
@@ -3645,7 +7472,7 @@ ${acts ? acts : ""}
               GLOBAL_REGIONS.forEach(reg => {
                 const cItems = data.global_items.filter(x => x && x.region === reg.key);
                 cItems.forEach(it => { if (!gSeen.has(it.id)) { gMerged.push(it); gSeen.add(it.id); } });
-                const needG = Math.max(0, 2 - cItems.length);
+                const needG = Math.max(0, 15 - cItems.length);
                 if (needG > 0) {
                   GLOBAL_FALLBACK_ITEMS.filter(x => x.region === reg.key && !gSeen.has(x.id)).slice(0, needG).forEach(it => {
                     gMerged.push(it); gSeen.add(it.id);
@@ -3658,6 +7485,16 @@ ${acts ? acts : ""}
             DATA_SOURCE_LABEL = `云端实时热点 (${data.items.length} 条云端 + 补全至 ${merged.length} 条) · 已同步`;
             buildDailySelection();
             renderAll();
+          }
+          // Also fetch latest Saturday weekly report if available
+          const wRes = await fetch(window.location.origin + "/api/weekly/latest", { cache: "no-store" });
+          if (wRes.ok) {
+            const wData = await wRes.json();
+            if (Array.isArray(wData.highlights) && wData.highlights.length > 0) {
+              WEEKLY_REPORT = wData;
+              WEEKLY_SOURCE_LABEL = `云端每周六 12:00 自动周报（${wData.week_date}）· 已同步`;
+              renderWeeklyView();
+            }
           }
         } catch (e) {}
       }
@@ -3698,6 +7535,7 @@ ${acts ? acts : ""}
       });
 
       document.getElementById("btn-export-md").addEventListener("click", exportMarkdown);
+      document.getElementById("btn-export-weekly-md").addEventListener("click", exportWeeklyMarkdown);
       document.getElementById("btn-banner-export").addEventListener("click", exportMarkdown);
 
       document.getElementById("btn-banner-reset-stamps").addEventListener("click", () => {

@@ -284,3 +284,93 @@ export async function runBriefPipeline() {
   await store.setJSON(`issue-${issueDate}`, payload);
   return payload;
 }
+
+
+export async function runWeeklyPipeline() {
+  const apiKey = process.env.DEEPSEEK_API_KEY;
+  if (!apiKey) throw new Error("Missing DEEPSEEK_API_KEY");
+
+  const store = getStore("brief-daily");
+  const collected = [];
+  const nowMs = Date.now() + 8 * 60 * 60 * 1000;
+
+  // Gather up to past 7 days of stored daily issues
+  for (let d = 0; d < 7; d++) {
+    const dateStr = new Date(nowMs - d * 86400000).toISOString().slice(0, 10);
+    try {
+      const issue = await store.get(`issue-${dateStr}`, { type: "json" });
+      if (issue && Array.isArray(issue.items)) {
+        issue.items.forEach((it) => collected.push(`[${dateStr}][${it.pool}] ${it.title} (${it.source || ""}) ${it.url || ""} — ${it.summary || ""}`));
+      }
+    } catch (e) {}
+  }
+
+  // Fallback/supplement with fresh RSS if fewer than 15 stored items
+  if (collected.length < 15) {
+    const rss = await fetchAllHeadlines().catch(() => []);
+    rss.forEach((r) => collected.push(`[实时][${r.source}] ${r.title} ${r.url || ""} — ${r.desc || ""}`));
+  }
+
+  const weekDate = getBeijingDateString();
+  const material = collected.slice(0, 45).join("\n");
+
+  const prompt = `你是《经纬参考 · 每周周报》总编。请基于过去一周沉淀的简报素材，提炼一份高密度周报：
+1. "highlights": 严格输出 **15 条一周精简**（跨 AI、学习、商业、社会、跨学科 5 大领域），每条保留真实标题、信源、原文链接（如有）、35字以内精炼摘要与一条核心判断。
+2. "video_topics": 严格输出 **5 条最适合拍成短视频的一周爆款选题**，包含标题、热度增量、切入角度与3秒开场钩子。
+
+严格输出合法 JSON：
+{
+  "week_date": "${weekDate}",
+  "highlights": [
+    {
+      "id": "wk-${weekDate}-1",
+      "pool": "AI & Tech | Productivity | Business | Society | Omni-Curiosity 之一",
+      "title": "一周精简标题",
+      "source": "信源",
+      "url": "原文链接或空字符串",
+      "summary": "35字以内精简核心事实",
+      "takeaway": "一句话本周底层结论"
+    }
+  ],
+  "video_topics": [
+    {
+      "id": "wk-vid-1",
+      "title": "视频选题标题",
+      "growth": "+260%",
+      "angle": "差异化切入角度",
+      "hook": "黄金3秒开场白",
+      "outline": "30字以内三段式脚本主线"
+    }
+  ]
+}`;
+
+  const res = await fetch("https://api.deepseek.com/chat/completions", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "Authorization": `Bearer ${apiKey}` },
+    signal: AbortSignal.timeout(25000),
+    body: JSON.stringify({
+      model: "deepseek-chat",
+      response_format: { type: "json_object" },
+      temperature: 0.3,
+      max_tokens: 2400,
+      messages: [
+        { role: "system", content: prompt },
+        { role: "user", content: `本周素材池（共 ${collected.length} 条）：\n${material}` }
+      ]
+    })
+  });
+
+  if (!res.ok) throw new Error(`DeepSeek weekly error: ${res.status}`);
+  const data = await res.json();
+  const parsed = JSON.parse(data?.choices?.[0]?.message?.content || "{}");
+  const payload = {
+    week_date: parsed.week_date || weekDate,
+    updated_at: new Date().toISOString(),
+    highlights: Array.isArray(parsed.highlights) ? parsed.highlights.slice(0, 15) : [],
+    video_topics: Array.isArray(parsed.video_topics) ? parsed.video_topics.slice(0, 5) : []
+  };
+
+  await store.setJSON("weekly-latest", payload);
+  await store.setJSON(`weekly-${payload.week_date}`, payload);
+  return payload;
+}
