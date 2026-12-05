@@ -1,0 +1,36 @@
+[build]
+  publish = "."
+  functions = "netlify/functions"
+
+[functions]
+  node_bundler = "esbuild"
+
+[[redirects]]
+  from = "/api/brief/today"
+  to = "/.netlify/functions/get-brief"
+  status = 200
+
+[[redirects]]
+  from = "/api/brief/refresh"
+  to = "/.netlify/functions/manual-refresh"
+  status = 200
+
+[[redirects]]
+  from = "/api/weekly/latest"
+  to = "/.netlify/functions/get-weekly"
+  status = 200
+
+[[redirects]]
+  from = "/api/weekly/refresh"
+  to = "/.netlify/functions/manual-weekly"
+  status = 200
+
+[[redirects]]
+  from = "/api/sync/state"
+  to = "/.netlify/functions/sync-state"
+  status = 200
+
+[[redirects]]
+  from = "/api/license/*"
+  to = "/.netlify/functions/license"
+  status = 200

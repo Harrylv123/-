@@ -7,7 +7,9 @@ const RSS_SOURCES = [
   { name: "Google News 商业", poolHint: "Business", url: "https://news.google.com/rss/headlines/section/topic/BUSINESS?hl=zh-CN&gl=CN&ceid=CN:zh-Hans" },
   { name: "Google News 综合", poolHint: "Society", url: "https://news.google.com/rss?hl=zh-CN&gl=CN&ceid=CN:zh-Hans" },
   { name: "BBC中文", poolHint: "Society", url: "https://feeds.bbci.co.uk/zhongwen/simp/rss.xml" },
-  { name: "Google News 科学", poolHint: "Omni-Curiosity", url: "https://news.google.com/rss/headlines/section/topic/SCIENCE?hl=zh-CN&gl=CN&ceid=CN:zh-Hans" }
+  { name: "Google News 科学", poolHint: "Omni-Curiosity", url: "https://news.google.com/rss/headlines/section/topic/SCIENCE?hl=zh-CN&gl=CN&ceid=CN:zh-Hans" },
+  { name: "Google News 国际", poolHint: "Global", url: "https://news.google.com/rss/headlines/section/topic/WORLD?hl=zh-CN&gl=CN&ceid=CN:zh-Hans" },
+  { name: "Google News 港台", poolHint: "Global", url: "https://news.google.com/rss?hl=zh-TW&gl=TW&ceid=TW:zh-Hant" }
 ];
 
 const POOL_CONFIGS = [
@@ -100,7 +102,7 @@ async function generatePoolItems(apiKey, poolCfg, allRawItems, issueDate) {
     ? `第1条必须填写 bet 对象 { "question": "针对该真实新闻未来1-3个月走势的二选一判断题", "optionA": "阵营A", "optionB": "阵营B" }，其余条目的 bet 为 null。`
     : `所有条目的 bet 字段必须为 null。`;
 
-  const prompt = `你是《经纬参考 · THE BRIEF》主编。请严格从下方提供的【今日真实新闻素材】中挑选 3 条最具信息量与时效性的报道，归入「${poolCfg.key}（${poolCfg.desc}）」。
+  const prompt = `你是《经纬参考 · THE BRIEF》主编。请严格从下方提供的【今日真实新闻素材】中挑选 4 条最具信息量与时效性的报道，归入「${poolCfg.key}（${poolCfg.desc}）」。
 硬性规则：
 1. 严禁编造或脱离素材自由发挥，每条必须对应下方某一条真实素材，并准确填写其编号 source_index（1-${candidates.length}）与原始 URL。
 2. 剔除娱乐八卦、软文与情绪化标题党；如原素材为英文，请翻译并提炼为克制严谨的中文报纸风表达。
@@ -148,7 +150,8 @@ async function generatePoolItems(apiKey, poolCfg, allRawItems, issueDate) {
       model: "deepseek-chat",
       response_format: { type: "json_object" },
       temperature: 0.25,
-      max_tokens: 1900,
+      max_tokens: 1950,
+      signal: AbortSignal.timeout(22000),
       messages: [
         { role: "system", content: prompt },
         { role: "user", content: `【今日真实新闻素材】\n${numberedMaterial}` }
@@ -174,6 +177,76 @@ async function generatePoolItems(apiKey, poolCfg, allRawItems, issueDate) {
   });
 }
 
+
+async function generateGlobalAtlasItems(apiKey, allRawItems, issueDate) {
+  const candidates = allRawItems.slice(0, 22);
+  const numbered = candidates
+    .map((c, idx) => `[${idx + 1}] (${c.source}) ${c.title} | ${c.url}`)
+    .join("\n");
+
+  const prompt = `你是《经纬参考 · 全球情报地图》主编。请从下方真实新闻素材中筛选并提炼 6 个热门地区（"US"美国、"CN"中国大陆、"HKTW"港澳台地区、"JP"日本、"EU"欧洲、"ME"中东）各 1–2 条代表性热点。
+严格输出合法 JSON：
+{
+  "global_items": [
+    {
+      "source_index": 1,
+      "id": "gl-us-${issueDate}-1",
+      "region": "US | CN | HKTW | JP | EU | ME 之一",
+      "pool": "AI & Tech | Productivity | Business | Society | Omni-Curiosity 之一",
+      "title": "克制严谨的中文标题",
+      "source": "原始信源",
+      "url": "原素材 https 链接",
+      "confidence": "A级",
+      "readMinutes": 1,
+      "summary": "60字客观事实摘要",
+      "fourQ": {
+        "significance": "意味着什么",
+        "takeaway": "能得到什么",
+        "actions": [{ "id": "唯一ID", "text": "微行动建议" }],
+        "leverage": "怎么利用"
+      },
+      "counter": { "args": "反方质疑", "risks": "潜在风险" },
+      "bet": null,
+      "intel": {
+        "crowdedness": "早期蓝海/中等/较高",
+        "growth": "+175%",
+        "questions": ["衍生疑问1"],
+        "infoGap": "差异化信息差",
+        "hooks": ["3秒开场钩子"]
+      }
+    }
+  ]
+}`;
+
+  const res = await fetch("https://api.deepseek.com/chat/completions", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "Authorization": `Bearer ${apiKey}` },
+    signal: AbortSignal.timeout(22000),
+    body: JSON.stringify({
+      model: "deepseek-chat",
+      response_format: { type: "json_object" },
+      temperature: 0.25,
+      max_tokens: 2000,
+      messages: [
+        { role: "system", content: prompt },
+        { role: "user", content: `【今日新闻素材】\n${numbered}` }
+      ]
+    })
+  });
+  if (!res.ok) return [];
+  const data = await res.json();
+  const parsed = JSON.parse(data?.choices?.[0]?.message?.content || "{}");
+  const list = Array.isArray(parsed.global_items) ? parsed.global_items : [];
+  return list.map((it, i) => {
+    const matched = candidates[Number(it.source_index) - 1] || candidates[i];
+    return {
+      ...it,
+      id: it.id || `gl-${(it.region || "us").toLowerCase()}-${issueDate}-${i + 1}`,
+      url: matched?.url || it.url || ""
+    };
+  });
+}
+
 export async function runBriefPipeline() {
   const apiKey = process.env.DEEPSEEK_API_KEY;
   if (!apiKey) throw new Error("Missing DEEPSEEK_API_KEY");
@@ -184,9 +257,10 @@ export async function runBriefPipeline() {
   }
 
   const issueDate = getBeijingDateString();
-  const results = await Promise.allSettled(
-    POOL_CONFIGS.map((cfg) => generatePoolItems(apiKey, cfg, rawItems, issueDate))
-  );
+  const [results, globalItems] = await Promise.all([
+    Promise.allSettled(POOL_CONFIGS.map((cfg) => generatePoolItems(apiKey, cfg, rawItems, issueDate))),
+    generateGlobalAtlasItems(apiKey, rawItems, issueDate).catch(() => [])
+  ]);
 
   const allItems = results
     .filter((r) => r.status === "fulfilled")
@@ -201,11 +275,102 @@ export async function runBriefPipeline() {
     issue_date: issueDate,
     updated_at: new Date().toISOString(),
     source_count: rawItems.length,
-    items: allItems
+    items: allItems,
+    global_items: globalItems
   };
 
   const store = getStore("brief-daily");
   await store.setJSON("latest", payload);
   await store.setJSON(`issue-${issueDate}`, payload);
+  return payload;
+}
+
+
+export async function runWeeklyPipeline() {
+  const apiKey = process.env.DEEPSEEK_API_KEY;
+  if (!apiKey) throw new Error("Missing DEEPSEEK_API_KEY");
+
+  const store = getStore("brief-daily");
+  const collected = [];
+  const nowMs = Date.now() + 8 * 60 * 60 * 1000;
+
+  // Gather up to past 7 days of stored daily issues
+  for (let d = 0; d < 7; d++) {
+    const dateStr = new Date(nowMs - d * 86400000).toISOString().slice(0, 10);
+    try {
+      const issue = await store.get(`issue-${dateStr}`, { type: "json" });
+      if (issue && Array.isArray(issue.items)) {
+        issue.items.forEach((it) => collected.push(`[${dateStr}][${it.pool}] ${it.title} (${it.source || ""}) ${it.url || ""} — ${it.summary || ""}`));
+      }
+    } catch (e) {}
+  }
+
+  // Fallback/supplement with fresh RSS if fewer than 15 stored items
+  if (collected.length < 15) {
+    const rss = await fetchAllHeadlines().catch(() => []);
+    rss.forEach((r) => collected.push(`[实时][${r.source}] ${r.title} ${r.url || ""} — ${r.desc || ""}`));
+  }
+
+  const weekDate = getBeijingDateString();
+  const material = collected.slice(0, 45).join("\n");
+
+  const prompt = `你是《经纬参考 · 每周周报》总编。请基于过去一周沉淀的简报素材，提炼一份高密度周报：
+1. "highlights": 严格输出 **15 条一周精简**（跨 AI、学习、商业、社会、跨学科 5 大领域），每条保留真实标题、信源、原文链接（如有）、35字以内精炼摘要与一条核心判断。
+2. "video_topics": 严格输出 **5 条最适合拍成短视频的一周爆款选题**，包含标题、热度增量、切入角度与3秒开场钩子。
+
+严格输出合法 JSON：
+{
+  "week_date": "${weekDate}",
+  "highlights": [
+    {
+      "id": "wk-${weekDate}-1",
+      "pool": "AI & Tech | Productivity | Business | Society | Omni-Curiosity 之一",
+      "title": "一周精简标题",
+      "source": "信源",
+      "url": "原文链接或空字符串",
+      "summary": "35字以内精简核心事实",
+      "takeaway": "一句话本周底层结论"
+    }
+  ],
+  "video_topics": [
+    {
+      "id": "wk-vid-1",
+      "title": "视频选题标题",
+      "growth": "+260%",
+      "angle": "差异化切入角度",
+      "hook": "黄金3秒开场白",
+      "outline": "30字以内三段式脚本主线"
+    }
+  ]
+}`;
+
+  const res = await fetch("https://api.deepseek.com/chat/completions", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "Authorization": `Bearer ${apiKey}` },
+    signal: AbortSignal.timeout(25000),
+    body: JSON.stringify({
+      model: "deepseek-chat",
+      response_format: { type: "json_object" },
+      temperature: 0.3,
+      max_tokens: 2400,
+      messages: [
+        { role: "system", content: prompt },
+        { role: "user", content: `本周素材池（共 ${collected.length} 条）：\n${material}` }
+      ]
+    })
+  });
+
+  if (!res.ok) throw new Error(`DeepSeek weekly error: ${res.status}`);
+  const data = await res.json();
+  const parsed = JSON.parse(data?.choices?.[0]?.message?.content || "{}");
+  const payload = {
+    week_date: parsed.week_date || weekDate,
+    updated_at: new Date().toISOString(),
+    highlights: Array.isArray(parsed.highlights) ? parsed.highlights.slice(0, 15) : [],
+    video_topics: Array.isArray(parsed.video_topics) ? parsed.video_topics.slice(0, 5) : []
+  };
+
+  await store.setJSON("weekly-latest", payload);
+  await store.setJSON(`weekly-${payload.week_date}`, payload);
   return payload;
 }
