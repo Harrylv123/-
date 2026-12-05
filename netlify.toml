@@ -29,3 +29,8 @@
   from = "/api/sync/state"
   to = "/.netlify/functions/sync-state"
   status = 200
+
+[[redirects]]
+  from = "/api/license/*"
+  to = "/.netlify/functions/license"
+  status = 200
