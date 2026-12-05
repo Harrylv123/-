@@ -826,6 +826,22 @@
       white-space: pre-wrap;
       word-break: break-word;
       border: 1px solid var(--deep-ink);
+      margin: 0;
+    }
+
+    .prompt-box {
+      background: #FAF9F5;
+      color: var(--deep-ink);
+      font-family: var(--sans);
+      font-size: 13px;
+      line-height: 1.65;
+      padding: 14px;
+      white-space: pre-wrap;
+      word-break: break-word;
+      border: 1.5px solid var(--navy-accent);
+      margin: 0 0 14px;
+      max-height: 380px;
+      overflow-y: auto;
     }
 
     /* Filters & Empty */
@@ -2461,21 +2477,67 @@
         }
 
         const intel = current.intel || { crowdedness: "中等", growth: "+120%", questions: [], infoGap: "", hooks: [] };
-        const promptPayload = {
+        const buildPromptPayload = (persp) => ({
           role: "资深科技与社会议题短视频/长文编导",
           account: displayAccountName(currentAccountId),
           topic: current.title,
-          creator_perspective: state.creatorPerspective,
+          source: current.source,
+          source_url: current.url || "",
+          creator_perspective: persp,
           crowdedness: intel.crowdedness,
           search_growth: intel.growth,
           information_gap: intel.infoGap,
           counter_arguments: current.counter.args,
+          hidden_risks: current.counter.risks,
           deliverables: {
             opening_hooks_3s: intel.hooks,
             core_questions: intel.questions,
-            actionable_takeaway: current.fourQ.takeaway
+            actionable_takeaway: current.fourQ.takeaway,
+            how_to_leverage: current.fourQ.leverage
           }
+        });
+
+        const buildDetailedPromptText = (persp) => {
+          const qs = (intel.questions || []).map((q, idx) => `   ${idx + 1}. ${q}`).join("\n") || "   1. 该事件对普通人的直接影响是什么？";
+          const hs = (intel.hooks || []).map((h, idx) => `   - 参考钩子${idx + 1}：${h}`).join("\n") || "   - 参考钩子：提炼反常识结论开场";
+          const acts = (current.fourQ.actions || []).map((a, idx) => `   - 行动${idx + 1}：${a.text}`).join("\n");
+          const refl = state.reflections[current.id]?.text ? `\n- **我的一句闪念笔记**：${state.reflections[current.id].text}` : "";
+          return `你现在是一位【资深科技与社会议题内容编导兼深度专栏主笔】，擅长把复杂新闻拆解成高信息密度、克制理性、不洗稿、有独特角度的爆款短视频脚本与深度图文。
+
+请严格基于以下【一手情报底稿】与【创作者个人视角】为我创作一套可直接发布的完整内容方案：
+
+### 一、选题与事实底稿（严禁编造未提及的虚构数据）
+- **核心议题**：${current.title}
+- **所属板块**：${getPoolLabel(current.pool)} | **信源**：${current.source}${current.url ? " (" + current.url + ")" : ""}
+- **客观摘要**：${current.summary}
+- **底层信号（意味着什么）**：${current.fourQ.significance}
+- **可复用认知（能得到什么）**：${current.fourQ.takeaway}
+- **竞争态势**：当前舆论拥挤度为「${intel.crowdedness}」，搜索热度增量 ${intel.growth}
+
+### 二、我的专属视角与受众约束（防同质化核心）
+- **创作者视角**：${persp || "理性观察者视角"}
+- **写作要求**：全程使用“我/你”对话感，拒绝官腔套话、拒绝空洞口号（如“未来已来”“颠覆一切”），所有案例与建议必须贴合上述视角。${refl}
+
+### 三、必须打透的差异化信息差与正反交锋
+- **差异化切入点（信息差）**：${intel.infoGap}
+- **必须正面回答的公众疑问**：
+${qs}
+- **反方质疑（制造思辨冲突点）**：${current.counter.args}
+- **潜在风险与代价**：${current.counter.risks}
+- **可参考的开场钩子**：
+${hs}
+- **落地建议参考**：${current.fourQ.leverage}
+${acts ? acts : ""}
+
+### 四、请一次性输出以下 4 项成品（直接可用）
+1. **标题库（5 个）**：3 个克制干货风（适合公众号/知乎/小红书），2 个反常识悬念风（适合 B 站/抖音/视频号）。
+2. **60–90 秒短视频逐字稿**：严格按【0-3秒黄金钩子 → 事实与信息差切入 → 正反观点交锋 → 贴合我视角的低成本实操落点】四段输出，并在每段旁标注【画面/字幕重点提示】。
+3. **800–1200 字深度图文成稿或精简大纲**：结构清晰，包含 3 句可直接摘录的金句。
+4. **评论区互动引导语（2 条）**：能自然引发正反阵营讨论的高质量提问。`;
         };
+
+        let promptPayload = buildPromptPayload(state.creatorPerspective);
+        let detailedPrompt = buildDetailedPromptText(state.creatorPerspective);
 
         detailEl.innerHTML = `
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
@@ -2491,12 +2553,19 @@
               ${(intel.hooks || []).map(h => `<li>${h}</li>`).join("")}
             </ul>
           </div>
-          <div style="margin-bottom:10px;">
-            <label style="display:block; font-family:var(--mono); font-size:11px; color:var(--navy-accent); margin-bottom:4px;">注入个人视角（防同质化，按账号独立保存）：</label>
+          <div style="margin-bottom:14px;">
+            <label style="display:block; font-family:var(--mono); font-size:11px; color:var(--navy-accent); margin-bottom:4px;">注入个人视角（实时同步到下方两份提示词中）：</label>
             <input id="intel-perspective-input" class="reflection-input" type="text" value="${escapeHtml(state.creatorPerspective)}" />
           </div>
+
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; gap:8px; flex-wrap:wrap;">
-            <span style="font-family:var(--mono); font-size:11px; font-weight:700;">STRUCTURED PROMPT · JSON 指令包</span>
+            <span style="font-family:var(--mono); font-size:11px; font-weight:700; color:var(--navy-accent);">DIRECT AI PROMPT · 完整详尽版 AI 提示词（推荐直接复制）</span>
+            <button id="btn-copy-prompt" class="btn-carmine">一键复制完整 AI 提示词</button>
+          </div>
+          <pre id="intel-prompt-pre" class="prompt-box">${escapeHtml(detailedPrompt)}</pre>
+
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; gap:8px; flex-wrap:wrap;">
+            <span style="font-family:var(--mono); font-size:11px; font-weight:700;">STRUCTURED PROMPT · JSON 结构化指令包</span>
             <button id="btn-copy-json" class="btn-navy">一键复制 JSON 指令</button>
           </div>
           <pre id="intel-json-pre" class="json-box">${escapeHtml(JSON.stringify(promptPayload, null, 2))}</pre>
@@ -2505,8 +2574,15 @@
         document.getElementById("intel-perspective-input").addEventListener("input", e => {
           state.creatorPerspective = e.target.value;
           saveState();
-          promptPayload.creator_perspective = state.creatorPerspective;
+          promptPayload = buildPromptPayload(state.creatorPerspective);
+          detailedPrompt = buildDetailedPromptText(state.creatorPerspective);
+          document.getElementById("intel-prompt-pre").textContent = detailedPrompt;
           document.getElementById("intel-json-pre").textContent = JSON.stringify(promptPayload, null, 2);
+        });
+
+        document.getElementById("btn-copy-prompt").addEventListener("click", () => {
+          copyText(detailedPrompt);
+          showToast("完整详尽版 AI 提示词已复制，可直接发给 AI");
         });
 
         document.getElementById("btn-copy-json").addEventListener("click", () => {
