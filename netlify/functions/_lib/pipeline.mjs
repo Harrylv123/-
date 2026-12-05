@@ -3,9 +3,16 @@ import { getStore } from "@netlify/blobs";
 const RSS_SOURCES = [
   { name: "36氪", url: "https://36kr.com/feed" },
   { name: "少数派", url: "https://sspai.com/feed" },
-  { name: "InfoQ", url: "https://www.infoq.cn/feed" },
   { name: "BBC中文", url: "https://feeds.bbci.co.uk/zhongwen/simp/rss.xml" },
   { name: "Hacker News", url: "https://hnrss.org/frontpage" }
+];
+
+const POOL_CONFIGS = [
+  { key: "AI & Tech", desc: "AI 工具、大模型落地与技术前沿", needBet: true },
+  { key: "Productivity", desc: "学习提效、知识管理与工作流", needBet: true },
+  { key: "Business", desc: "商业观察、模式拆解与消费动向", needBet: false },
+  { key: "Society", desc: "社会生活、文化趋势与结构变迁", needBet: false },
+  { key: "Omni-Curiosity", desc: "跨学科冷知识、科学实验与认知隐喻", needBet: false }
 ];
 
 function stripTags(str) {
@@ -27,15 +34,9 @@ function parseRssItems(xml, sourceName, limit = 5) {
   for (const m of matches) {
     if (items.length >= limit) break;
     const block = m[0];
-    const titleMatch = block.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
-    const descMatch = block.match(/<(?:description|summary)[^>]*>([\s\S]*?)<\/(?:description|summary)>/i);
-    const linkMatch = block.match(/<link[^>]*href=["']([^"']+)["']/i) || block.match(/<link[^>]*>([\s\S]*?)<\/link>/i);
-    const title = stripTags(titleMatch?.[1]);
-    const desc = stripTags(descMatch?.[1]).slice(0, 160);
-    const link = stripTags(linkMatch?.[1]);
-    if (title) {
-      items.push({ source: sourceName, title, desc, link });
-    }
+    const title = stripTags(block.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1]);
+    const desc = stripTags(block.match(/<(?:description|summary)[^>]*>([\s\S]*?)<\/(?:description|summary)>/i)?.[1]).slice(0, 120);
+    if (title) items.push(`[${sourceName}] ${title}${desc ? " — " + desc : ""}`);
   }
   return items;
 }
@@ -44,92 +45,57 @@ async function fetchAllHeadlines() {
   const results = await Promise.allSettled(
     RSS_SOURCES.map(async (src) => {
       const res = await fetch(src.url, {
-        headers: { "User-Agent": "TheBriefBot/1.0 (+https://netlify.app)" },
-        signal: AbortSignal.timeout(5500)
+        headers: { "User-Agent": "TheBriefBot/1.0" },
+        signal: AbortSignal.timeout(4000)
       });
       if (!res.ok) return [];
-      const xml = await res.text();
-      return parseRssItems(xml, src.name, 5);
+      return parseRssItems(await res.text(), src.name, 5);
     })
   );
-
-  const collected = results
-    .filter((r) => r.status === "fulfilled")
-    .flatMap((r) => r.value);
-
-  return collected.slice(0, 25);
+  return results.filter((r) => r.status === "fulfilled").flatMap((r) => r.value).slice(0, 20);
 }
 
 function getBeijingDateString() {
-  const now = new Date();
-  const utc8 = new Date(now.getTime() + 8 * 60 * 60 * 1000);
-  return utc8.toISOString().slice(0, 10);
+  return new Date(Date.now() + 8 * 60 * 60 * 1000).toISOString().slice(0, 10);
 }
 
-export async function runBriefPipeline() {
-  const apiKey = process.env.DEEPSEEK_API_KEY;
-  if (!apiKey) {
-    throw new Error("Missing DEEPSEEK_API_KEY environment variable");
-  }
+async function generatePoolItems(apiKey, poolCfg, materialText, issueDate) {
+  const betRule = poolCfg.needBet
+    ? `第1条必须填写 bet 对象 { "question": "1-3个月趋势二选一判断题", "optionA": "阵营A", "optionB": "阵营B" }，其余条目的 bet 为 null。`
+    : `所有条目的 bet 字段为 null。`;
 
-  const rawItems = await fetchAllHeadlines();
-  if (rawItems.length === 0) {
-    throw new Error("All RSS sources failed or timed out");
-  }
-
-  const issueDate = getBeijingDateString();
-  const materialText = rawItems
-    .map((item, idx) => `${idx + 1}. [${item.source}] ${item.title}${item.desc ? " — " + item.desc : ""}`)
-    .join("\n");
-
-  const systemPrompt = `你是《经纬参考 · THE BRIEF》主编。请基于今日公开资讯原文，严格剔除娱乐八卦、软广与情绪化标题党，提炼 15 条高价值结构化情报，均匀覆盖 5 个领域（每类 3 条）：
-- "AI & Tech"（AI 工具与技术前沿）
-- "Productivity"（学习提效与工作流）
-- "Business"（商业观察与模式拆解）
-- "Society"（社会生活与结构趋势）
-- "Omni-Curiosity"（跨学科冷知识与科学/认知隐喻）
-
-严格输出合法 JSON 对象，禁止附加 Markdown 代码块以外的解释文本，格式如下：
+  const prompt = `你是《经纬参考 · THE BRIEF》主编。请基于今日素材，专为「${poolCfg.key}（${poolCfg.desc}）」提炼 3 条高质量情报（剔除娱乐八卦与标题党）。${betRule}
+严格输出合法 JSON：
 {
-  "issue_date": "${issueDate}",
   "items": [
     {
-      "id": "简短唯一ID如ai-1",
-      "pool": "上述5个英文键之一",
-      "title": "克制严谨的数字报纸风格标题",
-      "source": "原始信源名称",
-      "confidence": "A级 或 B+级",
+      "id": "${poolCfg.key.slice(0, 3).toLowerCase()}-${issueDate}-1",
+      "pool": "${poolCfg.key}",
+      "title": "克制严谨的报纸风标题",
+      "source": "原始信源",
+      "confidence": "A级",
       "readMinutes": 1,
-      "summary": "60-90字客观事实摘要",
+      "summary": "50-80字客观事实摘要",
       "fourQ": {
-        "significance": "意味着什么（揭示底层技术/产业/社会信号）",
-        "takeaway": "能得到什么（1-2条可复用底层认知）",
-        "actions": [
-          { "id": "唯一行动ID", "text": "具体可立刻上手的微行动步骤" }
-        ],
-        "leverage": "怎么利用这个信息（选题/学习/工具流转化建议）"
+        "significance": "意味着什么（底层信号）",
+        "takeaway": "能得到什么（可复用认知）",
+        "actions": [{ "id": "唯一ID", "text": "具体微行动步骤" }],
+        "leverage": "怎么利用这个信息"
       },
-      "counter": {
-        "args": "反对派核心论据或行业质疑",
-        "risks": "潜在系统性隐患或代价"
-      },
-      "bet": {
-        "question": "未来1-3个月趋势二选一判断题（仅前2条重点新闻填写对象，其余条目的bet字段必须为null）",
-        "optionA": "阵营A观点",
-        "optionB": "阵营B观点"
-      },
+      "counter": { "args": "反对派论据", "risks": "潜在隐患" },
+      "bet": null,
       "intel": {
-        "crowdedness": "早期蓝海 / 中等 / 较高",
+        "crowdedness": "早期蓝海/中等/较高",
         "growth": "+160%",
-        "questions": ["公众最想问的衍生疑问1", "衍生疑问2"],
-        "infoGap": "主流媒体尚未深入的差异化切入点",
-        "hooks": ["适合视频或文章开篇的黄金3秒钩子"]
+        "questions": ["衍生疑问1", "衍生疑问2"],
+        "infoGap": "差异化切入点",
+        "hooks": ["3秒开场白钩子"]
       }
     }
   ]
 }`;
 
-  const llmRes = await fetch("https://api.deepseek.com/chat/completions", {
+  const res = await fetch("https://api.deepseek.com/chat/completions", {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -139,39 +105,52 @@ export async function runBriefPipeline() {
       model: "deepseek-chat",
       response_format: { type: "json_object" },
       temperature: 0.35,
+      max_tokens: 1800,
       messages: [
-        { role: "system", content: systemPrompt },
-        { role: "user", content: `今日采集素材（共 ${rawItems.length} 条）：\n${materialText}` }
+        { role: "system", content: prompt },
+        { role: "user", content: `今日素材：\n${materialText}` }
       ]
     })
   });
 
-  if (!llmRes.ok) {
-    const errText = await llmRes.text();
-    throw new Error(`DeepSeek API error (${llmRes.status}): ${errText.slice(0, 300)}`);
-  }
+  if (!res.ok) throw new Error(`DeepSeek ${poolCfg.key} error: ${res.status}`);
+  const data = await res.json();
+  const parsed = JSON.parse(data?.choices?.[0]?.message?.content || "{}");
+  return Array.isArray(parsed.items) ? parsed.items : [];
+}
 
-  const llmJson = await llmRes.json();
-  const rawContent = llmJson?.choices?.[0]?.message?.content;
-  if (!rawContent) {
-    throw new Error("Empty response content from DeepSeek");
-  }
+export async function runBriefPipeline() {
+  const apiKey = process.env.DEEPSEEK_API_KEY;
+  if (!apiKey) throw new Error("Missing DEEPSEEK_API_KEY");
 
-  const parsed = JSON.parse(rawContent);
-  if (!Array.isArray(parsed.items) || parsed.items.length === 0) {
-    throw new Error("Parsed JSON missing valid items array");
+  const rawItems = await fetchAllHeadlines();
+  const issueDate = getBeijingDateString();
+  const materialText = rawItems.length > 0
+    ? rawItems.join("\n")
+    : "请结合近期科技、AI、学习提效、商业观察、社会趋势与跨学科科学领域的高价值公开议题提炼情报。";
+
+  const results = await Promise.allSettled(
+    POOL_CONFIGS.map((cfg) => generatePoolItems(apiKey, cfg, materialText, issueDate))
+  );
+
+  const allItems = results
+    .filter((r) => r.status === "fulfilled")
+    .flatMap((r) => r.value);
+
+  if (allItems.length === 0) {
+    const firstErr = results.find((r) => r.status === "rejected")?.reason?.message || "Unknown error";
+    throw new Error(`All parallel pool generations failed: ${firstErr}`);
   }
 
   const payload = {
-    issue_date: parsed.issue_date || issueDate,
+    issue_date: issueDate,
     updated_at: new Date().toISOString(),
     source_count: rawItems.length,
-    items: parsed.items
+    items: allItems
   };
 
   const store = getStore("brief-daily");
   await store.setJSON("latest", payload);
-  await store.setJSON(`issue-${payload.issue_date}`, payload);
-
+  await store.setJSON(`issue-${issueDate}`, payload);
   return payload;
 }
