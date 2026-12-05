@@ -6079,10 +6079,65 @@
       let state = loadProfileState(currentAccountId);
       let pendingOnboardSelection = {};
 
+      let cloudSyncTimer = null;
+      let cloudSyncStatus = "仅本地存档";
+
+      function isNetlifyHost() {
+        return String(window.location.hostname || "").includes("netlify.app");
+      }
+
+      async function pullCloudProfile(accountId) {
+        if (!isNetlifyHost() || !accountId || accountId === GUEST_ID) return false;
+        try {
+          const res = await fetch(`${window.location.origin}/api/sync/state?account=${encodeURIComponent(accountId)}`, { cache: "no-store" });
+          if (!res.ok) return false;
+          const data = await res.json();
+          if (data.ok && data.found && data.profile && data.profile.state_json) {
+            const remote = data.profile.state_json;
+            const base = createEmptyProfileState(accountId);
+            state = Object.assign({}, base, remote, {
+              enabledPools: Object.assign({}, base.enabledPools, remote.enabledPools || {}),
+              weights: Object.assign({}, base.weights, remote.weights || {})
+            });
+            try {
+              localStorage.setItem(ACCOUNT_PREFIX + accountId, JSON.stringify(state));
+            } catch (e) {}
+            cloudSyncStatus = "Supabase 云端已同步";
+            return true;
+          } else if (data.ok) {
+            cloudSyncStatus = "Supabase 云端已连接";
+            pushCloudProfile(accountId);
+          }
+        } catch (e) {}
+        return false;
+      }
+
+      function pushCloudProfile(accountId) {
+        if (!isNetlifyHost() || !accountId || accountId === GUEST_ID) return;
+        clearTimeout(cloudSyncTimer);
+        cloudSyncTimer = setTimeout(async () => {
+          try {
+            const res = await fetch(`${window.location.origin}/api/sync/state`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ account_id: accountId, state_json: state })
+            });
+            if (res.ok) {
+              cloudSyncStatus = "Supabase 云端已同步";
+              const footerEl = document.getElementById("footer-account-info");
+              if (footerEl) {
+                footerEl.textContent = `当前存档：${displayAccountName(currentAccountId)} · ${cloudSyncStatus}`;
+              }
+            }
+          } catch (e) {}
+        }, 900);
+      }
+
       function saveState() {
         try {
           localStorage.setItem(ACCOUNT_PREFIX + currentAccountId, JSON.stringify(state));
         } catch (e) {}
+        pushCloudProfile(currentAccountId);
       }
 
       function displayAccountName(id) {
@@ -6206,7 +6261,7 @@
         document.getElementById("lib-count").textContent = Object.keys(state.library).length;
         document.getElementById("btn-account-open").textContent = `档案: ${accLabel} · 切换/登录`;
         document.getElementById("pref-account-name").textContent = accLabel;
-        document.getElementById("footer-account-info").textContent = `当前存档：${accLabel} · 多账号状态完全隔离`;
+        document.getElementById("footer-account-info").textContent = `当前存档：${accLabel} · ${currentAccountId === GUEST_ID ? "访客本地模式" : cloudSyncStatus}`;
 
         const briefTabBtn = document.querySelector('.tab-btn[data-tab="brief"]');
         if (briefTabBtn) briefTabBtn.textContent = `今日首页 (${items.length})`;
@@ -7326,22 +7381,31 @@ ${acts ? acts : ""}
         });
       }
 
-      function switchToAccount(accountId, isNewLoginAttempt) {
+      async function switchToAccount(accountId, isNewLoginAttempt) {
         currentAccountId = accountId;
         setActiveAccountId(accountId);
         if (accountId !== GUEST_ID) saveAccountToIndex(accountId);
         state = loadProfileState(accountId);
+        cloudSyncStatus = accountId === GUEST_ID ? "访客本地模式" : "同步云端档案中...";
 
         if (!state.dailyIds || state.dailyIds.length === 0) {
           buildDailySelection();
         }
         renderAll();
 
+        if (accountId !== GUEST_ID) {
+          const pulled = await pullCloudProfile(accountId);
+          if (pulled) {
+            if (!state.dailyIds || state.dailyIds.length === 0) buildDailySelection();
+            renderAll();
+          }
+        }
+
         if (isNewLoginAttempt && !state.onboarded && accountId !== GUEST_ID) {
           openAccountModal(accountId);
         } else {
           closeAccountModal();
-          showToast(`已切换至档案：${displayAccountName(accountId)}`);
+          showToast(`已切换至档案：${displayAccountName(accountId)}${accountId !== GUEST_ID && isNetlifyHost() ? "（云端同步就绪）" : ""}`);
         }
       }
 
@@ -7601,6 +7665,11 @@ ${acts ? acts : ""}
         }
         renderAll();
         tryFetchCloudBrief();
+        if (currentAccountId !== GUEST_ID) {
+          pullCloudProfile(currentAccountId).then(pulled => {
+            if (pulled) renderAll();
+          });
+        }
       } catch (err) {
         console.error("Init error:", err);
       }

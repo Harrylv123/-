@@ -24,3 +24,8 @@
   from = "/api/weekly/refresh"
   to = "/.netlify/functions/manual-weekly"
   status = 200
+
+[[redirects]]
+  from = "/api/sync/state"
+  to = "/.netlify/functions/sync-state"
+  status = 200
