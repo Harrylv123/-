@@ -1,18 +1,21 @@
 import { getStore } from "@netlify/blobs";
 
 const RSS_SOURCES = [
-  { name: "36氪", url: "https://36kr.com/feed" },
-  { name: "少数派", url: "https://sspai.com/feed" },
-  { name: "BBC中文", url: "https://feeds.bbci.co.uk/zhongwen/simp/rss.xml" },
-  { name: "Hacker News", url: "https://hnrss.org/frontpage" }
+  { name: "Google News 科技", poolHint: "AI & Tech", url: "https://news.google.com/rss/headlines/section/topic/TECHNOLOGY?hl=zh-CN&gl=CN&ceid=CN:zh-Hans" },
+  { name: "TechCrunch", poolHint: "AI & Tech", url: "https://techcrunch.com/feed/" },
+  { name: "Hacker News", poolHint: "Productivity", url: "https://hnrss.org/frontpage" },
+  { name: "Google News 商业", poolHint: "Business", url: "https://news.google.com/rss/headlines/section/topic/BUSINESS?hl=zh-CN&gl=CN&ceid=CN:zh-Hans" },
+  { name: "Google News 综合", poolHint: "Society", url: "https://news.google.com/rss?hl=zh-CN&gl=CN&ceid=CN:zh-Hans" },
+  { name: "BBC中文", poolHint: "Society", url: "https://feeds.bbci.co.uk/zhongwen/simp/rss.xml" },
+  { name: "Google News 科学", poolHint: "Omni-Curiosity", url: "https://news.google.com/rss/headlines/section/topic/SCIENCE?hl=zh-CN&gl=CN&ceid=CN:zh-Hans" }
 ];
 
 const POOL_CONFIGS = [
-  { key: "AI & Tech", desc: "AI 工具、大模型落地与技术前沿", needBet: true },
-  { key: "Productivity", desc: "学习提效、知识管理与工作流", needBet: true },
-  { key: "Business", desc: "商业观察、模式拆解与消费动向", needBet: false },
-  { key: "Society", desc: "社会生活、文化趋势与结构变迁", needBet: false },
-  { key: "Omni-Curiosity", desc: "跨学科冷知识、科学实验与认知隐喻", needBet: false }
+  { key: "AI & Tech", desc: "AI 工具、大模型、芯片与前沿科技动态", needBet: true },
+  { key: "Productivity", desc: "学习方法、科研规范、开发者工具与效率趋势", needBet: true },
+  { key: "Business", desc: "商业观察、财报动向、产业竞争与消费趋势", needBet: true },
+  { key: "Society", desc: "社会生活、公共政策、城市文化与全球热点", needBet: false },
+  { key: "Omni-Curiosity", desc: "科学发现、自然医学、认知实验与跨学科观察", needBet: false }
 ];
 
 function stripTags(str) {
@@ -24,19 +27,26 @@ function stripTags(str) {
     .replace(/&lt;/g, "<")
     .replace(/&gt;/g, ">")
     .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
     .replace(/\s+/g, " ")
     .trim();
 }
 
-function parseRssItems(xml, sourceName, limit = 5) {
+function parseRssItems(xml, sourceName, poolHint, limit = 6) {
   const items = [];
   const matches = xml.matchAll(/<item[\s\S]*?<\/item>|<entry[\s\S]*?<\/entry>/gi);
   for (const m of matches) {
     if (items.length >= limit) break;
     const block = m[0];
     const title = stripTags(block.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1]);
-    const desc = stripTags(block.match(/<(?:description|summary)[^>]*>([\s\S]*?)<\/(?:description|summary)>/i)?.[1]).slice(0, 120);
-    if (title) items.push(`[${sourceName}] ${title}${desc ? " — " + desc : ""}`);
+    const desc = stripTags(block.match(/<(?:description|summary)[^>]*>([\s\S]*?)<\/(?:description|summary)>/i)?.[1]).slice(0, 140);
+    const linkHref = block.match(/<link[^>]*href=["']([^"']+)["']/i)?.[1];
+    const linkText = block.match(/<link[^>]*>([\s\S]*?)<\/link>/i)?.[1];
+    const url = stripTags(linkHref || linkText || "");
+    const pubDate = stripTags(block.match(/<(?:pubDate|published|updated)[^>]*>([\s\S]*?)<\/(?:pubDate|published|updated)>/i)?.[1]);
+    if (title && url.startsWith("http")) {
+      items.push({ source: sourceName, poolHint, title, desc, url, pubDate });
+    }
   }
   return items;
 }
@@ -45,50 +55,83 @@ async function fetchAllHeadlines() {
   const results = await Promise.allSettled(
     RSS_SOURCES.map(async (src) => {
       const res = await fetch(src.url, {
-        headers: { "User-Agent": "TheBriefBot/1.0" },
-        signal: AbortSignal.timeout(4000)
+        headers: {
+          "User-Agent": "Mozilla/5.0 (compatible; TheBriefBot/2.0)",
+          "Accept": "application/rss+xml, application/xml, text/xml"
+        },
+        signal: AbortSignal.timeout(4500)
       });
       if (!res.ok) return [];
-      return parseRssItems(await res.text(), src.name, 5);
+      return parseRssItems(await res.text(), src.name, src.poolHint, 6);
     })
   );
-  return results.filter((r) => r.status === "fulfilled").flatMap((r) => r.value).slice(0, 20);
+
+  // Deduplicate by title prefix
+  const seen = new Set();
+  const collected = [];
+  for (const r of results) {
+    if (r.status !== "fulfilled") continue;
+    for (const item of r.value) {
+      const key = item.title.slice(0, 24).toLowerCase();
+      if (!seen.has(key)) {
+        seen.add(key);
+        collected.push(item);
+      }
+    }
+  }
+  return collected;
 }
 
 function getBeijingDateString() {
   return new Date(Date.now() + 8 * 60 * 60 * 1000).toISOString().slice(0, 10);
 }
 
-async function generatePoolItems(apiKey, poolCfg, materialText, issueDate) {
-  const betRule = poolCfg.needBet
-    ? `第1条必须填写 bet 对象 { "question": "1-3个月趋势二选一判断题", "optionA": "阵营A", "optionB": "阵营B" }，其余条目的 bet 为 null。`
-    : `所有条目的 bet 字段为 null。`;
+async function generatePoolItems(apiKey, poolCfg, allRawItems, issueDate) {
+  // Prioritize matching poolHint items first, then fill with general items
+  const matched = allRawItems.filter((x) => x.poolHint === poolCfg.key);
+  const others = allRawItems.filter((x) => x.poolHint !== poolCfg.key);
+  const candidates = [...matched, ...others].slice(0, 14);
 
-  const prompt = `你是《经纬参考 · THE BRIEF》主编。请基于今日素材，专为「${poolCfg.key}（${poolCfg.desc}）」提炼 3 条高质量情报（剔除娱乐八卦与标题党）。${betRule}
+  const numberedMaterial = candidates
+    .map((c, idx) => `[${idx + 1}] (${c.source}) 标题：${c.title} | 摘要：${c.desc || "无"} | URL：${c.url}`)
+    .join("\n");
+
+  const betRule = poolCfg.needBet
+    ? `第1条必须填写 bet 对象 { "question": "针对该真实新闻未来1-3个月走势的二选一判断题", "optionA": "阵营A", "optionB": "阵营B" }，其余条目的 bet 为 null。`
+    : `所有条目的 bet 字段必须为 null。`;
+
+  const prompt = `你是《经纬参考 · THE BRIEF》主编。请严格从下方提供的【今日真实新闻素材】中挑选 3 条最具信息量与时效性的报道，归入「${poolCfg.key}（${poolCfg.desc}）」。
+硬性规则：
+1. 严禁编造或脱离素材自由发挥，每条必须对应下方某一条真实素材，并准确填写其编号 source_index（1-${candidates.length}）与原始 URL。
+2. 剔除娱乐八卦、软文与情绪化标题党；如原素材为英文，请翻译并提炼为克制严谨的中文报纸风表达。
+3. ${betRule}
+
 严格输出合法 JSON：
 {
   "items": [
     {
+      "source_index": 1,
       "id": "${poolCfg.key.slice(0, 3).toLowerCase()}-${issueDate}-1",
       "pool": "${poolCfg.key}",
-      "title": "克制严谨的报纸风标题",
-      "source": "原始信源",
+      "title": "忠实于原报道的克制中文标题",
+      "source": "原始媒体/信源名",
+      "url": "原素材的完整 https 链接",
       "confidence": "A级",
       "readMinutes": 1,
-      "summary": "50-80字客观事实摘要",
+      "summary": "60-90字客观事实摘要（保留关键数字、公司/机构名与最新进展）",
       "fourQ": {
-        "significance": "意味着什么（底层信号）",
-        "takeaway": "能得到什么（可复用认知）",
-        "actions": [{ "id": "唯一ID", "text": "具体微行动步骤" }],
-        "leverage": "怎么利用这个信息"
+        "significance": "意味着什么（揭示该真实事件背后的产业/社会信号）",
+        "takeaway": "能得到什么（1-2条可复用认知或信息差）",
+        "actions": [{ "id": "唯一行动ID", "text": "具体可落地的微行动步骤" }],
+        "leverage": "怎么利用这个信息（选题/学习/决策切入点）"
       },
-      "counter": { "args": "反对派论据", "risks": "潜在隐患" },
+      "counter": { "args": "反对派核心质疑或另一面视角", "risks": "潜在风险与代价" },
       "bet": null,
       "intel": {
         "crowdedness": "早期蓝海/中等/较高",
-        "growth": "+160%",
-        "questions": ["衍生疑问1", "衍生疑问2"],
-        "infoGap": "差异化切入点",
+        "growth": "+180%",
+        "questions": ["公众最关心的衍生疑问1", "衍生疑问2"],
+        "infoGap": "主流媒体尚未深入的差异化角度",
         "hooks": ["3秒开场白钩子"]
       }
     }
@@ -104,11 +147,11 @@ async function generatePoolItems(apiKey, poolCfg, materialText, issueDate) {
     body: JSON.stringify({
       model: "deepseek-chat",
       response_format: { type: "json_object" },
-      temperature: 0.35,
-      max_tokens: 1800,
+      temperature: 0.25,
+      max_tokens: 1900,
       messages: [
         { role: "system", content: prompt },
-        { role: "user", content: `今日素材：\n${materialText}` }
+        { role: "user", content: `【今日真实新闻素材】\n${numberedMaterial}` }
       ]
     })
   });
@@ -116,7 +159,19 @@ async function generatePoolItems(apiKey, poolCfg, materialText, issueDate) {
   if (!res.ok) throw new Error(`DeepSeek ${poolCfg.key} error: ${res.status}`);
   const data = await res.json();
   const parsed = JSON.parse(data?.choices?.[0]?.message?.content || "{}");
-  return Array.isArray(parsed.items) ? parsed.items : [];
+  const items = Array.isArray(parsed.items) ? parsed.items : [];
+
+  // Enforce verified source URL from original RSS item
+  return items.map((item, i) => {
+    const srcIdx = Number(item.source_index) - 1;
+    const matchedRaw = candidates[srcIdx] || candidates[i];
+    return {
+      ...item,
+      id: item.id || `${poolCfg.key.slice(0, 3).toLowerCase()}-${issueDate}-${i + 1}`,
+      pool: poolCfg.key,
+      url: matchedRaw?.url || (typeof item.url === "string" && item.url.startsWith("http") ? item.url : "")
+    };
+  });
 }
 
 export async function runBriefPipeline() {
@@ -124,13 +179,13 @@ export async function runBriefPipeline() {
   if (!apiKey) throw new Error("Missing DEEPSEEK_API_KEY");
 
   const rawItems = await fetchAllHeadlines();
-  const issueDate = getBeijingDateString();
-  const materialText = rawItems.length > 0
-    ? rawItems.join("\n")
-    : "请结合近期科技、AI、学习提效、商业观察、社会趋势与跨学科科学领域的高价值公开议题提炼情报。";
+  if (rawItems.length === 0) {
+    throw new Error("All live news RSS sources failed to respond");
+  }
 
+  const issueDate = getBeijingDateString();
   const results = await Promise.allSettled(
-    POOL_CONFIGS.map((cfg) => generatePoolItems(apiKey, cfg, materialText, issueDate))
+    POOL_CONFIGS.map((cfg) => generatePoolItems(apiKey, cfg, rawItems, issueDate))
   );
 
   const allItems = results
