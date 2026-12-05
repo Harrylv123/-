@@ -7,7 +7,9 @@ const RSS_SOURCES = [
   { name: "Google News 商业", poolHint: "Business", url: "https://news.google.com/rss/headlines/section/topic/BUSINESS?hl=zh-CN&gl=CN&ceid=CN:zh-Hans" },
   { name: "Google News 综合", poolHint: "Society", url: "https://news.google.com/rss?hl=zh-CN&gl=CN&ceid=CN:zh-Hans" },
   { name: "BBC中文", poolHint: "Society", url: "https://feeds.bbci.co.uk/zhongwen/simp/rss.xml" },
-  { name: "Google News 科学", poolHint: "Omni-Curiosity", url: "https://news.google.com/rss/headlines/section/topic/SCIENCE?hl=zh-CN&gl=CN&ceid=CN:zh-Hans" }
+  { name: "Google News 科学", poolHint: "Omni-Curiosity", url: "https://news.google.com/rss/headlines/section/topic/SCIENCE?hl=zh-CN&gl=CN&ceid=CN:zh-Hans" },
+  { name: "Google News 国际", poolHint: "Global", url: "https://news.google.com/rss/headlines/section/topic/WORLD?hl=zh-CN&gl=CN&ceid=CN:zh-Hans" },
+  { name: "Google News 港台", poolHint: "Global", url: "https://news.google.com/rss?hl=zh-TW&gl=TW&ceid=TW:zh-Hant" }
 ];
 
 const POOL_CONFIGS = [
@@ -175,6 +177,76 @@ async function generatePoolItems(apiKey, poolCfg, allRawItems, issueDate) {
   });
 }
 
+
+async function generateGlobalAtlasItems(apiKey, allRawItems, issueDate) {
+  const candidates = allRawItems.slice(0, 22);
+  const numbered = candidates
+    .map((c, idx) => `[${idx + 1}] (${c.source}) ${c.title} | ${c.url}`)
+    .join("\n");
+
+  const prompt = `你是《经纬参考 · 全球情报地图》主编。请从下方真实新闻素材中筛选并提炼 6 个热门地区（"US"美国、"CN"中国大陆、"HKTW"港澳台地区、"JP"日本、"EU"欧洲、"ME"中东）各 1–2 条代表性热点。
+严格输出合法 JSON：
+{
+  "global_items": [
+    {
+      "source_index": 1,
+      "id": "gl-us-${issueDate}-1",
+      "region": "US | CN | HKTW | JP | EU | ME 之一",
+      "pool": "AI & Tech | Productivity | Business | Society | Omni-Curiosity 之一",
+      "title": "克制严谨的中文标题",
+      "source": "原始信源",
+      "url": "原素材 https 链接",
+      "confidence": "A级",
+      "readMinutes": 1,
+      "summary": "60字客观事实摘要",
+      "fourQ": {
+        "significance": "意味着什么",
+        "takeaway": "能得到什么",
+        "actions": [{ "id": "唯一ID", "text": "微行动建议" }],
+        "leverage": "怎么利用"
+      },
+      "counter": { "args": "反方质疑", "risks": "潜在风险" },
+      "bet": null,
+      "intel": {
+        "crowdedness": "早期蓝海/中等/较高",
+        "growth": "+175%",
+        "questions": ["衍生疑问1"],
+        "infoGap": "差异化信息差",
+        "hooks": ["3秒开场钩子"]
+      }
+    }
+  ]
+}`;
+
+  const res = await fetch("https://api.deepseek.com/chat/completions", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "Authorization": `Bearer ${apiKey}` },
+    signal: AbortSignal.timeout(22000),
+    body: JSON.stringify({
+      model: "deepseek-chat",
+      response_format: { type: "json_object" },
+      temperature: 0.25,
+      max_tokens: 2000,
+      messages: [
+        { role: "system", content: prompt },
+        { role: "user", content: `【今日新闻素材】\n${numbered}` }
+      ]
+    })
+  });
+  if (!res.ok) return [];
+  const data = await res.json();
+  const parsed = JSON.parse(data?.choices?.[0]?.message?.content || "{}");
+  const list = Array.isArray(parsed.global_items) ? parsed.global_items : [];
+  return list.map((it, i) => {
+    const matched = candidates[Number(it.source_index) - 1] || candidates[i];
+    return {
+      ...it,
+      id: it.id || `gl-${(it.region || "us").toLowerCase()}-${issueDate}-${i + 1}`,
+      url: matched?.url || it.url || ""
+    };
+  });
+}
+
 export async function runBriefPipeline() {
   const apiKey = process.env.DEEPSEEK_API_KEY;
   if (!apiKey) throw new Error("Missing DEEPSEEK_API_KEY");
@@ -185,9 +257,10 @@ export async function runBriefPipeline() {
   }
 
   const issueDate = getBeijingDateString();
-  const results = await Promise.allSettled(
-    POOL_CONFIGS.map((cfg) => generatePoolItems(apiKey, cfg, rawItems, issueDate))
-  );
+  const [results, globalItems] = await Promise.all([
+    Promise.allSettled(POOL_CONFIGS.map((cfg) => generatePoolItems(apiKey, cfg, rawItems, issueDate))),
+    generateGlobalAtlasItems(apiKey, rawItems, issueDate).catch(() => [])
+  ]);
 
   const allItems = results
     .filter((r) => r.status === "fulfilled")
@@ -202,7 +275,8 @@ export async function runBriefPipeline() {
     issue_date: issueDate,
     updated_at: new Date().toISOString(),
     source_count: rawItems.length,
-    items: allItems
+    items: allItems,
+    global_items: globalItems
   };
 
   const store = getStore("brief-daily");

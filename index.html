@@ -4,6 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>《经纬参考 · THE BRIEF》数字每日情报简报</title>
+  <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
   <style>
     :root {
       --paper-white: #F7F7F5;
@@ -844,6 +846,181 @@
       overflow-y: auto;
     }
 
+    /* Global Atlas Map & Effects */
+    @keyframes radarPulse {
+      0% { r: 6; opacity: 0.85; stroke-width: 2px; }
+      100% { r: 24; opacity: 0; stroke-width: 0.5px; }
+    }
+
+    @keyframes arcFlow {
+      to { stroke-dashoffset: -36; }
+    }
+
+    .atlas-shell {
+      border: 1.5px solid var(--deep-ink);
+      background: var(--paper-white);
+      margin-bottom: 18px;
+    }
+
+    .atlas-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      background: var(--warm-panel);
+      border-bottom: 1px solid var(--deep-ink);
+    }
+
+    .atlas-region-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .region-pill-btn {
+      border: 1px solid var(--border-hair);
+      background: var(--paper-white);
+      color: var(--deep-ink);
+      padding: 5px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      min-height: 30px;
+    }
+
+    .region-pill-btn:hover, .region-pill-btn.active {
+      border-color: var(--stamp-carmine);
+      background: var(--stamp-carmine);
+      color: var(--paper-white);
+    }
+
+    .atlas-map-wrap {
+      position: relative;
+      width: 100%;
+      background: radial-gradient(circle at 50% 45%, #FAF9F6 0%, #ECE8DF 100%);
+      border-bottom: 1px solid var(--deep-ink);
+      overflow: hidden;
+    }
+
+    .atlas-svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      min-height: 280px;
+      max-height: 460px;
+    }
+
+    .atlas-graticule {
+      fill: none;
+      stroke: #D6D1C6;
+      stroke-width: 0.6px;
+      stroke-dasharray: 2 3;
+    }
+
+    .atlas-land {
+      fill: #E2DDD2;
+      stroke: #B2AC9E;
+      stroke-width: 0.65px;
+      transition: fill 0.2s ease;
+    }
+
+    .atlas-arc {
+      fill: none;
+      stroke: var(--navy-accent);
+      stroke-width: 1.1px;
+      stroke-opacity: 0.45;
+      stroke-dasharray: 4 5;
+      animation: arcFlow 2.6s linear infinite;
+    }
+
+    .atlas-arc.active-arc {
+      stroke: var(--stamp-carmine);
+      stroke-width: 1.5px;
+      stroke-opacity: 0.85;
+    }
+
+    .atlas-node {
+      cursor: pointer;
+    }
+
+    .atlas-pulse {
+      fill: none;
+      stroke: var(--navy-accent);
+      animation: radarPulse 2.2s ease-out infinite;
+    }
+
+    .atlas-node.active .atlas-pulse {
+      stroke: var(--stamp-carmine);
+      animation-duration: 1.5s;
+    }
+
+    .atlas-core {
+      fill: var(--navy-accent);
+      stroke: var(--paper-white);
+      stroke-width: 1.5px;
+      transition: transform 0.15s ease, fill 0.15s ease;
+    }
+
+    .atlas-node.active .atlas-core {
+      fill: var(--stamp-carmine);
+    }
+
+    .atlas-label-bg {
+      fill: rgba(247, 247, 245, 0.92);
+      stroke: var(--deep-ink);
+      stroke-width: 0.8px;
+    }
+
+    .atlas-node.active .atlas-label-bg {
+      fill: var(--stamp-carmine);
+      stroke: var(--stamp-carmine);
+    }
+
+    .atlas-label-text {
+      font-family: var(--sans);
+      font-size: 11px;
+      font-weight: 700;
+      fill: var(--deep-ink);
+    }
+
+    .atlas-node.active .atlas-label-text {
+      fill: var(--paper-white);
+    }
+
+    .atlas-telemetry {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--navy-accent);
+      background: var(--paper-white);
+    }
+
+    .atlas-content-grid {
+      display: grid;
+      grid-template-columns: 340px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 900px) {
+      .atlas-content-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .topic-idea-card {
+      border: 1px solid var(--deep-ink);
+      background: var(--warm-panel);
+      padding: 13px;
+      margin-bottom: 12px;
+    }
+
     /* Filters & Empty */
     .filter-bar {
       display: flex;
@@ -1013,6 +1190,7 @@
       <div class="control-tier-top">
         <div class="nav-tabs">
           <button class="tab-btn active" data-tab="brief">今日首页 (20)</button>
+          <button class="tab-btn" data-tab="atlas">全球地图 (6区)</button>
           <button class="tab-btn" data-tab="intel">选题情报台</button>
           <button class="tab-btn" data-tab="bets">趋势押注 (<span id="bet-count">0</span>)</button>
           <button class="tab-btn" data-tab="library">个人研究库 (<span id="lib-count">0</span>)</button>
@@ -1096,6 +1274,41 @@
     <section id="view-section" class="view-section">
       <div id="section-hero-container"></div>
       <div id="section-cards-container" class="section-grid-2col"></div>
+    </section>
+
+    <!-- Global Atlas View -->
+    <section id="view-atlas" class="view-section">
+      <div class="section-label">
+        <span>GLOBAL DISPATCH ATLAS · 全球热点情报地图</span>
+        <span>点击地图坐标或地区标签 · 即刻切换区域热点与选题</span>
+      </div>
+      <div class="atlas-shell">
+        <div class="atlas-toolbar">
+          <div id="atlas-region-pills" class="atlas-region-pills"></div>
+          <span id="atlas-heat-badge" class="progress-pill">全球 6 大核心情报区 · 实时坐标联动</span>
+        </div>
+        <div class="atlas-map-wrap">
+          <svg id="atlas-svg" class="atlas-svg" viewBox="0 0 960 440" preserveAspectRatio="xMidYMid meet"></svg>
+        </div>
+        <div id="atlas-telemetry" class="atlas-telemetry"></div>
+      </div>
+
+      <div class="atlas-content-grid">
+        <div>
+          <div class="section-label">
+            <span>REGIONAL TOPICS · 该区热门选题</span>
+            <span id="atlas-topic-region-tag"></span>
+          </div>
+          <div id="atlas-topics-container"></div>
+        </div>
+        <div>
+          <div class="section-label">
+            <span>REGIONAL DISPATCHES · 该区热点新闻</span>
+            <span>支持四问拆解与转入情报台</span>
+          </div>
+          <div id="atlas-news-container"></div>
+        </div>
+      </div>
     </section>
 
     <!-- Tab 2: Intelligence Desk -->
@@ -1802,12 +2015,283 @@
         }
       ];
 
+      const GLOBAL_REGIONS = [
+        {
+          key: "US",
+          label: "美国",
+          hub: "华盛顿 / 硅谷",
+          coords: [-98.58, 39.83],
+          tz: "UTC-5 / -8",
+          focus: "前沿大模型资本开支、芯片法案与科技监管风向",
+          heat: "极高 · ★★★★★",
+          topics: [
+            { title: "硅谷 AI 实验室安全评估与商业机密博弈", growth: "+260%", angle: "拆解第三方独立审计为什么在商业竞争中步履维艰" },
+            { title: "美国本土芯片制造回流与终端电子产品定价", growth: "+185%", angle: "从晶圆厂资本开支反推未来两年消费电子溢价" }
+          ]
+        },
+        {
+          key: "CN",
+          label: "中国大陆",
+          hub: "北京 / 沪深杭",
+          coords: [116.41, 39.90],
+          tz: "UTC+8",
+          focus: "国产开源大模型商业化、AI 情感交互新规与高校科研规范",
+          heat: "极高 · ★★★★★",
+          topics: [
+            { title: "开源视频模型降维打击：8G 显存本地创作实测", growth: "+340%", angle: "普通学生和个体户如何零订阅费跑通短片工作流" },
+            { title: "拟人化 AI 情感陪伴监管新规下的产品边界", growth: "+220%", angle: "合规红线划定后，AI 伴侣赛道还能怎么做差异化" }
+          ]
+        },
+        {
+          key: "HKTW",
+          label: "港澳台地区",
+          hub: "香港 / 台北",
+          coords: [118.2, 23.6],
+          tz: "UTC+8",
+          focus: "亚太金融科技枢纽、半导体先进封装链与跨境数字资产规则",
+          heat: "高 · ★★★★☆",
+          topics: [
+            { title: "香港 Web3 与跨境稳定币合规沙盒最新进展", growth: "+175%", angle: "对比传统跨境结算，普通人能看懂的金融基础设施变化" },
+            { title: "先进封装产能外溢与台系供应链全球分散化", growth: "+195%", angle: "算力卡交期背后真正卡脖子的不是光刻，而是封装" }
+          ]
+        },
+        {
+          key: "JP",
+          label: "日本",
+          hub: "东京 / 大阪",
+          coords: [139.65, 35.68],
+          tz: "UTC+9",
+          focus: "老龄化驱动的服务机器人、精密材料供应链与日元汇率下的消费结构",
+          heat: "中高 · ★★★★☆",
+          topics: [
+            { title: "日本便利店与护理场景“无感自动化”实操样本", growth: "+155%", angle: "老龄化倒逼出来的低成本自动化，对国内银发经济的启示" },
+            { title: "半导体光刻胶与精密材料隐形冠军护城河", growth: "+130%", angle: "为什么小而美的材料厂能握住全球科技巨头的命门" }
+          ]
+        },
+        {
+          key: "EU",
+          label: "欧洲",
+          hub: "布鲁塞尔 / 法兰克福",
+          coords: [10.45, 50.11],
+          tz: "UTC+1",
+          focus: "欧盟 AI 法案合规落地、绿色能源转型成本与隐私计算标准",
+          heat: "高 · ★★★★☆",
+          topics: [
+            { title: "欧盟《AI 法案》分级监管进入执行期：出海工具避坑", growth: "+160%", angle: "独立开发者做海外 SaaS 必须绕开的 3 条欧洲合规雷区" },
+            { title: "欧洲工业能源高企下的本土制造外迁与绿色氢能", growth: "+115%", angle: "碳关税与电价双压下，传统欧洲制造如何重塑成本线" }
+          ]
+        },
+        {
+          key: "ME",
+          label: "中东",
+          hub: "迪拜 / 利雅得",
+          coords: [51.53, 25.29],
+          tz: "UTC+3 / +4",
+          focus: "主权基金重仓主权 AI 算力、能源地缘博弈与数字自贸区招商",
+          heat: "高 · ★★★★☆",
+          topics: [
+            { title: "海湾主权基金疯狂扫货算力中心：石油美元转向“算力美元”", growth: "+240%", angle: "中东为什么愿意花天价把全球顶尖 AI 实验室请进沙漠" },
+            { title: "中企与独立开发团队出海迪拜自贸区的真实成本账", growth: "+170%", angle: "零个税光环背后，当地合规、获客与生活成本实测" }
+          ]
+        }
+      ];
+
+      const GLOBAL_FALLBACK_ITEMS = [
+        // US (2)
+        {
+          id: "gl-us-1", region: "US", pool: "AI & Tech",
+          title: "OpenAI 独立安全评估试点引发争议：外部研究者反映权限受限",
+          source: "TechCrunch", url: "https://techcrunch.com/", confidence: "A级", readMinutes: 2,
+          summary: "评估机构 Apollo Research 披露，在获准入驻前沿实验室进行风险测试时，模型权重与底层日志访问权限受限，独立审计深度面临考验。",
+          fourQ: {
+            significance: "前沿 AI 实验室在安全透明度与商业保密之间的张力公开化。",
+            takeaway: "“邀请第三方评测”不等于完全透明，必须核查评测方拿到了哪一层权限。",
+            actions: [{ id: "gus1-a1", text: "对比主流大模型官方安全报告中的“测试边界声明”" }],
+            leverage: "撰写 AI 治理与评测科普时，重点指出“黑盒 API 评测”与“白盒权重审计”的差别。"
+          },
+          counter: { args: "完全开放未发布模型权重存在被恶意微调或泄露商业机密的真实风险。", risks: "过度保密可能削弱公众与监管机构对模型安全性的信任。" },
+          bet: null,
+          intel: { crowdedness: "早期蓝海", growth: "+260%", questions: ["外部评估员到底能看什么？", "大厂会因此开放更多权限吗？"], infoGap: "多数报道只转述争执，没讲清 API 测试与权重审计的技术差距。", hooks: ["请了外部安全团队测试 AI，结果不让看核心代码？"] }
+        },
+        {
+          id: "gl-us-2", region: "US", pool: "Business",
+          title: "台积电扩大亚利桑那州芯片厂投资：美国本土先进制程产能博弈升级",
+          source: "Reuters / 科技财经", url: "https://www.reuters.com/", confidence: "A级", readMinutes: 1,
+          summary: "台积电大幅追加美国亚利桑那工厂资本开支，推动 3 纳米等先进制程本土化，苹果与英伟达等北美客户加速锁定就近供应。",
+          fourQ: {
+            significance: "全球最核心半导体制造能力正从高度集中转向多极地缘备份。",
+            takeaway: "异地建厂的超高人力与供应链成本，最终会传导到芯片与终端售价上。",
+            actions: [{ id: "gus2-a1", text: "梳理近两年半导体供应链地区分布变化图" }],
+            leverage: "分析硬件涨价或算力成本趋势时，把“晶圆厂折旧与人力溢价”纳入变量。"
+          },
+          counter: { args: "北美工程师短缺与高昂建厂成本可能拖慢良率爬坡进度。", risks: "长期可能拉低代工龙头整体毛利率。" },
+          bet: null,
+          intel: { crowdedness: "中等", growth: "+185%", questions: ["美国厂造出来的芯片会更贵吗？", "产能什么时候真正释放？"], infoGap: "较少结合毛利率与终端消费电子价格做传导推演。", hooks: ["砸千亿美元在沙漠里造芯片，账到底怎么算？"] }
+        },
+        // CN (2)
+        {
+          id: "gl-cn-1", region: "CN", pool: "Society",
+          title: "国内拟出台拟人化 AI 互动新规：明确情感陪伴产品防沉迷与伦理边界",
+          source: "澎湃新闻 / 网信动态", url: "https://www.thepaper.cn/", confidence: "A级", readMinutes: 2,
+          summary: "监管部门就拟人化交互服务征求意见，要求显著提示 AI 身份、限制诱导性情感绑定，并建立未成年人与高风险情绪干预机制。",
+          fourQ: {
+            significance: "AI 伴侣与拟人化社交赛道从野蛮生长迈向明确的合规框架期。",
+            takeaway: "靠“无限迎合与制造情感依赖”留存用户的产品逻辑将面临强制调整。",
+            actions: [{ id: "gcn1-a1", text: "检查常用 AI 聊天应用的身份提示与连续使用提醒设置" }],
+            leverage: "讨论 AI 社交产品时，从“情感陪伴转向成长辅助”切入合规新趋势。"
+          },
+          counter: { args: "过严的机械弹窗提示可能破坏沉浸式陪伴体验，影响孤独人群正常倾诉需求。", risks: "中小团队合规改造成本上升。" },
+          bet: null,
+          intel: { crowdedness: "早期蓝海", growth: "+220%", questions: ["AI 伴侣以后还能用吗？", "哪些功能会被直接叫停？"], infoGap: "大众只看“禁止情感绑定”字面意思，忽略了对心理危机干预的正向规范。", hooks: ["以后和 AI 谈恋爱要被弹窗提醒了？看懂这条新规的真正红线。"] }
+        },
+        {
+          id: "gl-cn-2", region: "CN", pool: "AI & Tech",
+          title: "国内大模型评测与端侧部署双提速：开源生态向轻量化设备全面下沉",
+          source: "IT之家 / 36氪", url: "https://www.ithome.com/", confidence: "A级", readMinutes: 1,
+          summary: "多家国产模型团队接连刷新推理性价比与端侧量化纪录，普通个人电脑与手机端均可低成本跑通日常代码与文本辅助任务。",
+          fourQ: {
+            significance: "算力普惠让个人开发者与学生群体拥有接近一线梯队的本地底座。",
+            takeaway: "工具门槛抹平后，竞争焦点迅速转移到“谁有更好的提示词与工作流”。",
+            actions: [{ id: "gcn2-a1", text: "对比 2 款国产轻量模型在相同复杂提示词下的输出结构" }],
+            leverage: "用低成本国产 API 配合开源前端，搭建专属学习与选题工具。"
+          },
+          counter: { args: "开源榜单分数存在一定刷榜嫌疑，真实长程复杂任务稳定性仍需实测。", risks: "过度追新模型反而消耗大量配置时间。" },
+          bet: null,
+          intel: { crowdedness: "中等", growth: "+280%", questions: ["普通电脑能跑动吗？", "和海外顶尖模型差距还有多大？"], infoGap: "用真实日常任务而不是跑分题做横向盲测。", hooks: ["别只看跑分榜了，用 3 个真实学习任务测出国产轻量模型的底细。"] }
+        },
+        // HKTW (2)
+        {
+          id: "gl-hktw-1", region: "HKTW", pool: "Business",
+          title: "香港加速推进合规稳定币与跨境金融科技沙盒：亚太数字结算迎新节点",
+          source: "香港金管局 / 财新", url: "https://www.hkma.gov.hk/", confidence: "A级", readMinutes: 2,
+          summary: "香港持续扩充持牌数字资产与稳定币发行人沙盒测试，聚焦跨境贸易结算效率提升与储备资产 100% 审计透明度。",
+          fourQ: {
+            significance: "传统国际金融中心正把加密结算技术纳入严谨的持牌监管体系。",
+            takeaway: "合规透明与法币储备背书，是数字支付走向主流商业的唯一通行证。",
+            actions: [{ id: "ghk1-a1", text: "了解传统跨境电汇与合规稳定币在到账时间、手续费上的差异" }],
+            leverage: "作为关注出海电商、自由职业跨境收款群体的高价值金融科普选题。"
+          },
+          counter: { args: "严格合规门槛导致初期参与机构有限，与海外去中心化生态衔接仍存在摩擦。", risks: "普通投资者容易混淆“持牌合规工具”与“高风险投机币”。" },
+          bet: null,
+          intel: { crowdedness: "早期蓝海", growth: "+175%", questions: ["对普通人出海收款有什么用？", "和比特币是一回事吗？"], infoGap: "用大白话讲清“合规结算工具”与“炒币”的本质区别。", hooks: ["为什么香港要把稳定币放进金融沙盒？看懂跨境汇款的新玩法。"] }
+        },
+        {
+          id: "gl-hktw-2", region: "HKTW", pool: "AI & Tech",
+          title: "先进芯片封装（CoWoS）产能持续吃紧：台系半导体供应链加速全球分散",
+          source: "经济日报 / DigiTimes", url: "https://www.digitimes.com/", confidence: "A级", readMinutes: 1,
+          summary: "AI 加速卡需求居高不下，瓶颈正从晶圆光刻向先进封装倾斜，相关封装测试厂同步评估东南亚与日本扩产方案。",
+          fourQ: {
+            significance: "算力供给的真正咽喉正转移到芯片堆叠与散热封装环节。",
+            takeaway: "看懂供应链不能只盯着光刻机，封装产能直接决定显卡何时降价。",
+            actions: [{ id: "ghk2-a1", text: "查一次“CoWoS 先进封装”示意图，理解它为何成为 AI 芯片瓶颈" }],
+            leverage: "在科技硬件解读中切入“先进封装”冷门视角，信息差极强。"
+          },
+          counter: { args: "海外扩产面临熟练技工培养周期长与供应链配套不完整问题。", risks: "若下游 AI 资本开支放缓，扩建产线将面临折旧压力。" },
+          bet: null,
+          intel: { crowdedness: "早期蓝海", growth: "+195%", questions: ["算力卡为什么总是缺货？", "封装和光刻哪个更卡脖子？"], infoGap: "90% 科普只讲光刻机，极少讲透先进封装这个当前真实瓶颈。", hooks: ["AI 显卡缺货的锅，真不全在光刻机上。"] }
+        },
+        // JP (2)
+        {
+          id: "gl-jp-1", region: "JP", pool: "Society",
+          title: "日本零售与照护业加速引入“无感自动化”：用轻量机器人填补劳动力缺口",
+          source: "NHK / 日经中文网", url: "https://cn.nikkei.com/", confidence: "A级", readMinutes: 2,
+          summary: "面对严峻老龄化与用工短缺，日本多家便利店与养老机构批量部署自动理货、夜班远程值守与轻量移位辅助设备，大幅降低人力强度。",
+          fourQ: {
+            significance: "老龄化压力正在倒逼日本率先跑通“低成本、实用主义”的日常自动化。",
+            takeaway: "真正普及的机器人不是人形炫技，而是能稳定塞进货架和床边的专用小设备。",
+            actions: [{ id: "gjp1-a1", text: "观察国内社区养老或便利店，记录 1 个最适合被轻量机器替代的重复动作" }],
+            leverage: "做银发经济或具身智能选题时，对比“炫酷人形”与“日本实用派”。"
+          },
+          counter: { args: "设备初期采购与维护成本对中小个体商店依然偏高，部分老人对机器服务存在抵触。", risks: "过度无人化可能削弱社区小店的温情连接。" },
+          bet: null,
+          intel: { crowdedness: "早期蓝海", growth: "+155%", questions: ["日本便利店无人化到什么程度了？", "对国内养老产业有什么借鉴？"], infoGap: "结合具体商业成本账对比中美日机器人落地路径。", hooks: ["不造会后空翻的人形机器人，日本便利店靠“土办法”解决了招工难。"] }
+        },
+        {
+          id: "gl-jp-2", region: "JP", pool: "Business",
+          title: "日本精密材料与光刻胶隐形冠军持续领跑：极窄赛道的十年研发壁垒",
+          source: "日经新闻", url: "https://www.nikkei.com/", confidence: "A级", readMinutes: 1,
+          summary: "在全球半导体与面板产业链重构中，多家员工不足千人的日本特种化工企业凭借极高纯度配方工艺，维持高达七成以上的细分市场份额。",
+          fourQ: {
+            significance: "体量小并不等于弱势，把一个高壁垒窄环节做到极致就能拥有全局话语权。",
+            takeaway: "个人与小团队同样适用“窄而深”策略——避开大厂正面红海，吃透细分刚需。",
+            actions: [{ id: "gjp2-a1", text: "思考自己专业中最冷门但不可或缺的一个细分技能点" }],
+            leverage: "用于商业分析或个人职业定位思考的绝佳隐喻素材。"
+          },
+          counter: { args: "单一窄赛道高度依赖下游大客户景气度，且人才老龄化导致工艺传承承压。", risks: "客户自研替代方案一旦突破，小厂抗风险空间有限。" },
+          bet: null,
+          intel: { crowdedness: "中等", growth: "+130%", questions: ["这些小公司为什么不可替代？", "隐形冠军是怎么炼成的？"], infoGap: "把半导体材料冷知识转化成普通人可理解的职业/创业“窄而深”方法论。", hooks: ["几百人的小厂，凭什么卡住千亿巨头的脖子？"] }
+        },
+        // EU (2)
+        {
+          id: "gl-eu-1", region: "EU", pool: "AI & Tech",
+          title: "欧盟《AI 法案》分级合规进入落地周期：高风险场景透明度要求全面收紧",
+          source: "BBC中文 / Euronews", url: "https://www.bbc.com/zhongwen/simp", confidence: "A级", readMinutes: 2,
+          summary: "欧盟人工智能监管框架按风险等级逐步生效，面向欧洲用户的生成式 AI 与自动化决策工具需明确标注训练数据版权摘要及内容水印。",
+          fourQ: {
+            significance: "全球最严 AI 立法正式从文本走向执法，出海产品必须提前适配“布鲁塞尔效应”。",
+            takeaway: "隐私保护与版权溯源正从加分项变成进入欧洲市场的硬性门票。",
+            actions: [{ id: "geu1-a1", text: "如果计划做海外工具，检查自己的隐私政策与 AI 生成标识是否完备" }],
+            leverage: "为独立开发者与出海产品团队整理“欧洲市场避坑检查清单”。"
+          },
+          counter: { args: "繁琐的合规审查成本让欧洲本土 AI 初创公司融资与迭代速度明显落后于中美。", risks: "可能出现“监管领先、产业掉队”的失衡局面。" },
+          bet: null,
+          intel: { crowdedness: "中等", growth: "+160%", questions: ["欧洲为什么对 AI 管这么严？", "中国开发者出海受影响吗？"], infoGap: "站在独立开发者视角讲清具体要改哪些功能才不踩雷。", hooks: ["还没跑通商业模式，欧洲先把 AI 的合规红线划死了。"] }
+        },
+        {
+          id: "gl-eu-2", region: "EU", pool: "Society",
+          title: "欧洲工业电价与绿色转型拉锯：高耗能产业加速向低能源成本地区转移",
+          source: "Financial Times / BBC", url: "https://www.ft.com/", confidence: "A级", readMinutes: 1,
+          summary: "受能源结构调整与碳排放成本上升影响，欧洲多家传统化工与汽车零部件企业缩减本土高耗能产线，同时加大对绿氢与储能基础设施投资。",
+          fourQ: {
+            significance: "能源价格直接重塑全球制造业版图，绿色转型伴随阵痛期的产能重新洗牌。",
+            takeaway: "评估任何实体或算力产业时，“稳定低价电力”都是最底层的决定性因子。",
+            actions: [{ id: "geu2-a1", text: "关注“电价成本”如何同时影响传统化工与新兴 AI 算力中心选址" }],
+            leverage: "将传统能源经济与 AI 算力基建打通讲解，形成跨领域深度观点。"
+          },
+          counter: { args: "激进碳税与新能源基建短期推高企业成本，但长期降低了对外部化石燃料的脆弱依赖。", risks: "本土制造业空心化可能引发就业与社会保障压力。" },
+          bet: null,
+          intel: { crowdedness: "早期蓝海", growth: "+115%", questions: ["欧洲工厂为什么要外迁？", "绿氢能救得了欧洲制造吗？"], infoGap: "把传统制造外迁和 AI 抢电放在同一套底层逻辑里对比。", hooks: ["为什么说未来决定高科技胜负的，不只是芯片，还有电价？"] }
+        },
+        // ME (2)
+        {
+          id: "gl-me-1", region: "ME", pool: "Business",
+          title: "海湾主权基金重仓主权 AI 与超大型算力中心：石油美元加速转向“算力美元”",
+          source: "Reuters / 商业观察", url: "https://www.reuters.com/", confidence: "A级", readMinutes: 2,
+          summary: "阿联酋与沙特主权财富基金持续向全球 AI 芯片、开源大模型与本土超算园区注入百亿美元级资金，力图抢占下一代数字基础设施枢纽地位。",
+          fourQ: {
+            significance: "中东不再只做财务投资人，而是利用廉价能源与主权资本直接下场建算力底座。",
+            takeaway: "资本、低价能源与宽松监管的三重叠加，正在把中东变成全球 AI 新热土。",
+            actions: [{ id: "gme1-a1", text: "了解中东主权基金近期重点投资的 2 家全球 AI 或开源项目" }],
+            leverage: "极具吸引力的国际商业观察选题，揭示“能源富国如何押注后石油时代”。"
+          },
+          counter: { args: "地缘政治摩擦与高端芯片出口管制依然制约中东算力园区的硬件获取稳定性。", risks: "过度依赖外籍顶尖人才，本土技术造血能力尚待检验。" },
+          bet: null,
+          intel: { crowdedness: "早期蓝海", growth: "+240%", questions: ["中东为什么狂买 GPU？", "中国科技团队去中东有机会吗？"], infoGap: "算清中东“能源便宜 + 钱多 + 需要转型”的三重驱动账。", hooks: ["当石油土豪开始在沙漠里狂建算力中心，AI 的游戏规则变了。"] }
+        },
+        {
+          id: "gl-me-2", region: "ME", pool: "Society",
+          title: "迪拜与利雅得数字自贸区吸引全球远程创业者：光环背后的真实落地成本账",
+          source: "BBC中文 / 出海观察", url: "https://www.bbc.com/zhongwen/simp", confidence: "B+级", readMinutes: 1,
+          summary: "凭借零个人所得税与快速签证通道，海湾城市吸引了大批数字游民与出海创业团队，但高昂房租、夏季高温与本地化关系门槛也让部分团队重新算账。",
+          fourQ: {
+            significance: "全球数字人才与轻资产公司正在用脚投票，寻找税收与生活成本的新平衡点。",
+            takeaway: "看任何海外创业红利，必须把“省下的税”减去“翻倍的房租与隐性合规成本”。",
+            actions: [{ id: "gme2-a1", text: "用表格列出评估一个新城市/出海目的地的 4 项硬指标（税负、房租、网络、时差）" }],
+            leverage: "为关注“出海/数字游民”的年轻受众提供泼冷水的理性对比参考。"
+          },
+          counter: { args: "对于年营收达到一定规模的出海公司，当地枢纽地位与免税红利依然极具性价比。", risks: "盲目跟风“零门槛去迪拜”容易低估前期试错资金消耗。" },
+          bet: null,
+          intel: { crowdedness: "中等", growth: "+170%", questions: ["去迪拜做独立开发真的省钱吗？", "签证和注册公司难吗？"], infoGap: "打破“遍地黄金”滤镜，用大学生最关心的真实生活开销拆解。", hooks: ["号称零个税的迪拜，为什么劝退了一批盲目出海的年轻人？"] }
+        }
+      ];
+
       const ACCOUNTS_INDEX_KEY = "the_brief_v8_accounts_index";
       const ACTIVE_ACCOUNT_KEY = "the_brief_v8_active_account";
       const ACCOUNT_PREFIX = "the_brief_v8_profile_";
       const GUEST_ID = "__guest__";
 
       let MASTER_POOL = FALLBACK_POOL.slice();
+      let GLOBAL_POOL = GLOBAL_FALLBACK_ITEMS.slice();
       let CURRENT_ISSUE_DATE = "2026-12-05";
       let DATA_SOURCE_LABEL = "本地精选 20 条备选池 · 免密钥零门槛";
 
@@ -1844,6 +2328,7 @@
           selectedIntelId: "",
           activeTab: "brief",
           activeSection: "AI & Tech",
+          activeRegion: "US",
           libFilter: "全部"
         };
       }
@@ -1917,7 +2402,7 @@
       }
 
       function getItemById(id) {
-        return MASTER_POOL.find(x => x.id === id);
+        return MASTER_POOL.find(x => x.id === id) || GLOBAL_POOL.find(x => x.id === id);
       }
 
       function getPoolLabel(key) {
@@ -2447,8 +2932,237 @@
         });
       }
 
+      let atlasWorldTopoCache = null;
+
+      function renderAtlasView() {
+        const activeReg = GLOBAL_REGIONS.find(r => r.key === state.activeRegion) || GLOBAL_REGIONS[0];
+
+        // 1. Region quick-select pills
+        const pillsEl = document.getElementById("atlas-region-pills");
+        if (pillsEl) {
+          pillsEl.innerHTML = GLOBAL_REGIONS.map(r => {
+            const count = GLOBAL_POOL.filter(x => x.region === r.key).length;
+            return `<button class="region-pill-btn ${r.key === activeReg.key ? "active" : ""}" data-select-region="${r.key}">${r.label} (${count})</button>`;
+          }).join("");
+          pillsEl.querySelectorAll("[data-select-region]").forEach(btn => {
+            btn.addEventListener("click", () => {
+              state.activeRegion = btn.getAttribute("data-select-region");
+              saveState();
+              renderAtlasView();
+            });
+          });
+        }
+
+        // 2. Telemetry strip
+        const telEl = document.getElementById("atlas-telemetry");
+        if (telEl) {
+          telEl.innerHTML = `
+            <span><strong>当前锁定区域：</strong>${activeReg.label}（${activeReg.hub}）</span>
+            <span>坐标：${activeReg.coords[1].toFixed(2)}°N, ${activeReg.coords[0].toFixed(2)}°E · 时区 ${activeReg.tz}</span>
+            <span style="color:var(--stamp-carmine); font-weight:700;">关注焦点：${activeReg.focus} · 热度 ${activeReg.heat}</span>
+          `;
+        }
+
+        // 3. Draw D3 Vector World Map (with graceful fallback if CDN unavailable)
+        drawWorldMapSvg(activeReg.key);
+
+        // 4. Regional Hot Topics (can jump straight into Intelligence Desk for full AI prompt)
+        const topicTagEl = document.getElementById("atlas-topic-region-tag");
+        if (topicTagEl) topicTagEl.textContent = `${activeReg.label} · ${activeReg.topics.length} 个热门选题`;
+
+        const topicsEl = document.getElementById("atlas-topics-container");
+        const regNews = GLOBAL_POOL.filter(x => x.region === activeReg.key);
+        if (topicsEl) {
+          topicsEl.innerHTML = activeReg.topics.map((tp, idx) => `
+            <div class="topic-idea-card">
+              <div style="display:flex; justify-content:space-between; align-items:center; font-family:var(--mono); font-size:10px; color:var(--navy-accent); margin-bottom:4px;">
+                <span>选题 #${idx + 1} · ${activeReg.label}</span>
+                <span style="color:var(--stamp-carmine); font-weight:700;">热度 ${tp.growth}</span>
+              </div>
+              <div style="font-family:var(--serif); font-size:15px; font-weight:700; margin-bottom:6px;">${tp.title}</div>
+              <div style="font-size:12px; color:var(--muted-ink); margin-bottom:10px;">切入角度：${tp.angle}</div>
+              <button class="btn-navy" data-atlas-topic-intel="${regNews[idx]?.id || regNews[0]?.id || ""}">转入情报台生成 AI 提示词 →</button>
+            </div>
+          `).join("");
+
+          topicsEl.querySelectorAll("[data-atlas-topic-intel]").forEach(btn => {
+            btn.addEventListener("click", () => {
+              const targetId = btn.getAttribute("data-atlas-topic-intel");
+              if (targetId) {
+                state.selectedIntelId = targetId;
+                state.activeTab = "intel";
+                saveState();
+                renderAll();
+              }
+            });
+          });
+        }
+
+        // 5. Regional Hot News Cards
+        const newsEl = document.getElementById("atlas-news-container");
+        if (newsEl) {
+          newsEl.innerHTML = regNews.length > 0
+            ? regNews.map((item, idx) => renderCard(item, false, idx + 1)).join("")
+            : `<div class="empty-state">该地区暂无热点新闻。</div>`;
+          bindCardEvents(newsEl);
+        }
+      }
+
+      function drawWorldMapSvg(activeKey) {
+        const svgEl = document.getElementById("atlas-svg");
+        if (!svgEl) return;
+
+        if (typeof d3 === "undefined" || typeof topojson === "undefined") {
+          renderFallbackCoordinateGrid(svgEl, activeKey);
+          return;
+        }
+
+        const renderMapWithTopo = (world) => {
+          const width = 960;
+          const height = 440;
+          const svg = d3.select(svgEl);
+          svg.selectAll("*").remove();
+
+          const projection = d3.geoNaturalEarth1()
+            .scale(168)
+            .translate([width / 2, height / 2 + 16]);
+          const path = d3.geoPath(projection);
+
+          // Graticule
+          const graticule = d3.geoGraticule10();
+          svg.append("path")
+            .datum(graticule)
+            .attr("class", "atlas-graticule")
+            .attr("d", path);
+
+          // Landmass
+          if (world && world.objects && world.objects.countries) {
+            const countries = topojson.feature(world, world.objects.countries);
+            svg.append("g")
+              .selectAll("path")
+              .data(countries.features)
+              .join("path")
+              .attr("class", "atlas-land")
+              .attr("d", path);
+          }
+
+          // Animated dispatch arcs connecting active region to all other hubs
+          const activeReg = GLOBAL_REGIONS.find(r => r.key === activeKey) || GLOBAL_REGIONS[0];
+          const arcGroup = svg.append("g");
+          GLOBAL_REGIONS.forEach(r => {
+            if (r.key === activeReg.key) return;
+            const linkGeo = {
+              type: "LineString",
+              coordinates: [activeReg.coords, r.coords]
+            };
+            arcGroup.append("path")
+              .datum(linkGeo)
+              .attr("class", "atlas-arc active-arc")
+              .attr("d", path);
+          });
+
+          // Region Hotspot Pins with Radar Pulse
+          const nodesGroup = svg.append("g");
+          GLOBAL_REGIONS.forEach(r => {
+            const pt = projection(r.coords);
+            if (!pt) return;
+            const isActive = r.key === activeKey;
+            const g = nodesGroup.append("g")
+              .attr("class", `atlas-node ${isActive ? "active" : ""}`)
+              .attr("transform", `translate(${pt[0]}, ${pt[1]})`)
+              .on("click", () => {
+                state.activeRegion = r.key;
+                saveState();
+                renderAtlasView();
+              });
+
+            g.append("circle").attr("class", "atlas-pulse").attr("r", 6);
+            if (isActive) {
+              g.append("circle").attr("class", "atlas-pulse").attr("r", 6).style("animation-delay", "0.75s");
+            }
+            g.append("circle").attr("class", "atlas-core").attr("r", isActive ? 6.5 : 4.8);
+
+            // Label pill offset to avoid overlapping CN & HKTW
+            const dx = r.key === "CN" ? -34 : (r.key === "HKTW" ? 10 : (r.key === "JP" ? 10 : 10));
+            const dy = r.key === "CN" ? -16 : (r.key === "HKTW" ? 12 : -6);
+            const labelW = r.label.length * 12 + 14;
+            g.append("rect")
+              .attr("class", "atlas-label-bg")
+              .attr("x", dx)
+              .attr("y", dy - 11)
+              .attr("width", labelW)
+              .attr("height", 18);
+            g.append("text")
+              .attr("class", "atlas-label-text")
+              .attr("x", dx + 7)
+              .attr("y", dy + 2)
+              .text(r.label);
+          });
+        };
+
+        if (atlasWorldTopoCache) {
+          renderMapWithTopo(atlasWorldTopoCache);
+          return;
+        }
+
+        // Draw quick coordinate grid immediately while fetching world-atlas TopoJSON
+        renderFallbackCoordinateGrid(svgEl, activeKey);
+
+        fetch("https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/countries-110m.json")
+          .then(res => res.ok ? res.json() : null)
+          .then(world => {
+            if (world) {
+              atlasWorldTopoCache = world;
+              renderMapWithTopo(world);
+            }
+          })
+          .catch(() => {});
+      }
+
+      function renderFallbackCoordinateGrid(svgEl, activeKey) {
+        const w = 960, h = 440;
+        const proj = ([lon, lat]) => [((lon + 180) / 360) * w, ((90 - lat) / 180) * h];
+        const activeReg = GLOBAL_REGIONS.find(r => r.key === activeKey) || GLOBAL_REGIONS[0];
+        let html = "";
+        for (let x = 80; x < w; x += 80) {
+          html += `<line x1="${x}" y1="0" x2="${x}" y2="${h}" class="atlas-graticule"/>`;
+        }
+        for (let y = 55; y < h; y += 55) {
+          html += `<line x1="0" y1="${y}" x2="${w}" y2="${y}" class="atlas-graticule"/>`;
+        }
+        GLOBAL_REGIONS.forEach(r => {
+          if (r.key === activeReg.key) return;
+          const [x1, y1] = proj(activeReg.coords);
+          const [x2, y2] = proj(r.coords);
+          const mx = (x1 + x2) / 2, my = Math.min(y1, y2) - 35;
+          html += `<path d="M${x1},${y1} Q${mx},${my} ${x2},${y2}" class="atlas-arc active-arc"/>`;
+        });
+        GLOBAL_REGIONS.forEach(r => {
+          const [px, py] = proj(r.coords);
+          const isAct = r.key === activeKey;
+          const lw = r.label.length * 12 + 14;
+          html += `
+            <g class="atlas-node ${isAct ? "active" : ""}" transform="translate(${px},${py})" data-svg-region="${r.key}">
+              <circle class="atlas-pulse" r="6"></circle>
+              <circle class="atlas-core" r="${isAct ? 6.5 : 4.8}"></circle>
+              <rect class="atlas-label-bg" x="10" y="-16" width="${lw}" height="18"></rect>
+              <text class="atlas-label-text" x="17" y="-3">${r.label}</text>
+            </g>`;
+        });
+        svgEl.innerHTML = html;
+        svgEl.querySelectorAll("[data-svg-region]").forEach(node => {
+          node.addEventListener("click", () => {
+            state.activeRegion = node.getAttribute("data-svg-region");
+            saveState();
+            renderAtlasView();
+          });
+        });
+      }
+
       function renderIntelView() {
-        const items = getDailyItems();
+        const daily = getDailyItems();
+        const extraGlobal = GLOBAL_POOL.filter(g => !daily.some(d => d.id === g.id));
+        const items = [...daily, ...extraGlobal];
         if (!items.some(i => i.id === state.selectedIntelId) && items[0]) {
           state.selectedIntelId = items[0].id;
         }
@@ -2498,27 +3212,31 @@
         });
 
         const buildDetailedPromptText = (persp) => {
-          const qs = (intel.questions || []).map((q, idx) => `   ${idx + 1}. ${q}`).join("\n") || "   1. 该事件对普通人的直接影响是什么？";
-          const hs = (intel.hooks || []).map((h, idx) => `   - 参考钩子${idx + 1}：${h}`).join("\n") || "   - 参考钩子：提炼反常识结论开场";
-          const acts = (current.fourQ.actions || []).map((a, idx) => `   - 行动${idx + 1}：${a.text}`).join("\n");
+          const qs = (intel.questions || []).map((q, idx) => `  ${idx + 1}. ${q}`).join("\n") || "  1. 该事件对普通人的直接影响是什么？";
+          const hs = (intel.hooks || []).map((h, idx) => `  - 参考钩子${idx + 1}：${h}`).join("\n") || "  - 参考钩子：提炼反常识结论开场";
+          const acts = (current.fourQ.actions || []).map((a, idx) => `  - 已有微行动${idx + 1}：${a.text}`).join("\n");
           const refl = state.reflections[current.id]?.text ? `\n- **我的一句闪念笔记**：${state.reflections[current.id].text}` : "";
           return `你现在是一位【资深科技与社会议题内容编导兼深度专栏主笔】，擅长把复杂新闻拆解成高信息密度、克制理性、不洗稿、有独特角度的爆款短视频脚本与深度图文。
 
-请严格基于以下【一手情报底稿】与【创作者个人视角】为我创作一套可直接发布的完整内容方案：
+请严格基于以下【一手情报底稿】与【创作者个人视角】，为我生成一套可直接发布的完整内容方案。
 
-### 一、选题与事实底稿（严禁编造未提及的虚构数据）
+### 一、事实底稿与情报边界（严禁编造未提及的虚构数据或采访）
 - **核心议题**：${current.title}
-- **所属板块**：${getPoolLabel(current.pool)} | **信源**：${current.source}${current.url ? " (" + current.url + ")" : ""}
+- **所属板块**：${getPoolLabel(current.pool)} | **原始信源**：${current.source}${current.url ? " (" + current.url + ")" : ""}
 - **客观摘要**：${current.summary}
 - **底层信号（意味着什么）**：${current.fourQ.significance}
 - **可复用认知（能得到什么）**：${current.fourQ.takeaway}
-- **竞争态势**：当前舆论拥挤度为「${intel.crowdedness}」，搜索热度增量 ${intel.growth}
+- **竞争态势**：当前舆论拥挤度「${intel.crowdedness}」，搜索热度增量 ${intel.growth}
 
 ### 二、我的专属视角与受众约束（防同质化核心）
-- **创作者视角**：${persp || "理性观察者视角"}
-- **写作要求**：全程使用“我/你”对话感，拒绝官腔套话、拒绝空洞口号（如“未来已来”“颠覆一切”），所有案例与建议必须贴合上述视角。${refl}
+- **创作者身份/视角**：${persp || "理性观察者视角"}
+- **目标受众画像**：对科技/商业/效率有好奇心，但反感黑话堆砌与营销号焦虑的年轻人。
+- **语气与风格要求**：
+  - 全程使用“我 / 你”的自然对话感，像一位清醒、爱较真的同龄朋友在聊天。
+  - **绝对禁用词红线**：严禁出现“未来已来”“颠覆一切”“细思极恐”“震惊”“不得不说”“总而言之”“在这个信息爆炸的时代”等空洞套话与 AI 腔过渡词。
+  - 所有实操建议必须贴合“低成本、零门槛、个人在宿舍/日常即可验证”。${refl}
 
-### 三、必须打透的差异化信息差与正反交锋
+### 三、必须打透的信息差与正反交锋
 - **差异化切入点（信息差）**：${intel.infoGap}
 - **必须正面回答的公众疑问**：
 ${qs}
@@ -2529,11 +3247,33 @@ ${hs}
 - **落地建议参考**：${current.fourQ.leverage}
 ${acts ? acts : ""}
 
-### 四、请一次性输出以下 4 项成品（直接可用）
-1. **标题库（5 个）**：3 个克制干货风（适合公众号/知乎/小红书），2 个反常识悬念风（适合 B 站/抖音/视频号）。
-2. **60–90 秒短视频逐字稿**：严格按【0-3秒黄金钩子 → 事实与信息差切入 → 正反观点交锋 → 贴合我视角的低成本实操落点】四段输出，并在每段旁标注【画面/字幕重点提示】。
-3. **800–1200 字深度图文成稿或精简大纲**：结构清晰，包含 3 句可直接摘录的金句。
-4. **评论区互动引导语（2 条）**：能自然引发正反阵营讨论的高质量提问。`;
+### 四、输出结构与交付标准（请一次性完整输出以下 6 项）
+
+#### 1. 分平台标题库（共 6 个）
+- **克制干货风（3 个，适合公众号 / 知乎）**：突出信息差与拆解逻辑，不夸大。
+- **悬念反常识风（3 个，适合 B 站 / 小红书 / 视频号）**：前 10 个字必须制造认知反差或具体数字冲突。
+
+#### 2. 封面视觉与大字文案（2 套）
+- 给出封面构图/对比图建议 + 不超过 10 个字的封面主标题 + 副标题。
+
+#### 3. 60–90 秒短视频逐字稿（含分镜与节奏标注）
+- 严格控制在 **260–340 字**（适合正常语速 75 秒内讲完），按以下四段输出：
+  - **【0–3 秒 · 黄金钩子】**：一句话抛出反常识结论或核心冲突（禁止问好或自我介绍）。
+  - **【4–25 秒 · 事实与信息差】**：用大白话交代新闻核心，并点破“大多数人只看表面数字，没看到背后的……”。
+  - **【26–55 秒 · 正反观点交锋】**：正面回答公众最关心的 1–2 个疑问，同时主动抛出反方质疑与误差边界，体现独立思考。
+  - **【56–80 秒 · 低成本实操落点】**：结合我的创作者视角，给出一个观众听完就能花 10 分钟去查证或试用的具体动作。
+- *要求*：每段旁用 \`【画面/字幕提示：...】\` 标出关键弹窗文字与配图方向。
+
+#### 4. 900–1200 字深度图文成稿
+- 采用“钩子引入 → 核心机制拆解 → 泼冷水（反方视角与风险） → 个人低成本验证清单”四段式结构。
+- 语言干净利落，段落不超过 4 行，适配手机端阅读。
+- 文末附 **3 句可直接摘录的金句**（每句不超过 35 字，有对比张力）。
+
+#### 5. 小红书 / 朋友圈短推文（1 版，150–220 字）
+- 保留信息密度，自带 4–6 个精准搜索标签（#标签）。
+
+#### 6. 评论区高互动置顶提问（2 条）
+- 设计 2 个能自然把评论区分成“正方/反方”讨论的开放式问题，不引战但有讨论欲。`;
         };
 
         let promptPayload = buildPromptPayload(state.creatorPerspective);
@@ -2861,6 +3601,7 @@ ${acts ? acts : ""}
         renderPrefDrawer();
         renderBriefView();
         renderSectionView();
+        renderAtlasView();
         renderIntelView();
         renderBetsView();
         renderLibraryView();
@@ -2898,6 +3639,21 @@ ${acts ? acts : ""}
             });
 
             MASTER_POOL = merged;
+            if (Array.isArray(data.global_items) && data.global_items.length > 0) {
+              const gMerged = [];
+              const gSeen = new Set();
+              GLOBAL_REGIONS.forEach(reg => {
+                const cItems = data.global_items.filter(x => x && x.region === reg.key);
+                cItems.forEach(it => { if (!gSeen.has(it.id)) { gMerged.push(it); gSeen.add(it.id); } });
+                const needG = Math.max(0, 2 - cItems.length);
+                if (needG > 0) {
+                  GLOBAL_FALLBACK_ITEMS.filter(x => x.region === reg.key && !gSeen.has(x.id)).slice(0, needG).forEach(it => {
+                    gMerged.push(it); gSeen.add(it.id);
+                  });
+                }
+              });
+              GLOBAL_POOL = gMerged;
+            }
             CURRENT_ISSUE_DATE = data.issue_date || CURRENT_ISSUE_DATE;
             DATA_SOURCE_LABEL = `云端实时热点 (${data.items.length} 条云端 + 补全至 ${merged.length} 条) · 已同步`;
             buildDailySelection();
