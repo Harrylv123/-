@@ -26,7 +26,7 @@ export default async (req) => {
   const url = new URL(req.url);
 
   // 1. Admin batch generate card keys: GET /api/license/generate?token=TRIGGER_SECRET&count=10&days=365&plan=annual
-  if (url.pathname.endsWith("/generate")) {
+  if (url.pathname.endsWith("/generate") || url.searchParams.get("action") === "generate") {
     const token = url.searchParams.get("token");
     if (!process.env.TRIGGER_SECRET || token !== process.env.TRIGGER_SECRET) {
       return new Response(JSON.stringify({ ok: false, error: "Unauthorized" }), { status: 401 });
@@ -66,7 +66,7 @@ export default async (req) => {
   }
 
   // 2. User activate card key: POST /api/license/activate { code, account_id }
-  if (req.method === "POST" && url.pathname.endsWith("/activate")) {
+  if (req.method === "POST" && (url.pathname.endsWith("/activate") || url.searchParams.get("action") === "activate")) {
     try {
       const body = await req.json();
       const code = String(body.code || "").trim().toUpperCase();
