@@ -856,6 +856,65 @@
       margin: 0;
     }
 
+    .playbook-card {
+      border: 1.5px solid var(--deep-ink);
+      background: var(--paper-white);
+      margin-bottom: 14px;
+    }
+
+    .playbook-header {
+      background: var(--navy-accent);
+      color: var(--paper-white);
+      padding: 8px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .playbook-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      border-bottom: 1px solid var(--border-hair);
+    }
+
+    @media (max-width: 720px) {
+      .playbook-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .playbook-cell {
+      padding: 10px 12px;
+      font-size: 12px;
+      border-right: 1px solid var(--border-hair);
+      border-bottom: 1px solid var(--border-hair);
+    }
+
+    .playbook-cell:nth-child(2n) {
+      border-right: none;
+    }
+
+    .playbook-cell-title {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--stamp-carmine);
+      margin-bottom: 4px;
+    }
+
+    .playbook-script-block {
+      padding: 10px 12px;
+      background: var(--warm-panel);
+      font-size: 12.5px;
+      line-height: 1.6;
+      border-bottom: 1px solid var(--border-hair);
+    }
+
     .prompt-box {
       background: #FAF9F5;
       color: var(--deep-ink);
@@ -7235,6 +7294,55 @@
         }
 
         const intel = current.intel || { crowdedness: "中等", growth: "+120%", questions: [], infoGap: "", hooks: [] };
+        const PLATFORM_MAP = {
+          "AI & Tech": {
+            primary: "B站（深度实测）/ 小红书（工具清单）",
+            secondary: "抖音 / 视频号（3分钟效率切片）",
+            monetization: "效率工具激活码 / 资料包引流 / 商业测评商单",
+            coverStyle: "深色极客风对比图（左：传统高价方案 vs 右：低成本新解法）"
+          },
+          "Productivity": {
+            primary: "小红书（图文干货）/ 抖音（痛点口播）",
+            secondary: "公众号 / 知乎（方法论沉淀）",
+            monetization: "科研/效率模板 / 激活码 / 学习打卡社群",
+            coverStyle: "白底黑字纸媒大字风（突出“省时/避坑/可复制”数字）"
+          },
+          "Business": {
+            primary: "公众号（深度拆解）/ 视频号（商业观察）",
+            secondary: "小红书（副业/轻创业信息差）",
+            monetization: "行业内参订阅 / 高客单价定制服务 / 知识付费",
+            coverStyle: "藏青+朱红金融简报风（主字放核心金额或涨跌幅）"
+          },
+          "Society": {
+            primary: "抖音 / 视频号 / 小红书（观点共鸣）",
+            secondary: "B站（社会观察中视频）",
+            monetization: "高互动涨粉 + 评论区置顶引流至效率工具/私域",
+            coverStyle: "强反差生活场景图 + 问句式大字标题"
+          },
+          "Omni-Curiosity": {
+            primary: "B站 / 抖音（硬核反常识科普）",
+            secondary: "小红书（跨学科思维卡片）",
+            monetization: "长尾精准粉丝 + 跨学科认知专栏",
+            coverStyle: "高质感科学/自然细节图 + 极简悬念短句"
+          }
+        };
+
+        const buildPlaybookData = (persp) => {
+          const pInfo = PLATFORM_MAP[current.pool] || PLATFORM_MAP["AI & Tech"];
+          const shortTopic = current.title.split("：")[0].slice(0, 14);
+          const hookLine = (intel.hooks && intel.hooks[0]) ? intel.hooks[0] : `别只看表面数字：${shortTopic}背后藏着一个被忽略的关键信号。`;
+          const qLine = (intel.questions && intel.questions[0]) ? intel.questions[0] : "这件事对普通人到底有什么直接影响？";
+          const scriptText = [
+            `【0-3秒 · 开场钩子】"${hookLine}"`,
+            `【4-25秒 · 事实与信息差】"${current.summary} 多数人只看表面热度，真正关键的是：${intel.infoGap}"`,
+            `【26-45秒 · 反方思辨】"先回答大家最关心的——${qLine} 不过也要泼盆冷水：${current.counter.args}，而且还要留意${current.counter.risks}"`,
+            `【46-60秒 · 视角落点(${persp || "个人实操"})】"${current.fourQ.leverage} 我已经把今天的原始信源和拆解行动清单整理好了。"`
+          ].join("\n");
+          const commentHook = `我把今天这条「${shortTopic}」的原始信源、反方风险和实操清单都整理进了每日情报台，想自己每天 10 分钟同步跟进高价值热点、顺便生成选题脚本的，评论区扣 1 或看主页置顶。`;
+          const dmPitch = `你好！刚刚这条内容用的就是我自己搭的《经纬参考》情报台拆出来的。每天自动抓全球 6 区热点 + 附带学习四问和脚本提示词，不用自己配 API 也不用翻墙，打开网页就能用。现在体验季卡只要 19.9 元（管 90 天，支持手机和电脑同步），需要的话我发你网址和激活码体验一下～`;
+          return { pInfo, shortTopic, hookLine, scriptText, commentHook, dmPitch };
+        };
+
         const buildPromptPayload = (persp) => ({
           role: "资深科技与社会议题短视频/长文编导",
           account: displayAccountName(currentAccountId),
@@ -7322,6 +7430,17 @@ ${acts ? acts : ""}
 
         let promptPayload = buildPromptPayload(state.creatorPerspective);
         let detailedPrompt = buildDetailedPromptText(state.creatorPerspective);
+        let pb = buildPlaybookData(state.creatorPerspective);
+        const formatPlaybookCopy = (d) => `【一条龙实战话术包｜${current.title}】
+1. 适配平台：${d.pInfo.primary}（次推：${d.pInfo.secondary}）
+2. 变现路径：${d.pInfo.monetization}
+3. 封面建议：${d.pInfo.coverStyle}｜大字：《${d.shortTopic}》
+4. 60秒编导逐字稿：
+${d.scriptText}
+5. 评论区置顶引流话术：
+${d.commentHook}
+6. 私信成交推销话术：
+${d.dmPitch}`;
 
         detailEl.innerHTML = `
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
@@ -7342,6 +7461,37 @@ ${acts ? acts : ""}
             <input id="intel-perspective-input" class="reflection-input" type="text" value="${escapeHtml(state.creatorPerspective)}" />
           </div>
 
+          <div class="playbook-card">
+            <div class="playbook-header">
+              <span>ONE-STOP PLAYBOOK · 制作编导到推销变现一条龙话术包</span>
+              <button id="btn-copy-playbook" type="button" style="background:var(--paper-white); color:var(--deep-ink); border-color:var(--paper-white); padding:3px 9px; min-height:24px; font-size:11px;">一键复制整套话术</button>
+            </div>
+            <div class="playbook-grid">
+              <div class="playbook-cell">
+                <div class="playbook-cell-title">1. 最佳适配平台</div>
+                <div><strong>主推：</strong>${pb.pInfo.primary}</div>
+                <div style="color:var(--muted-ink); margin-top:2px;">次推：${pb.pInfo.secondary}</div>
+              </div>
+              <div class="playbook-cell">
+                <div class="playbook-cell-title">2. 变现与封面构图</div>
+                <div><strong>变现：</strong>${pb.pInfo.monetization}</div>
+                <div style="color:var(--muted-ink); margin-top:2px;">封面：${pb.pInfo.coverStyle}</div>
+              </div>
+            </div>
+            <div class="playbook-script-block">
+              <div class="playbook-cell-title">3. 60 秒编导口播脚本（直接照着念）</div>
+              <div id="pb-script-text" style="white-space:pre-wrap;">${escapeHtml(pb.scriptText)}</div>
+            </div>
+            <div class="playbook-script-block" style="background:var(--paper-white);">
+              <div class="playbook-cell-title">4. 评论区置顶引流话术</div>
+              <div>${escapeHtml(pb.commentHook)}</div>
+            </div>
+            <div class="playbook-script-block" style="border-bottom:none;">
+              <div class="playbook-cell-title">5. 私信成交推销话术（引导下单）</div>
+              <div>${escapeHtml(pb.dmPitch)}</div>
+            </div>
+          </div>
+
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; gap:8px; flex-wrap:wrap;">
             <span style="font-family:var(--mono); font-size:11px; font-weight:700; color:var(--navy-accent);">DIRECT AI PROMPT · 完整详尽版 AI 提示词（推荐直接复制）</span>
             <button id="btn-copy-prompt" class="btn-carmine">一键复制完整 AI 提示词</button>
@@ -7360,8 +7510,19 @@ ${acts ? acts : ""}
           saveState();
           promptPayload = buildPromptPayload(state.creatorPerspective);
           detailedPrompt = buildDetailedPromptText(state.creatorPerspective);
-          document.getElementById("intel-prompt-pre").textContent = detailedPrompt;
+          pb = buildPlaybookData(state.creatorPerspective);
+          const pbScriptEl = document.getElementById("pb-script-text");
+          if (pbScriptEl) pbScriptEl.textContent = pb.scriptText;
+          document.getElementById("intel-prompt-pre").textContent = isProUnlocked()
+            ? detailedPrompt
+            : detailedPrompt.slice(0, 220) + "\n\n...（完整 6 项旗舰版 AI 创作提示词需激活 PRO 卡密后查看与复制）";
           document.getElementById("intel-json-pre").textContent = JSON.stringify(promptPayload, null, 2);
+        });
+
+        document.getElementById("btn-copy-playbook").addEventListener("click", () => {
+          if (!isProUnlocked()) { openLicenseModal(); showToast("请先激活卡密解锁一条龙实战话术包"); return; }
+          copyText(formatPlaybookCopy(pb));
+          showToast("一条龙实战话术包已复制");
         });
 
         document.getElementById("btn-copy-prompt").addEventListener("click", () => {
