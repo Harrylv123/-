@@ -6251,6 +6251,14 @@
         const available = MASTER_POOL.filter(item => !state.skippedIds.includes(item.id));
         const selected = [];
         const usedIds = new Set();
+        const usedTitles = new Set();
+        const getTitleKey = (it) => String(it?.title || "").replace(/[\s\p{P}]/gu, "").toLowerCase().slice(0, 12);
+        const markSelected = (it) => {
+          selected.push(it);
+          usedIds.add(it.id);
+          const tk = getTitleKey(it);
+          if (tk) usedTitles.add(tk);
+        };
 
         const effectiveWeight = (poolKey) => {
           if (state.viewMode === "all10") return 3;
@@ -6262,23 +6270,21 @@
         const topPool = sortedPools[0]?.key || "AI & Tech";
         const headline = available.find(i => i.pool === topPool) || available[0];
         if (headline) {
-          selected.push(headline);
-          usedIds.add(headline.id);
+          markSelected(headline);
         }
 
         // 2. Guarantee at least 1 Omni-Curiosity if enabled (or in all10 mode)
         if (state.viewMode === "all10" || state.enabledPools["Omni-Curiosity"]) {
-          const omni = available.find(i => i.pool === "Omni-Curiosity" && !usedIds.has(i.id));
+          const omni = available.find(i => i.pool === "Omni-Curiosity" && !usedIds.has(i.id) && !usedTitles.has(getTitleKey(i)));
           if (omni) {
-            selected.push(omni);
-            usedIds.add(omni.id);
+            markSelected(omni);
           }
         }
 
         // 3. Weighted round-robin up to 10 items
         const buckets = {};
         POOLS.forEach(p => {
-          buckets[p.key] = available.filter(i => i.pool === p.key && !usedIds.has(i.id));
+          buckets[p.key] = available.filter(i => i.pool === p.key && !usedIds.has(i.id) && !usedTitles.has(getTitleKey(i)));
         });
 
         const TARGET_COUNT = 20;
@@ -6294,9 +6300,8 @@
             const pulls = w >= 4 ? 2 : 1;
             for (let k = 0; k < pulls && selected.length < TARGET_COUNT; k++) {
               const nextItem = buckets[p.key]?.shift();
-              if (nextItem) {
-                selected.push(nextItem);
-                usedIds.add(nextItem.id);
+              if (nextItem && !usedTitles.has(getTitleKey(nextItem))) {
+                markSelected(nextItem);
                 added = true;
               }
             }
@@ -6304,10 +6309,9 @@
           if (!added) {
             // If user selected very few pools and exhausted them, pad from remaining available only in all10 mode or if < 1
             if (state.viewMode === "all10" || selected.length === 0) {
-              const rest = available.find(i => !usedIds.has(i.id));
+              const rest = available.find(i => !usedIds.has(i.id) && !usedTitles.has(getTitleKey(i)));
               if (!rest) break;
-              selected.push(rest);
-              usedIds.add(rest.id);
+              markSelected(rest);
             } else {
               break;
             }
@@ -7629,23 +7633,46 @@ ${acts ? acts : ""}
           if (!res.ok) return;
           const data = await res.json();
           if (Array.isArray(data.items) && data.items.length >= 5) {
-            // Merge cloud items with fallback per category so every section stays rich (4 items/pool, 20 total)
+            // Merge cloud items with strict title & URL deduplication across all pools (never pad with duplicates)
             const merged = [];
             const seenIds = new Set();
+            const seenTitles = new Set();
+            const seenUrls = new Set();
+            const normTitle = (t) => String(t || "").replace(/[\s\p{P}]/gu, "").toLowerCase().slice(0, 12);
+            const normUrl = (u) => String(u || "").split("?")[0].trim();
+
+            const canAdd = (item) => {
+              if (!item || !item.id || seenIds.has(item.id)) return false;
+              const tk = normTitle(item.title);
+              const uk = normUrl(item.url);
+              if (tk && seenTitles.has(tk)) return false;
+              if (uk && seenUrls.has(uk)) return false;
+              return true;
+            };
+            const markSeen = (item) => {
+              seenIds.add(item.id);
+              const tk = normTitle(item.title);
+              const uk = normUrl(item.url);
+              if (tk) seenTitles.add(tk);
+              if (uk) seenUrls.add(uk);
+            };
+
             POOLS.forEach(p => {
               const cloudInPool = data.items.filter(x => x && x.pool === p.key);
+              let addedInPool = 0;
               cloudInPool.forEach(item => {
-                if (!seenIds.has(item.id)) {
+                if (canAdd(item)) {
                   merged.push(item);
-                  seenIds.add(item.id);
+                  markSeen(item);
+                  addedInPool++;
                 }
               });
-              const need = Math.max(0, 4 - cloudInPool.length);
+              const need = Math.max(0, 4 - addedInPool);
               if (need > 0) {
-                const fallbackInPool = FALLBACK_POOL.filter(x => x.pool === p.key && !seenIds.has(x.id)).slice(0, need);
+                const fallbackInPool = FALLBACK_POOL.filter(x => x.pool === p.key && canAdd(x)).slice(0, need);
                 fallbackInPool.forEach(item => {
                   merged.push(item);
-                  seenIds.add(item.id);
+                  markSeen(item);
                 });
               }
             });
