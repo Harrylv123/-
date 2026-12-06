@@ -26,7 +26,7 @@ export default async (req) => {
   const url = new URL(req.url);
 
   // 1. Admin batch generate card keys: GET /api/license/generate?token=TRIGGER_SECRET&count=10&days=365&plan=annual
-  if (url.pathname.endsWith("/generate")) {
+  if (url.pathname.endsWith("/generate") || url.searchParams.get("action") === "generate") {
     const token = url.searchParams.get("token");
     if (!process.env.TRIGGER_SECRET || token !== process.env.TRIGGER_SECRET) {
       return new Response(JSON.stringify({ ok: false, error: "Unauthorized" }), { status: 401 });
@@ -34,7 +34,7 @@ export default async (req) => {
     const count = Math.min(100, Math.max(1, Number(url.searchParams.get("count") || 10)));
     const days = Math.min(3650, Math.max(1, Number(url.searchParams.get("days") || 365)));
     const plan = url.searchParams.get("plan") || "annual";
-    const maxAccounts = Math.min(5, Math.max(1, Number(url.searchParams.get("max_accounts") || 2)));
+    const maxAccounts = Math.min(5, Math.max(1, Number(url.searchParams.get("max_accounts") || 1)));
 
     const rows = Array.from({ length: count }, () => ({
       code: randomCode("BRIEF"),
@@ -66,7 +66,7 @@ export default async (req) => {
   }
 
   // 2. User activate card key: POST /api/license/activate { code, account_id }
-  if (req.method === "POST" && url.pathname.endsWith("/activate")) {
+  if (req.method === "POST" && (url.pathname.endsWith("/activate") || url.searchParams.get("action") === "activate")) {
     try {
       const body = await req.json();
       const code = String(body.code || "").trim().toUpperCase();
@@ -74,6 +74,12 @@ export default async (req) => {
 
       if (!code) {
         return new Response(JSON.stringify({ ok: false, error: "请输入卡密" }), { status: 400 });
+      }
+      if (!accountId || accountId === "__guest__") {
+        return new Response(JSON.stringify({
+          ok: false,
+          error: "请先点击右上角「切换/登录」登录你的个人账号或昵称，再激活卡密"
+        }), { status: 400 });
       }
 
       const qRes = await fetch(`${supabaseUrl}/rest/v1/brief_licenses?code=eq.${encodeURIComponent(code)}&select=*`, { headers });
@@ -96,10 +102,10 @@ export default async (req) => {
 
       const bound = Array.isArray(lic.bound_accounts) ? lic.bound_accounts : [];
       const alreadyBound = bound.includes(accountId);
-      if (!alreadyBound && bound.length >= (lic.max_accounts || 2)) {
+      if (!alreadyBound && (lic.status === "active" || bound.length >= 1)) {
         return new Response(JSON.stringify({
           ok: false,
-          error: `该卡密已达到最大绑定账号数上限（${lic.max_accounts || 2}个），如需更换请联系客服`
+          error: "该卡密已被其他账号激活使用，一卡一码不可重复兑换"
         }), { status: 403 });
       }
 
