@@ -794,13 +794,38 @@
     /* Intelligence Desk */
     .intel-layout {
       display: grid;
-      grid-template-columns: 320px 1fr;
-      gap: 18px;
+      grid-template-columns: 330px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .intel-list-scroll {
+      max-height: 780px;
+      overflow-y: auto;
+      padding-right: 4px;
+      border-top: 1px solid var(--border-hair);
+      padding-top: 8px;
+    }
+
+    #intel-detail {
+      position: sticky;
+      top: 14px;
+    }
+
+    .atlas-content-grid > div:first-child {
+      position: sticky;
+      top: 14px;
     }
 
     @media (max-width: 850px) {
       .intel-layout {
         grid-template-columns: 1fr;
+      }
+      .intel-list-scroll {
+        max-height: 360px;
+      }
+      #intel-detail, .atlas-content-grid > div:first-child {
+        position: static;
       }
     }
 
@@ -1389,8 +1414,14 @@
       </div>
       <div class="intel-layout">
         <div>
-          <div style="font-size:12px; color:var(--muted-ink); margin-bottom:8px;">选择今日简报条目进行创作者拆解：</div>
-          <div id="intel-list"></div>
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:8px; flex-wrap:wrap;">
+            <span style="font-size:12px; color:var(--muted-ink);">选择条目拆解：</span>
+            <div style="display:flex; gap:4px;">
+              <button type="button" class="btn-navy active" data-intel-scope="daily" style="padding:3px 8px; min-height:24px; font-size:11px;">今日 20 条</button>
+              <button type="button" class="btn-ghost" data-intel-scope="all" style="padding:3px 8px; min-height:24px; font-size:11px;">含全球库</button>
+            </div>
+          </div>
+          <div id="intel-list" class="intel-list-scroll"></div>
         </div>
         <div id="intel-detail" style="border:1px solid var(--deep-ink); padding:16px; background:var(--paper-white);"></div>
       </div>
@@ -6084,6 +6115,7 @@
           library: {},
           creatorPerspective: "住校大学生视角 · 预算有限 · 注重低成本实操验证",
           selectedIntelId: "",
+          intelScope: "daily",
           activeTab: "brief",
           activeSection: "AI & Tech",
           activeRegion: "US",
@@ -7167,7 +7199,14 @@
       function renderIntelView() {
         const daily = getDailyItems();
         const extraGlobal = GLOBAL_POOL.filter(g => !daily.some(d => d.id === g.id));
-        const items = [...daily, ...extraGlobal];
+        if (state.selectedIntelId && !daily.some(d => d.id === state.selectedIntelId) && extraGlobal.some(g => g.id === state.selectedIntelId)) {
+          state.intelScope = "all";
+        }
+        const items = state.intelScope === "all" ? [...daily, ...extraGlobal] : daily;
+        document.querySelectorAll("[data-intel-scope]").forEach(btn => {
+          const sc = btn.getAttribute("data-intel-scope");
+          btn.className = sc === (state.intelScope || "daily") ? "btn-navy active" : "btn-ghost";
+        });
         if (!items.some(i => i.id === state.selectedIntelId) && items[0]) {
           state.selectedIntelId = items[0].id;
         }
@@ -7365,7 +7404,15 @@ ${acts ? acts : ""}
 
       function renderLibraryView() {
         const container = document.getElementById("library-container");
-        document.querySelectorAll("[data-lib-filter]").forEach(btn => {
+        document.querySelectorAll("[data-intel-scope]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.intelScope = btn.getAttribute("data-intel-scope");
+          saveState();
+          renderIntelView();
+        });
+      });
+
+      document.querySelectorAll("[data-lib-filter]").forEach(btn => {
           const f = btn.getAttribute("data-lib-filter");
           btn.className = f === state.libFilter ? "btn-navy active" : "btn-ghost";
         });
