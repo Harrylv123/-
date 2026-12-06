@@ -89,10 +89,13 @@ function getBeijingDateString() {
 }
 
 async function generatePoolItems(apiKey, poolCfg, allRawItems, issueDate) {
-  // Prioritize matching poolHint items first, then fill with general items
+  // Give each pool its own dedicated non-overlapping candidates first to prevent cross-pool duplicates
+  const poolIndex = POOL_CONFIGS.findIndex((c) => c.key === poolCfg.key);
   const matched = allRawItems.filter((x) => x.poolHint === poolCfg.key);
-  const others = allRawItems.filter((x) => x.poolHint !== poolCfg.key);
-  const candidates = [...matched, ...others].slice(0, 14);
+  const others = allRawItems.filter((x) => x.poolHint !== poolCfg.key && x.poolHint !== "Global");
+  const sliceStart = (poolIndex * 3) % Math.max(1, others.length);
+  const rotatedOthers = [...others.slice(sliceStart), ...others.slice(0, sliceStart)];
+  const candidates = [...matched, ...rotatedOthers].slice(0, 10);
 
   const numberedMaterial = candidates
     .map((c, idx) => `[${idx + 1}] (${c.source}) 标题：${c.title} | 摘要：${c.desc || "无"} | URL：${c.url}`)
@@ -262,9 +265,23 @@ export async function runBriefPipeline() {
     generateGlobalAtlasItems(apiKey, rawItems, issueDate).catch(() => [])
   ]);
 
-  const allItems = results
+  const rawAllItems = results
     .filter((r) => r.status === "fulfilled")
     .flatMap((r) => r.value);
+
+  // Strict cross-pool deduplication by URL and normalized title prefix
+  const seenUrls = new Set();
+  const seenTitles = new Set();
+  const allItems = [];
+  for (const it of rawAllItems) {
+    const normTitle = String(it.title || "").replace(/[\s\p{P}]/gu, "").toLowerCase().slice(0, 12);
+    const normUrl = String(it.url || "").split("?")[0].trim();
+    if (normTitle && seenTitles.has(normTitle)) continue;
+    if (normUrl && seenUrls.has(normUrl)) continue;
+    if (normTitle) seenTitles.add(normTitle);
+    if (normUrl) seenUrls.add(normUrl);
+    allItems.push(it);
+  }
 
   if (allItems.length === 0) {
     const firstErr = results.find((r) => r.status === "rejected")?.reason?.message || "Unknown error";
