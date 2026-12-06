@@ -1572,7 +1572,7 @@
         <button id="btn-activate-license" class="btn-carmine">立即激活</button>
       </div>
       <div style="font-family:var(--mono); font-size:11px; color:var(--muted-ink);">
-        提示：每张卡密默认支持绑定 2 个账号，建议先点击右上角「切换/登录」登录你的专属账号后再激活，可跨设备云端同步。
+        提示：一卡一码，仅限首次激活绑定 1 个个人账号（不可跨账号重复使用）；换设备时只需登录同一账号即可自动云端同步权益。
       </div>
     </div>
   </div>
@@ -7339,8 +7339,7 @@
             `【46-60秒 · 视角落点(${persp || "个人实操"})】"${current.fourQ.leverage} 我已经把今天的原始信源和拆解行动清单整理好了。"`
           ].join("\n");
           const commentHook = `我把今天这条「${shortTopic}」的原始信源、反方风险和实操清单都整理进了每日情报台，想自己每天 10 分钟同步跟进高价值热点、顺便生成选题脚本的，评论区扣 1 或看主页置顶。`;
-          const dmPitch = `你好！刚刚这条内容用的就是我自己搭的《经纬参考》情报台拆出来的。每天自动抓全球 6 区热点 + 附带学习四问和脚本提示词，不用自己配 API 也不用翻墙，打开网页就能用。现在体验季卡只要 19.9 元（管 90 天，支持手机和电脑同步），需要的话我发你网址和激活码体验一下～`;
-          return { pInfo, shortTopic, hookLine, scriptText, commentHook, dmPitch };
+          return { pInfo, shortTopic, hookLine, scriptText, commentHook };
         };
 
         const buildPromptPayload = (persp) => ({
@@ -7438,9 +7437,7 @@ ${acts ? acts : ""}
 4. 60秒编导逐字稿：
 ${d.scriptText}
 5. 评论区置顶引流话术：
-${d.commentHook}
-6. 私信成交推销话术：
-${d.dmPitch}`;
+${d.commentHook}`;
 
         detailEl.innerHTML = `
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
@@ -7482,13 +7479,9 @@ ${d.dmPitch}`;
               <div class="playbook-cell-title">3. 60 秒编导口播脚本（直接照着念）</div>
               <div id="pb-script-text" style="white-space:pre-wrap;">${escapeHtml(pb.scriptText)}</div>
             </div>
-            <div class="playbook-script-block" style="background:var(--paper-white);">
+            <div class="playbook-script-block" style="background:var(--paper-white); border-bottom:none;">
               <div class="playbook-cell-title">4. 评论区置顶引流话术</div>
               <div>${escapeHtml(pb.commentHook)}</div>
-            </div>
-            <div class="playbook-script-block" style="border-bottom:none;">
-              <div class="playbook-cell-title">5. 私信成交推销话术（引导下单）</div>
-              <div>${escapeHtml(pb.dmPitch)}</div>
             </div>
           </div>
 
@@ -8039,6 +8032,12 @@ ${d.dmPitch}`;
       document.getElementById("btn-activate-license").addEventListener("click", async () => {
         const code = document.getElementById("input-license-code").value.trim().toUpperCase();
         if (!code) { showToast("请输入卡密"); return; }
+        if (currentAccountId === GUEST_ID) {
+          closeLicenseModal();
+          openAccountModal(null);
+          showToast("请先登录或创建一个个人昵称账号，再输入卡密激活");
+          return;
+        }
         if (!isNetlifyHost()) {
           state.licenseCode = code;
           state.licenseExpiresAt = new Date(Date.now() + 365 * 86400000).toISOString();
